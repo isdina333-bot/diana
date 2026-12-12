@@ -1,0 +1,756 @@
+<!doctype html><html><head>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="../../shim.js" data-app="exam"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Экзамен Дианы</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* Лист экзамена: одна колонка, нижняя панель с тремя языками; цвет языка — единственный акцент, печать «СДАНО» — главный жест */
+:root{
+  --bg:#F2F3F6; --surface:#FFFFFF; --ink:#16181D; --muted:#5E6371; --line:#DADDE5; --soft:#EAECF1;
+  --en:#2A55C8; --tr:#E8A800; --tr-ink:#946500; --zh:#12805A;
+  --ok:#1B8749; --okbg:#E2F2E8; --bad:#C2302F; --badbg:#FAE5E4;
+  --acc:var(--tr); --acc-ink:var(--tr-ink); --on-acc:#1E1700;
+  --f-disp:"Unbounded","Manrope",system-ui,sans-serif;
+  --f-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-zh:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0F1115; --surface:#181B21; --ink:#ECEEF2; --muted:#9BA1AE; --line:#2B2F38; --soft:#21252D;
+    --en:#7397FF; --tr:#F7C52E; --tr-ink:#F7C52E; --zh:#3FCB90;
+    --ok:#4FC985; --okbg:#16301F; --bad:#FF7069; --badbg:#3A1B1B;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0F1115; --surface:#181B21; --ink:#ECEEF2; --muted:#9BA1AE; --line:#2B2F38; --soft:#21252D;
+  --en:#7397FF; --tr:#F7C52E; --tr-ink:#F7C52E; --zh:#3FCB90;
+  --ok:#4FC985; --okbg:#16301F; --bad:#FF7069; --badbg:#3A1B1B;
+}
+body[data-lang="en"]{--acc:var(--en);--acc-ink:var(--en);--on-acc:#fff}
+body[data-lang="tr"]{--acc:var(--tr);--acc-ink:var(--tr-ink);--on-acc:#1E1700}
+body[data-lang="zh"]{--acc:var(--zh);--acc-ink:var(--zh);--on-acc:#fff}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:20px calc(96px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.zh{font-family:var(--f-zh)}
+.eyebrow{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0}
+h2{font-family:var(--f-disp);font-weight:500;font-size:17px;margin:0;text-wrap:balance}
+.muted{color:var(--muted)}
+.acc-soft{background:color-mix(in srgb,var(--acc) 10%,var(--surface))}
+
+/* шапка языка */
+.hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:6px}
+.hero h1{font-family:var(--f-disp);font-weight:700;font-size:clamp(34px,9vw,48px);line-height:1.05;margin:6px 0 6px;letter-spacing:-.01em;color:var(--acc-ink)}
+.hero h1.zh{font-family:var(--f-zh);font-weight:700}
+.hero p.sub{margin:0;color:var(--muted)}
+.ring{position:relative;width:92px;height:92px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring .v b{font-size:20px;font-variant-numeric:tabular-nums;display:block}
+.ring .v span{font-size:10.5px;color:var(--muted)}
+
+/* действия */
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.act{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:14px 15px;display:flex;flex-direction:column;gap:3px}
+.act b{font-size:15.5px}
+.act span{font-size:13px;color:var(--muted)}
+.act.main{grid-column:1/-1;background:var(--acc);border-color:var(--acc);color:var(--on-acc);padding:18px}
+.act.main b{font-family:var(--f-disp);font-weight:500;font-size:19px}
+.act.main span{color:var(--on-acc);opacity:.85}
+.act:disabled{opacity:.55;cursor:default}
+.act:not(:disabled):hover{border-color:var(--acc)}
+
+/* темы */
+.sec{display:flex;flex-direction:column;gap:10px}
+.sec-h{display:flex;flex-direction:column;gap:3px}
+.sec-h p{margin:0;font-size:13px;color:var(--muted)}
+.topics{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.topic{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.topic:first-child{border-top:0}
+.chk{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;background:var(--surface);padding:0}
+.chk[aria-pressed="true"]{background:var(--acc);border-color:var(--acc)}
+.chk[aria-pressed="true"]::after{content:"";width:10px;height:6px;border-left:2.5px solid var(--on-acc);border-bottom:2.5px solid var(--on-acc);transform:rotate(-45deg) translate(1px,-1px)}
+.t-name{display:flex;flex-direction:column;min-width:0}
+.t-name b{font-size:15px}
+.t-name .nat{font-weight:600;color:var(--acc-ink)}
+.t-meta{font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:3px}
+.bar{height:5px;border-radius:3px;background:var(--soft);overflow:hidden;width:72px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.t-end{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pill{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill.none{background:var(--soft);color:var(--muted)}
+.pill.g5,.pill.g4{background:var(--okbg);color:var(--ok)}
+.pill.g3{background:color-mix(in srgb,#D99A1E 18%,var(--surface));color:#A86F00}
+.pill.g2{background:var(--badbg);color:var(--bad)}
+.btn-s{border:1px solid var(--acc);color:var(--acc-ink);background:transparent;border-radius:9px;padding:5px 11px;font-size:13px;font-weight:700;white-space:nowrap}
+.btn-s:hover{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+
+/* история */
+.hist{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow-x:auto}
+.hist table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.hist th,.hist td{padding:9px 12px;text-align:left;border-top:1px solid var(--line);white-space:nowrap}
+.hist th{border-top:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.empty{padding:16px;color:var(--muted);font-size:13.5px;margin:0}
+.scale{font-size:12.5px;color:var(--muted);display:flex;gap:6px 14px;flex-wrap:wrap}
+
+/* вопрос */
+.qtop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.xbtn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600}
+.xbtn.arm{border-color:var(--bad);color:var(--bad)}
+.qnum{font-variant-numeric:tabular-nums;font-weight:700;font-size:14px}
+.prog{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.ticket{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 20px;display:flex;flex-direction:column;gap:18px}
+.ticket .tt{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ticket .tt .tn{font-family:var(--f-disp);font-size:12px;color:var(--acc-ink);letter-spacing:.04em}
+.prompt{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.prompt .big{font-size:clamp(24px,6.5vw,32px);font-weight:800;line-height:1.2;text-wrap:balance}
+.prompt .big.zh{font-weight:500;font-size:clamp(34px,10vw,46px)}
+.prompt .read{color:var(--muted);font-size:15px}
+.snd{display:flex;gap:8px;flex-wrap:wrap}
+.sbtn{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 13px;font-size:14px;font-weight:600}
+.sbtn.huge{padding:18px 26px;font-size:17px;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--surface));color:var(--acc-ink)}
+.opts{display:grid;grid-template-columns:1fr;gap:9px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:13px 14px;font-size:16px;font-weight:600}
+.opt .k{width:24px;height:24px;flex:none;border-radius:7px;background:var(--soft);display:grid;place-items:center;font-size:12px;color:var(--muted);font-weight:700}
+.opt .zh{font-weight:500;font-size:20px}
+.opt:not(:disabled):hover{border-color:var(--acc)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.inp{width:100%;font:inherit;font-size:19px;font-weight:600;padding:14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.inp:focus{border-color:var(--acc);outline:none}
+.inp.ok{border-color:var(--ok);background:var(--okbg)}
+.inp.bad{border-color:var(--bad);background:var(--badbg)}
+.line{min-height:62px;border:1.5px dashed var(--line);border-radius:12px;padding:9px;display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start}
+.line.ok{border-style:solid;border-color:var(--ok);background:var(--okbg)}
+.line.bad{border-style:solid;border-color:var(--bad);background:var(--badbg)}
+.bank{display:flex;flex-wrap:wrap;gap:7px}
+.tile{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;font-size:16px;font-weight:700;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.tile small{font-size:11px;font-weight:500;color:var(--muted)}
+.tile.zh{font-weight:500;font-size:20px}
+.tile.used{visibility:hidden}
+.fb{border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;gap:4px;font-size:14.5px}
+.fb.ok{background:var(--okbg)}
+.fb.bad{background:var(--badbg)}
+.fb .h{font-weight:800}
+.fb.ok .h{color:var(--ok)}
+.fb.bad .h{color:var(--bad)}
+.fb .ex{color:var(--muted)}
+.go{border:0;background:var(--acc);color:var(--on-acc);border-radius:12px;padding:15px;font-size:16px;font-weight:800;width:100%}
+.go:disabled{opacity:.45;cursor:default}
+.hint{font-size:12.5px;color:var(--muted);text-align:center;margin:0}
+
+/* результат */
+.res{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.stamp{width:170px;height:170px;border-radius:50%;border:5px double var(--sc);color:var(--sc);display:grid;place-items:center;transform:rotate(-9deg);margin:6px 0 4px;animation:stamp .45s cubic-bezier(.2,1.6,.4,1) both}
+.stamp div{display:flex;flex-direction:column;align-items:center;line-height:1}
+.stamp .g{font-family:var(--f-disp);font-size:58px;font-weight:700}
+.stamp .w{font-family:var(--f-disp);font-size:14px;letter-spacing:.14em;margin-top:6px}
+@keyframes stamp{from{transform:rotate(-20deg) scale(1.5);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.stamp{animation:none}.prog i{transition:none}}
+.res .gl{font-size:18px;font-weight:800;margin:0}
+.res .nums{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font-variant-numeric:tabular-nums;color:var(--muted)}
+.res .nums b{color:var(--ink);font-size:17px}
+.mist{border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.mrow b{font-size:16px}
+.mrow b.zh{font-weight:500;font-size:19px}
+.mrow span{display:block;font-size:13px;color:var(--muted)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ghost{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:14px;font-weight:700}
+
+/* тест уровня */
+.placecard{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;background:var(--surface);border:1.5px solid var(--acc);border-radius:var(--r);padding:16px}
+.placecard b{display:block;font-family:var(--f-disp);font-weight:500;font-size:17px;margin:3px 0;color:var(--acc-ink)}
+.placecard span{font-size:13px;color:var(--muted)}
+.placecard .go{width:auto;padding:12px 18px}
+.passage{background:var(--soft);border-radius:12px;padding:14px;font-size:16px;line-height:1.55;margin:0}
+.prompt .mid{font-size:clamp(19px,5vw,24px);font-weight:700;line-height:1.3;text-wrap:balance}
+.idk{border:1.5px dashed var(--line);background:transparent;border-radius:12px;padding:12px;font-weight:700;color:var(--muted)}
+.idk:hover{border-color:var(--acc)}
+.cefr{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:100%}
+.cefr div{padding:10px 0 8px;border-radius:8px;background:var(--soft);color:var(--muted);font-family:var(--f-disp);font-size:13px;text-align:center}
+.cefr div.past{background:color-mix(in srgb,var(--acc) 25%,var(--surface));color:var(--acc-ink)}
+.cefr div.on{background:var(--acc);color:var(--on-acc)}
+.lvl{font-family:var(--f-disp);font-size:64px;font-weight:700;color:var(--acc-ink);line-height:1}
+.skills{display:flex;flex-direction:column;gap:10px;width:100%}
+.sk{display:grid;grid-template-columns:112px 1fr 64px;gap:10px;align-items:center;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}
+.sk .bar{width:100%;height:8px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:var(--soft);border-radius:20px;padding:5px 11px;font-size:13px;font-weight:600}
+textarea.inp{min-height:150px;resize:vertical;font-size:16px;font-weight:500;line-height:1.5}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px}
+@media (max-width:420px){.placecard{grid-template-columns:1fr}.placecard .go{width:100%}}
+
+/* нижняя панель языков */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+  padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.tabs .in{max-width:620px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tab{border:0;background:transparent;border-radius:12px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.tab .bd{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-disp);font-size:12px;font-weight:700;border:2px solid var(--c);color:var(--ct,var(--c))}
+.tab .bd.zh{font-family:var(--f-zh);font-size:16px}
+.tab[data-l="en"]{--c:var(--en)} .tab[data-l="tr"]{--c:var(--tr);--ct:var(--tr-ink);--cf:#1E1700} .tab[data-l="zh"]{--c:var(--zh)}
+.tab[aria-selected="true"]{color:var(--ink);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.tab[aria-selected="true"] .bd{background:var(--c);color:var(--cf,#fff)}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;z-index:30;max-width:calc(100% - 32px)}
+@media (max-width:420px){.acts{grid-template-columns:1fr}.topic{grid-template-columns:auto 1fr}.t-end{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between}}
+</style>
+
+<div class="wrap" id="app"></div>
+<nav class="tabs" id="tabs" aria-label="Язык экзамена">
+  <div class="in" role="tablist">
+    <button class="tab" role="tab" data-act="lang" data-l="en"><span class="bd">EN</span>Английский</button>
+    <button class="tab" role="tab" data-act="lang" data-l="tr"><span class="bd">TR</span>Турецкий</button>
+    <button class="tab" role="tab" data-act="lang" data-l="zh"><span class="bd zh">中</span>Китайский</button>
+  </div>
+</nav>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const DATA = {"en":{"units":[{"id":"u1","ic":"👋","t":"Greetings","ru":"Приветствие"},{"id":"u2","ic":"🤝","t":"Meeting people","ru":"Знакомство"}],"items":[{"id":"en0_0","u":"u1","t":"Hello","r":"хэлоу","ru":"Привет / Здравствуйте","ex":"","exru":""},{"id":"en0_1","u":"u1","t":"Good morning","r":"гуд монинг","ru":"Доброе утро","ex":"","exru":""},{"id":"en0_2","u":"u1","t":"Welcome","r":"уэлкам","ru":"Добро пожаловать","ex":"","exru":""},{"id":"en0_3","u":"u1","t":"Thank you","r":"сэнк ю","ru":"Спасибо","ex":"","exru":""},{"id":"en0_4","u":"u1","t":"Please","r":"плиз","ru":"Пожалуйста","ex":"","exru":""},{"id":"en0_5","u":"u1","t":"Yes","r":"йес","ru":"Да","ex":"","exru":""},{"id":"en0_6","u":"u1","t":"No","r":"ноу","ru":"Нет","ex":"","exru":""},{"id":"en0_7","u":"u1","t":"My name is Diana.","r":"май нэйм из Дайана","ru":"Меня зовут Диана.","ex":"","exru":""},{"id":"en0_8","u":"u1","t":"How can I help you?","r":"хау кэн ай хэлп ю","ru":"Чем я могу вам помочь?","ex":"","exru":""},{"id":"en0_9","u":"u1","t":"Goodbye","r":"гудбáй","ru":"До свидания","ex":"","exru":""},{"id":"en1_10","u":"u2","t":"Nice to meet you","r":"найс ту мит ю","ru":"Приятно познакомиться","ex":"","exru":""},{"id":"en1_11","u":"u2","t":"Where are you from?","r":"уэа а ю фром","ru":"Откуда вы?","ex":"","exru":""},{"id":"en1_12","u":"u2","t":"I am from Kyrgyzstan","r":"ай эм фром Кыргызстан","ru":"Я из Кыргызстана","ex":"","exru":""},{"id":"en1_13","u":"u2","t":"How are you?","r":"хау а ю","ru":"Как дела?","ex":"","exru":""},{"id":"en1_14","u":"u2","t":"I'm fine","r":"айм файн","ru":"У меня всё хорошо","ex":"","exru":""},{"id":"en1_15","u":"u2","t":"Excuse me","r":"икскьюз ми","ru":"Извините (обратиться)","ex":"","exru":""},{"id":"en1_16","u":"u2","t":"Sorry","r":"сори","ru":"Простите (виновата)","ex":"","exru":""},{"id":"en1_17","u":"u2","t":"See you","r":"си ю","ru":"Увидимся","ex":"","exru":""},{"id":"en1_18","u":"u2","t":"Welcome to Kyrgyzstan!","r":"уэлкам ту Кыргызстан","ru":"Добро пожаловать в Кыргызстан!","ex":"","exru":""},{"id":"en1_19","u":"u2","t":"See you tomorrow!","r":"си ю тумороу","ru":"Увидимся завтра!","ex":"","exru":""}],"place":[{"id":"a1","lv":"A1","sk":"v","tag":"Предметы","q":"Как по-английски «сумка»?","opts":["bag","bed","bank","bus"]},{"id":"a2","lv":"A1","sk":"v","tag":"Прилагательные","q":"Что значит «expensive»?","opts":["дорогой","дешёвый","далёкий","вкусный"]},{"id":"a3","lv":"A1","sk":"g","tag":"Глагол to be","q":"I ___ from Kyrgyzstan.","opts":["am","is","are","be"]},{"id":"a4","lv":"A1","sk":"g","tag":"have / has","q":"She ___ two brothers.","opts":["has","have","is","having"]},{"id":"a5","lv":"A1","sk":"g","tag":"Вопросы с do / does","q":"___ you like coffee?","opts":["Do","Does","Are","Is"]},{"id":"a6","lv":"A1","sk":"v","tag":"Дни недели","q":"Какой день идёт после Monday?","opts":["Tuesday","Thursday","Sunday","Friday"]},{"id":"a7","lv":"A1","sk":"g","tag":"There is / there are","q":"There ___ three hotels near the airport.","opts":["are","is","be","am"]},{"id":"a8","lv":"A1","sk":"v","tag":"Числа","q":"Как пишется число 15?","opts":["fifteen","fifty","five","fourteen"]},{"id":"a9","lv":"A1","sk":"g","tag":"Артикли a / an","q":"This is ___ umbrella.","opts":["an","a","the two","some"]},{"id":"a10","lv":"A1","sk":"r","tag":"Чтение: простой текст","text":"Hi! I'm Aisha. I'm 25. I work in a hotel in Bishkek. I like music and long walks.","q":"Где работает Айша?","opts":["В отеле","В школе","В магазине","В аэропорту"]},{"id":"al1","lv":"A1","sk":"l","tag":"Аудирование: простые фразы","au":"My name is Tom. I am from London.","q":"Откуда Том?","opts":["Из Лондона","Из Парижа","Из Нью-Йорка","Из Дубая"]},{"id":"al2","lv":"A1","sk":"l","tag":"Аудирование: цены и числа","au":"The room costs eighty dollars a night.","q":"Сколько стоит номер за ночь?","opts":["80 $","18 $","8 $","88 $"]},{"id":"b1","lv":"A2","sk":"g","tag":"Past Simple","q":"Yesterday we ___ to the beach.","opts":["went","go","goes","going"]},{"id":"b2","lv":"A2","sk":"g","tag":"Сравнение (taller, bigger)","q":"I'm ___ than my sister.","opts":["taller","more tall","tallest","tall"]},{"id":"b3","lv":"A2","sk":"g","tag":"Present Continuous","q":"Look! It ___ .","opts":["is raining","rains","rain","rained"]},{"id":"b4","lv":"A2","sk":"v","tag":"Слова аэропорта","q":"Your flight is ___ . It will leave two hours later.","opts":["delayed","cancelled","landed","booked"]},{"id":"b5","lv":"A2","sk":"g","tag":"much / many","q":"How ___ does the tour cost?","opts":["much","many","long","often"]},{"id":"b6","lv":"A2","sk":"g","tag":"be going to (планы)","q":"We ___ visit Istanbul next summer.","opts":["are going to","go to","going","will to"]},{"id":"b7","lv":"A2","sk":"v","tag":"Дорога и направления","q":"Turn left at the ___ lights.","opts":["traffic","street","road","city"]},{"id":"b8","lv":"A2","sk":"g","tag":"Present Perfect (ever / never)","q":"Have you ___ been to Dubai?","opts":["ever","never","yet","already"]},{"id":"b9","lv":"A2","sk":"v","tag":"Покупки и деньги","q":"Как по-английски «скидка»?","opts":["discount","receipt","refund","deposit"]},{"id":"b10","lv":"A2","sk":"r","tag":"Чтение: письмо от отеля","text":"Dear Diana, thank you for your booking. Your room is ready from 2 pm. Breakfast is served from 7 to 10 am in the restaurant on the first floor. Please bring your passport.","q":"Что гость должен взять с собой?","opts":["Паспорт","Билет","Наличные","Фотографию"]},{"id":"bl1","lv":"A2","sk":"l","tag":"Аудирование: направления","au":"Excuse me, where is the bus station? — Go straight on and turn right at the bank.","q":"Куда нужно повернуть?","opts":["Направо у банка","Налево у банка","Направо у отеля","Налево у вокзала"]},{"id":"bl2","lv":"A2","sk":"l","tag":"Аудирование: время и рейсы","au":"Our flight to Istanbul leaves at a quarter past seven, from gate twelve.","q":"Когда и откуда вылет?","opts":["В 7:15, выход 12","В 7:45, выход 20","В 6:15, выход 12","В 7:15, выход 2"]},{"id":"c1","lv":"B1","sk":"g","tag":"Условные предложения (if + will)","q":"If it rains tomorrow, we ___ the tour.","opts":["will cancel","would cancel","cancelled","had cancelled"]},{"id":"c2","lv":"B1","sk":"g","tag":"since / for","q":"I have lived in Bishkek ___ 2015.","opts":["since","for","from","during"]},{"id":"c3","lv":"B1","sk":"g","tag":"Пассив (was built)","q":"The hotel ___ in 1990.","opts":["was built","built","has build","is building"]},{"id":"c4","lv":"B1","sk":"v","tag":"Предлоги после глаголов","q":"The tourists complained ___ the noise.","opts":["about","for","on","with"]},{"id":"c5","lv":"B1","sk":"g","tag":"Косвенная речь","q":"She asked me where ___ .","opts":["I lived","did I live","do I live","lived I"]},{"id":"c6","lv":"B1","sk":"v","tag":"say / tell / explain","q":"Could you ___ me the way to the port?","opts":["tell","say","speak","explain"]},{"id":"c7","lv":"B1","sk":"g","tag":"Глагол + -ing","q":"I'm looking forward to ___ you in Antalya.","opts":["seeing","see","saw","have seen"]},{"id":"c8","lv":"B1","sk":"g","tag":"Past Perfect","q":"By the time we arrived, the bus ___ .","opts":["had already left","already leaves","has already left","was already leave"]},{"id":"c9","lv":"B1","sk":"v","tag":"Устойчивые выражения","q":"Что значит «The trip was worth it»?","opts":["Поездка того стоила","Поездка была дорогой","Поездку отменили","Поездка была долгой"]},{"id":"c10","lv":"B1","sk":"r","tag":"Чтение: правила круиза","text":"The ship leaves Shanghai on Friday evening. Passengers must check in at least three hours before departure. Those who arrive late may not be allowed on board, and their tickets will not be refunded.","q":"Что будет, если пассажир опоздает?","opts":["Его могут не пустить, и деньги не вернут","Ему дадут бесплатную каюту","Он заплатит небольшой штраф","Он сядет на корабль утром"]},{"id":"cl1","lv":"B1","sk":"l","tag":"Аудирование: звонок клиента","au":"I'd like to cancel my booking. I won't be able to travel, because my passport hasn't been renewed yet.","q":"Почему клиент отменяет бронь?","opts":["Паспорт ещё не продлили","Он заболел","Слишком дорого","Нет визы"]},{"id":"d1","lv":"B2","sk":"g","tag":"Условные 3-го типа","q":"If I ___ about the strike, I would have booked another flight.","opts":["had known","knew","have known","would know"]},{"id":"d2","lv":"B2","sk":"g","tag":"suggest + -ing","q":"The guide suggested ___ early to avoid the crowds.","opts":["leaving","to leave","leave","us to leave"]},{"id":"d3","lv":"B2","sk":"v","tag":"Сильные прилагательные","q":"The view was so ___ that we couldn't stop taking photos.","opts":["breathtaking","breathless","breath-taken","breathing"]},{"id":"d4","lv":"B2","sk":"g","tag":"Инверсия (Hardly had…)","q":"Hardly ___ the hotel when it started to rain.","opts":["had we left","we had left","did we leave","we left"]},{"id":"d5","lv":"B2","sk":"v","tag":"Слова претензий и компенсаций","q":"The airline will ___ you for the lost luggage.","opts":["compensate","complain","compete","complete"]},{"id":"d6","lv":"B2","sk":"v","tag":"Фразовые глаголы","q":"Что значит «to run out of money»?","opts":["Остаться без денег","Убежать с деньгами","Быстро заработать","Потратить с умом"]},{"id":"d7","lv":"B2","sk":"g","tag":"Модальные в прошлом (should have)","q":"You ___ have told me earlier — I could have changed the booking!","opts":["should","must","would","can"]},{"id":"d8","lv":"B2","sk":"r","tag":"Чтение: жалоба гостя","text":"Although the hotel's website promised a sea view, our room overlooked a car park. The manager apologised but insisted that a sea view had never been guaranteed.","q":"Что сказал менеджер?","opts":["Вид на море никогда не гарантировали","Из номера видно море","На сайте ошибка, её исправят","Гостей переселят в другой номер"]},{"id":"dl1","lv":"B2","sk":"l","tag":"Аудирование: сложные фразы","au":"Had we been told that the excursion would be cancelled, we would have planned something else, instead of waiting at the hotel all morning.","q":"Что произошло?","opts":["Им не сказали об отмене, и они ждали в отеле","Экскурсию перенесли на вечер","Они опоздали на экскурсию","Им вернули деньги за экскурсию"]}],"stages":["A1","A2","B1","B2"]},"tr":{"units":[{"id":"u1","ic":"👋","t":"Selamlaşma","ru":"Приветствия"},{"id":"u2","ic":"🤝","t":"Tanışma","ru":"Знакомство"},{"id":"u3","ic":"🔢","t":"Sayılar ve fiyat","ru":"Числа и цены"},{"id":"u4","ic":"🏨","t":"Otel","ru":"Отель"},{"id":"u5","ic":"🍽","t":"Yemek","ru":"Еда и ресторан"},{"id":"u6","ic":"🚕","t":"Yol","ru":"Дорога и транспорт"},{"id":"u7","ic":"🛍","t":"Alışveriş","ru":"Покупки"},{"id":"u8","ic":"⏰","t":"Zaman","ru":"Время и дни"}],"items":[{"id":"tr0_0","u":"u1","t":"merhaba","r":"мерхаба́","ru":"здравствуйте, привет","ex":"Merhaba, Diana!","exru":"Привет, Диана!"},{"id":"tr0_1","u":"u1","t":"günaydın","r":"гюнайды́н","ru":"доброе утро","ex":"Günaydın, nasılsınız?","exru":"Доброе утро, как вы?"},{"id":"tr0_2","u":"u1","t":"iyi akşamlar","r":"ии акшамла́р","ru":"добрый вечер","ex":"İyi akşamlar, hoş geldiniz!","exru":"Добрый вечер, добро пожаловать!"},{"id":"tr0_3","u":"u1","t":"iyi geceler","r":"ии геджеле́р","ru":"спокойной ночи","ex":"İyi geceler, yarın görüşürüz.","exru":"Спокойной ночи, увидимся завтра."},{"id":"tr0_4","u":"u1","t":"hoş geldiniz","r":"хош гельдини́з","ru":"добро пожаловать","ex":"Bişkek'e hoş geldiniz!","exru":"Добро пожаловать в Бишкек!"},{"id":"tr0_5","u":"u1","t":"hoşça kal","r":"хошча́ каль","ru":"до свидания (говорит уходящий)","ex":"Hoşça kal, Emir!","exru":"Пока, Эмир!"},{"id":"tr0_6","u":"u1","t":"güle güle","r":"гюле́ гюле́","ru":"счастливого пути (говорит остающийся)","ex":"Güle güle, iyi yolculuklar!","exru":"Счастливого пути, хорошей поездки!"},{"id":"tr0_7","u":"u1","t":"teşekkür ederim","r":"тешеккю́р эдери́м","ru":"спасибо","ex":"Çok teşekkür ederim!","exru":"Большое спасибо!"},{"id":"tr0_8","u":"u1","t":"rica ederim","r":"риджа́ эдери́м","ru":"не за что","ex":"Rica ederim, ne demek.","exru":"Не за что, пустяки."},{"id":"tr0_9","u":"u1","t":"lütfen","r":"лю́тфен","ru":"пожалуйста (просьба)","ex":"Bir çay, lütfen.","exru":"Один чай, пожалуйста."},{"id":"tr0_10","u":"u1","t":"evet","r":"эве́т","ru":"да","ex":"Evet, tur var.","exru":"Да, тур есть."},{"id":"tr0_11","u":"u1","t":"hayır","r":"ха́йыр","ru":"нет","ex":"Hayır, teşekkürler.","exru":"Нет, спасибо."},{"id":"tr1_0","u":"u2","t":"benim adım","r":"бени́м ады́м","ru":"меня зовут","ex":"Benim adım Diana.","exru":"Меня зовут Диана."},{"id":"tr1_1","u":"u2","t":"adınız ne?","r":"адыны́з не","ru":"как вас зовут?","ex":"Merhaba, adınız ne?","exru":"Здравствуйте, как вас зовут?"},{"id":"tr1_2","u":"u2","t":"memnun oldum","r":"мемну́н олду́м","ru":"приятно познакомиться","ex":"Ben de memnun oldum!","exru":"Мне тоже приятно!"},{"id":"tr1_3","u":"u2","t":"nasılsınız?","r":"насылсыны́з","ru":"как вы? как дела?","ex":"Günaydın, nasılsınız?","exru":"Доброе утро, как вы?"},{"id":"tr1_4","u":"u2","t":"iyiyim","r":"ийи́йим","ru":"я в порядке, хорошо","ex":"İyiyim, teşekkürler. Siz?","exru":"Хорошо, спасибо. А вы?"},{"id":"tr1_5","u":"u2","t":"nerelisiniz?","r":"нерелисини́з","ru":"откуда вы?","ex":"Siz nerelisiniz?","exru":"А вы откуда?"},{"id":"tr1_6","u":"u2","t":"Kırgızistanlıyım","r":"кыргызыстанлы́йым","ru":"я из Кыргызстана","ex":"Ben Kırgızistanlıyım.","exru":"Я из Кыргызстана."},{"id":"tr1_7","u":"u2","t":"Türkiyeliyim","r":"тюркиели́йим","ru":"я из Турции","ex":"Ben Türkiyeliyim, İstanbul'dan.","exru":"Я из Турции, из Стамбула."},{"id":"tr1_8","u":"u2","t":"ne iş yapıyorsunuz?","r":"не иш япыёрсуну́з","ru":"кем вы работаете?","ex":"Ne iş yapıyorsunuz?","exru":"Кем вы работаете?"},{"id":"tr1_9","u":"u2","t":"turizmde çalışıyorum","r":"туризмде́ чалышыёру́м","ru":"я работаю в туризме","ex":"Ben turizmde çalışıyorum.","exru":"Я работаю в туризме."},{"id":"tr1_10","u":"u2","t":"görüşürüz","r":"гёрюшюрю́з","ru":"увидимся","ex":"Yarın görüşürüz!","exru":"Увидимся завтра!"},{"id":"tr1_11","u":"u2","t":"tekrar eder misiniz?","r":"текра́р эде́р мисиниз","ru":"повторите, пожалуйста","ex":"Pardon, tekrar eder misiniz?","exru":"Простите, повторите, пожалуйста?"},{"id":"tr2_0","u":"u3","t":"bir","r":"бир","ru":"один","ex":"Bir çay, iki kahve.","exru":"Один чай, два кофе."},{"id":"tr2_1","u":"u3","t":"iki","r":"ики́","ru":"два","ex":"İki kişi, lütfen.","exru":"Двое человек, пожалуйста."},{"id":"tr2_2","u":"u3","t":"üç","r":"юч","ru":"три","ex":"Üç gün kalıyoruz.","exru":"Мы остаёмся на три дня."},{"id":"tr2_3","u":"u3","t":"dört","r":"дёрт","ru":"четыре","ex":"Dört yıldızlı otel.","exru":"Четырёхзвёздочный отель."},{"id":"tr2_4","u":"u3","t":"beş","r":"беш","ru":"пять","ex":"Beş gece, lütfen.","exru":"Пять ночей, пожалуйста."},{"id":"tr2_5","u":"u3","t":"on","r":"он","ru":"десять","ex":"On dakika bekleyin.","exru":"Подождите десять минут."},{"id":"tr2_6","u":"u3","t":"yirmi","r":"йирми́","ru":"двадцать","ex":"Taksi yirmi dolar.","exru":"Такси двадцать долларов."},{"id":"tr2_7","u":"u3","t":"yüz","r":"юз","ru":"сто","ex":"Yüz dolar indirim var.","exru":"Есть скидка сто долларов."},{"id":"tr2_8","u":"u3","t":"bin","r":"бин","ru":"тысяча","ex":"Kruvaziyer bin dolar.","exru":"Круиз тысяча долларов."},{"id":"tr2_9","u":"u3","t":"kaç?","r":"кач","ru":"сколько? (штук)","ex":"Kaç kişisiniz?","exru":"Сколько вас человек?"},{"id":"tr2_10","u":"u3","t":"ne kadar?","r":"не када́р","ru":"сколько стоит?","ex":"Bu tur ne kadar?","exru":"Сколько стоит этот тур?"},{"id":"tr2_11","u":"u3","t":"fiyat","r":"фия́т","ru":"цена","ex":"Fiyat beş yüz dolar.","exru":"Цена пятьсот долларов."},{"id":"tr3_0","u":"u4","t":"otel","r":"оте́ль","ru":"отель","ex":"Otel denize yakın.","exru":"Отель рядом с морем."},{"id":"tr3_1","u":"u4","t":"oda","r":"ода́","ru":"номер, комната","ex":"Odanız hazır.","exru":"Ваш номер готов."},{"id":"tr3_2","u":"u4","t":"rezervasyon","r":"резервасьо́н","ru":"бронь","ex":"Rezervasyonum var.","exru":"У меня есть бронь."},{"id":"tr3_3","u":"u4","t":"anahtar","r":"анахта́р","ru":"ключ","ex":"Anahtarınız burada.","exru":"Ваш ключ здесь."},{"id":"tr3_4","u":"u4","t":"kahvaltı","r":"кахвалты́","ru":"завтрак","ex":"Kahvaltı dahil mi?","exru":"Завтрак включён?"},{"id":"tr3_5","u":"u4","t":"havuz","r":"хаву́з","ru":"бассейн","ex":"Otelde havuz var.","exru":"В отеле есть бассейн."},{"id":"tr3_6","u":"u4","t":"deniz manzarası","r":"дени́з манзарасы́","ru":"вид на море","ex":"Deniz manzaralı bir oda, lütfen.","exru":"Номер с видом на море, пожалуйста."},{"id":"tr3_7","u":"u4","t":"tek kişilik oda","r":"тек кишили́к ода","ru":"одноместный номер","ex":"Tek kişilik oda istiyorum.","exru":"Я хочу одноместный номер."},{"id":"tr3_8","u":"u4","t":"çift kişilik oda","r":"чифт кишили́к ода","ru":"двухместный номер","ex":"Çift kişilik oda var mı?","exru":"Есть двухместный номер?"},{"id":"tr3_9","u":"u4","t":"giriş","r":"гири́ш","ru":"заезд, вход","ex":"Giriş saat ikide.","exru":"Заезд в два часа."},{"id":"tr3_10","u":"u4","t":"çıkış","r":"чыкы́ш","ru":"выезд, выход","ex":"Çıkış saat on ikide.","exru":"Выезд в двенадцать."},{"id":"tr3_11","u":"u4","t":"her şey dahil","r":"хер шей дахи́ль","ru":"всё включено","ex":"Otel her şey dahil.","exru":"Отель «всё включено»."},{"id":"tr4_0","u":"u5","t":"su","r":"су","ru":"вода","ex":"Bir şişe su, lütfen.","exru":"Бутылку воды, пожалуйста."},{"id":"tr4_1","u":"u5","t":"çay","r":"чай","ru":"чай","ex":"Çay çok güzel.","exru":"Чай очень вкусный."},{"id":"tr4_2","u":"u5","t":"kahve","r":"кахве́","ru":"кофе","ex":"Türk kahvesi istiyorum.","exru":"Я хочу турецкий кофе."},{"id":"tr4_3","u":"u5","t":"ekmek","r":"экме́к","ru":"хлеб","ex":"Ekmek çok taze.","exru":"Хлеб очень свежий."},{"id":"tr4_4","u":"u5","t":"et","r":"эт","ru":"мясо","ex":"Et yemiyorum.","exru":"Я не ем мясо."},{"id":"tr4_5","u":"u5","t":"tavuk","r":"таву́к","ru":"курица","ex":"Tavuk şiş, lütfen.","exru":"Куриный шиш, пожалуйста."},{"id":"tr4_6","u":"u5","t":"balık","r":"балы́к","ru":"рыба","ex":"Balık çok lezzetli.","exru":"Рыба очень вкусная."},{"id":"tr4_7","u":"u5","t":"tatlı","r":"татлы́","ru":"десерт, сладкое","ex":"Tatlı olarak baklava.","exru":"На десерт — баклава."},{"id":"tr4_8","u":"u5","t":"hesap","r":"хеса́п","ru":"счёт","ex":"Hesap, lütfen.","exru":"Счёт, пожалуйста."},{"id":"tr4_9","u":"u5","t":"menü","r":"меню́","ru":"меню","ex":"Menü alabilir miyim?","exru":"Можно меню?"},{"id":"tr4_10","u":"u5","t":"lezzetli","r":"леззетли́","ru":"вкусный","ex":"Yemek çok lezzetli!","exru":"Еда очень вкусная!"},{"id":"tr4_11","u":"u5","t":"açım","r":"ачы́м","ru":"я голодна","ex":"Çok açım!","exru":"Я очень голодна!"},{"id":"tr5_0","u":"u6","t":"havalimanı","r":"хавалиманы́","ru":"аэропорт","ex":"Havalimanı nerede?","exru":"Где аэропорт?"},{"id":"tr5_1","u":"u6","t":"taksi","r":"такси́","ru":"такси","ex":"Taksi çağırır mısınız?","exru":"Вы не вызовете такси?"},{"id":"tr5_2","u":"u6","t":"otobüs","r":"отобю́с","ru":"автобус","ex":"Otobüs saat kaçta?","exru":"Во сколько автобус?"},{"id":"tr5_3","u":"u6","t":"uçak","r":"уча́к","ru":"самолёт","ex":"Uçak saat beşte.","exru":"Самолёт в пять часов."},{"id":"tr5_4","u":"u6","t":"bilet","r":"биле́т","ru":"билет","ex":"İki bilet, lütfen.","exru":"Два билета, пожалуйста."},{"id":"tr5_5","u":"u6","t":"sağa","r":"саа́","ru":"направо","ex":"Sağa dönün.","exru":"Поверните направо."},{"id":"tr5_6","u":"u6","t":"sola","r":"сола́","ru":"налево","ex":"Sola dönün.","exru":"Поверните налево."},{"id":"tr5_7","u":"u6","t":"düz","r":"дюз","ru":"прямо","ex":"Düz gidin.","exru":"Идите прямо."},{"id":"tr5_8","u":"u6","t":"nerede?","r":"нереде́","ru":"где?","ex":"Otel nerede?","exru":"Где отель?"},{"id":"tr5_9","u":"u6","t":"yakın","r":"якы́н","ru":"близко","ex":"Deniz çok yakın.","exru":"Море очень близко."},{"id":"tr5_10","u":"u6","t":"uzak","r":"уза́к","ru":"далеко","ex":"Havalimanı uzak mı?","exru":"Аэропорт далеко?"},{"id":"tr5_11","u":"u6","t":"durak","r":"дура́к","ru":"остановка","ex":"Durak burada.","exru":"Остановка здесь."},{"id":"tr6_0","u":"u7","t":"kaç para?","r":"кач пара́","ru":"сколько стоит?","ex":"Bu çanta kaç para?","exru":"Сколько стоит эта сумка?"},{"id":"tr6_1","u":"u7","t":"pahalı","r":"пахалы́","ru":"дорого","ex":"Çok pahalı!","exru":"Очень дорого!"},{"id":"tr6_2","u":"u7","t":"ucuz","r":"уджу́з","ru":"дёшево","ex":"Bu çok ucuz.","exru":"Это очень дёшево."},{"id":"tr6_3","u":"u7","t":"indirim","r":"индири́м","ru":"скидка","ex":"İndirim var mı?","exru":"Есть скидка?"},{"id":"tr6_4","u":"u7","t":"kredi kartı","r":"креди́ карты́","ru":"кредитная карта","ex":"Kredi kartı geçiyor mu?","exru":"Карту принимаете?"},{"id":"tr6_5","u":"u7","t":"nakit","r":"наки́т","ru":"наличные","ex":"Nakit ödüyorum.","exru":"Я плачу наличными."},{"id":"tr6_6","u":"u7","t":"beden","r":"беде́н","ru":"размер (одежды)","ex":"Bedenim otuz sekiz.","exru":"Мой размер тридцать восемь."},{"id":"tr6_7","u":"u7","t":"renk","r":"ренк","ru":"цвет","ex":"Başka renk var mı?","exru":"Есть другой цвет?"},{"id":"tr6_8","u":"u7","t":"almak istiyorum","r":"алма́к истиёру́м","ru":"хочу купить","ex":"Bunu almak istiyorum.","exru":"Я хочу купить это."},{"id":"tr6_9","u":"u7","t":"sadece bakıyorum","r":"сааде́дже бакыёру́м","ru":"я просто смотрю","ex":"Sadece bakıyorum, teşekkürler.","exru":"Я просто смотрю, спасибо."},{"id":"tr6_10","u":"u7","t":"çanta","r":"чанта́","ru":"сумка","ex":"Kırmızı bir çanta.","exru":"Красная сумка."},{"id":"tr6_11","u":"u7","t":"hediye","r":"хедийе́","ru":"подарок","ex":"Bu bir hediye.","exru":"Это подарок."},{"id":"tr7_0","u":"u8","t":"bugün","r":"бугю́н","ru":"сегодня","ex":"Bugün hava güzel.","exru":"Сегодня хорошая погода."},{"id":"tr7_1","u":"u8","t":"yarın","r":"ярын","ru":"завтра","ex":"Yarın tur var.","exru":"Завтра будет тур."},{"id":"tr7_2","u":"u8","t":"dün","r":"дюн","ru":"вчера","ex":"Dün geldim.","exru":"Я приехала вчера."},{"id":"tr7_3","u":"u8","t":"şimdi","r":"шимди́","ru":"сейчас","ex":"Şimdi neredesiniz?","exru":"Где вы сейчас?"},{"id":"tr7_4","u":"u8","t":"saat kaç?","r":"саа́т кач","ru":"который час?","ex":"Saat kaç? Saat üç.","exru":"Который час? Три часа."},{"id":"tr7_5","u":"u8","t":"sabah","r":"саба́х","ru":"утро; утром","ex":"Sabah kahvaltı var.","exru":"Утром есть завтрак."},{"id":"tr7_6","u":"u8","t":"öğle","r":"ёйле́","ru":"полдень, обед","ex":"Öğle yemeği saat birde.","exru":"Обед в час."},{"id":"tr7_7","u":"u8","t":"akşam","r":"акша́м","ru":"вечер; вечером","ex":"Akşam görüşürüz.","exru":"Увидимся вечером."},{"id":"tr7_8","u":"u8","t":"hafta","r":"хафта́","ru":"неделя","ex":"Bir hafta kalıyorum.","exru":"Я остаюсь на неделю."},{"id":"tr7_9","u":"u8","t":"ay","r":"ай","ru":"месяц; луна","ex":"Gelecek ay geliyorum.","exru":"Я приезжаю в следующем месяце."},{"id":"tr7_10","u":"u8","t":"yıl","r":"йыл","ru":"год","ex":"Bu yıl Türkiye'ye gidiyorum.","exru":"В этом году я еду в Турцию."},{"id":"tr7_11","u":"u8","t":"pazartesi","r":"пазартеси́","ru":"понедельник","ex":"Pazartesi görüşürüz.","exru":"Увидимся в понедельник."}]},"zh":{"units":[{"id":"u1","ic":"👋","t":"你好","ru":"Приветствия"},{"id":"u2","ic":"🤝","t":"认识","ru":"Знакомство"},{"id":"u3","ic":"🔢","t":"数字","ru":"Числа"},{"id":"u4","ic":"🏨","t":"酒店","ru":"Отель"},{"id":"u5","ic":"🍜","t":"吃饭","ru":"Еда и покупки"},{"id":"u6","ic":"🚕","t":"交通","ru":"Дорога"}],"items":[{"id":"zh0_0","u":"u1","t":"你好","r":"nǐhǎo","ru":"привет, здравствуйте","ex":"你好 ， 迪安娜 ！","exr":"nǐhǎo, Dí'ānnà!","exru":"Привет, Диана!"},{"id":"zh0_1","u":"u1","t":"您好","r":"nínhǎo","ru":"здравствуйте (вежливо)","ex":"您好 ， 欢迎 ！","exr":"nínhǎo, huānyíng!","exru":"Здравствуйте, добро пожаловать!"},{"id":"zh0_2","u":"u1","t":"早上 好","r":"zǎoshang hǎo","ru":"доброе утро","ex":"早上 好 ， 老师 ！","exr":"zǎoshang hǎo, lǎoshī!","exru":"Доброе утро, учитель!"},{"id":"zh0_3","u":"u1","t":"晚上 好","r":"wǎnshang hǎo","ru":"добрый вечер","ex":"晚上 好 ， 王 丽 ！","exr":"wǎnshang hǎo, wáng lì!","exru":"Добрый вечер, Ван Ли!"},{"id":"zh0_4","u":"u1","t":"谢谢","r":"xièxie","ru":"спасибо","ex":"谢谢 你 ！","exr":"xièxie nǐ!","exru":"Спасибо тебе!"},{"id":"zh0_5","u":"u1","t":"不 客气","r":"bù kèqi","ru":"не за что","ex":"谢谢 ！ — 不 客气 ！","exr":"xièxie!— bù kèqi!","exru":"Спасибо! — Не за что!"},{"id":"zh0_6","u":"u1","t":"对不起","r":"duìbuqǐ","ru":"извините","ex":"对不起 ， 我 不 懂 。","exr":"duìbuqǐ, wǒ bù dǒng.","exru":"Извините, я не понимаю."},{"id":"zh0_7","u":"u1","t":"没关系","r":"méi guānxi","ru":"ничего страшного","ex":"对不起 ！ — 没关系 ！","exr":"duìbuqǐ!— méi guānxi!","exru":"Извините! — Ничего страшного!"},{"id":"zh0_8","u":"u1","t":"再见","r":"zàijiàn","ru":"до свидания","ex":"再见 ， 李 明 ！","exr":"zàijiàn, lǐ míng!","exru":"До свидания, Ли Мин!"},{"id":"zh0_9","u":"u1","t":"请","r":"qǐng","ru":"пожалуйста (прошу)","ex":"请 进 ！","exr":"qǐng jìn!","exru":"Проходите, пожалуйста!"},{"id":"zh1_0","u":"u2","t":"我 叫 迪安娜","r":"wǒ jiào Dí'ānnà","ru":"меня зовут Диана","ex":"我 叫 迪安娜 ， 你 呢 ？","exr":"wǒ jiào Dí'ānnà, nǐ ne?","exru":"Меня зовут Диана, а тебя?"},{"id":"zh1_1","u":"u2","t":"你 叫 什么 名字 ？","r":"nǐ jiào shénme míngzi?","ru":"как тебя зовут?","ex":"你好 ！ 你 叫 什么 名字 ？","exr":"nǐhǎo! nǐ jiào shénme míngzi?","exru":"Привет! Как тебя зовут?"},{"id":"zh1_2","u":"u2","t":"认识 你 很 高兴","r":"rènshi nǐ hěn gāoxìng","ru":"приятно познакомиться","ex":"认识 你 很 高兴 ， 王 丽 ！","exr":"rènshi nǐ hěn gāoxìng, wáng lì!","exru":"Приятно познакомиться, Ван Ли!"},{"id":"zh1_3","u":"u2","t":"你 好 吗 ？","r":"nǐ hǎo ma?","ru":"как дела?","ex":"李 明 ， 你 好 吗 ？","exr":"lǐ míng, nǐ hǎo ma?","exru":"Ли Мин, как дела?"},{"id":"zh1_4","u":"u2","t":"我 很 好","r":"wǒ hěn hǎo","ru":"у меня всё хорошо","ex":"我 很 好 ， 谢谢 ！","exr":"wǒ hěn hǎo, xièxie!","exru":"У меня всё хорошо, спасибо!"},{"id":"zh1_5","u":"u2","t":"你 是 哪 国 人 ？","r":"nǐ shì nǎ guó rén?","ru":"из какой ты страны?","ex":"你 是 哪 国 人 ？ 我 是 中国 人 。","exr":"nǐ shì nǎ guó rén? wǒ shì Zhōngguó rén.","exru":"Из какой ты страны? Я китаец."},{"id":"zh1_6","u":"u2","t":"我 是 吉尔吉斯斯坦 人","r":"wǒ shì Jí'ěrjísīsītǎn rén","ru":"я из Кыргызстана","ex":"我 是 吉尔吉斯斯坦 人 ， 我 住 在 比什凯克 。","exr":"wǒ shì Jí'ěrjísīsītǎn rén, wǒ zhù zài Bǐshíkǎikè.","exru":"Я из Кыргызстана, живу в Бишкеке."},{"id":"zh1_7","u":"u2","t":"中国 人","r":"Zhōngguó rén","ru":"китаец, китаянка","ex":"王 丽 是 中国 人 。","exr":"wáng lì shì Zhōngguó rén.","exru":"Ван Ли — китаянка."},{"id":"zh1_8","u":"u2","t":"我 在 旅行社 工作","r":"wǒ zài lǚxíngshè gōngzuò","ru":"я работаю в турагентстве","ex":"我 在 旅行社 工作 ， 我 是 导游 。","exr":"wǒ zài lǚxíngshè gōngzuò, wǒ shì dǎoyóu.","exru":"Я работаю в турагентстве, я гид."},{"id":"zh1_9","u":"u2","t":"明天 见","r":"míngtiān jiàn","ru":"до завтра","ex":"好 ， 明天 见 ！","exr":"hǎo, míngtiān jiàn!","exru":"Хорошо, до завтра!"},{"id":"zh2_0","u":"u3","t":"一","r":"yī","ru":"один","ex":"一 个 人","exr":"yī gè rén","exru":"один человек"},{"id":"zh2_1","u":"u3","t":"二","r":"èr","ru":"два","ex":"二 月","exr":"èr yuè","exru":"февраль (второй месяц)"},{"id":"zh2_2","u":"u3","t":"三","r":"sān","ru":"три","ex":"三 个 人","exr":"sān gè rén","exru":"три человека"},{"id":"zh2_3","u":"u3","t":"四","r":"sì","ru":"четыре","ex":"四 天","exr":"sì tiān","exru":"четыре дня"},{"id":"zh2_4","u":"u3","t":"五","r":"wǔ","ru":"пять","ex":"五 个 房间","exr":"wǔ gè fángjiān","exru":"пять номеров"},{"id":"zh2_5","u":"u3","t":"六","r":"liù","ru":"шесть","ex":"六 点","exr":"liù diǎn","exru":"шесть часов"},{"id":"zh2_6","u":"u3","t":"七","r":"qī","ru":"семь","ex":"七 天","exr":"qī tiān","exru":"семь дней"},{"id":"zh2_7","u":"u3","t":"八","r":"bā","ru":"восемь","ex":"八 个 人","exr":"bā gè rén","exru":"восемь человек"},{"id":"zh2_8","u":"u3","t":"九","r":"jiǔ","ru":"девять","ex":"九 点","exr":"jiǔ diǎn","exru":"девять часов"},{"id":"zh2_9","u":"u3","t":"十","r":"shí","ru":"десять","ex":"十 个 人","exr":"shí gè rén","exru":"десять человек"},{"id":"zh3_0","u":"u4","t":"酒店","r":"jiǔdiàn","ru":"отель","ex":"这 是 我们 的 酒店 。","exr":"zhè shì wǒmen de jiǔdiàn.","exru":"Это наш отель."},{"id":"zh3_1","u":"u4","t":"房间","r":"fángjiān","ru":"номер, комната","ex":"我 的 房间 很 大 。","exr":"wǒ de fángjiān hěn dà.","exru":"Мой номер большой."},{"id":"zh3_2","u":"u4","t":"预订","r":"yùdìng","ru":"бронь, бронировать","ex":"我 有 预订 。","exr":"wǒ yǒu yùdìng.","exru":"У меня есть бронь."},{"id":"zh3_3","u":"u4","t":"钥匙","r":"yàoshi","ru":"ключ","ex":"这 是 您 的 钥匙 。","exr":"zhè shì nín de yàoshi.","exru":"Вот ваш ключ."},{"id":"zh3_4","u":"u4","t":"早饭","r":"zǎofàn","ru":"завтрак","ex":"早饭 几 点 ？","exr":"zǎofàn jǐ diǎn?","exru":"Во сколько завтрак?"},{"id":"zh3_5","u":"u4","t":"几 点 ？","r":"jǐ diǎn?","ru":"который час? во сколько?","ex":"现在 几 点 ？","exr":"xiànzài jǐ diǎn?","exru":"Который сейчас час?"},{"id":"zh3_6","u":"u4","t":"单人间","r":"dānrénjiān","ru":"одноместный номер","ex":"我 要 一 个 单人间 。","exr":"wǒ yào yī gè dānrénjiān.","exru":"Мне нужен одноместный номер."},{"id":"zh3_7","u":"u4","t":"双人间","r":"shuāngrénjiān","ru":"двухместный номер","ex":"我们 要 一 个 双人间 。","exr":"wǒmen yào yī gè shuāngrénjiān.","exru":"Нам нужен двухместный номер."},{"id":"zh3_8","u":"u4","t":"海景","r":"hǎijǐng","ru":"вид на море","ex":"房间 有 海景 吗 ？","exr":"fángjiān yǒu hǎijǐng ma?","exru":"В номере есть вид на море?"},{"id":"zh3_9","u":"u4","t":"一 个 晚上","r":"yī gè wǎnshang","ru":"одна ночь","ex":"一 个 晚上 多少 钱 ？","exr":"yī gè wǎnshang duōshǎo qián?","exru":"Сколько стоит одна ночь?"},{"id":"zh4_0","u":"u5","t":"水","r":"shuǐ","ru":"вода","ex":"请 给 我 水 。","exr":"qǐng gěi wǒ shuǐ.","exru":"Дайте мне воды, пожалуйста."},{"id":"zh4_1","u":"u5","t":"茶","r":"chá","ru":"чай","ex":"我 喜欢 喝 茶 。","exr":"wǒ xǐhuan hē chá.","exru":"Я люблю пить чай."},{"id":"zh4_2","u":"u5","t":"咖啡","r":"kāfēi","ru":"кофе","ex":"一 杯 咖啡 ， 谢谢 。","exr":"yī bēi kāfēi, xièxie.","exru":"Одну чашку кофе, спасибо."},{"id":"zh4_3","u":"u5","t":"米饭","r":"mǐfàn","ru":"рис","ex":"我 要 米饭 。","exr":"wǒ yào mǐfàn.","exru":"Мне рис."},{"id":"zh4_4","u":"u5","t":"菜单","r":"càidān","ru":"меню","ex":"请 给 我 菜单 。","exr":"qǐng gěi wǒ càidān.","exru":"Дайте меню, пожалуйста."},{"id":"zh4_5","u":"u5","t":"好吃","r":"hǎochī","ru":"вкусно","ex":"这个 菜 很 好吃 ！","exr":"zhège cài hěn hǎochī!","exru":"Это блюдо очень вкусное!"},{"id":"zh4_6","u":"u5","t":"买单","r":"mǎidān","ru":"счёт, пожалуйста","ex":"服务员 ， 买单 ！","exr":"fúwùyuán, mǎidān!","exru":"Официант, счёт!"},{"id":"zh4_7","u":"u5","t":"多少 钱 ？","r":"duōshǎo qián?","ru":"сколько стоит?","ex":"这个 多少 钱 ？","exr":"zhège duōshǎo qián?","exru":"Сколько это стоит?"},{"id":"zh4_8","u":"u5","t":"太 贵 了","r":"tài guì le","ru":"слишком дорого","ex":"太 贵 了 ！ 便宜 一点 吧 。","exr":"tài guì le! piányi yìdiǎn ba.","exru":"Слишком дорого! Подешевле, пожалуйста."},{"id":"zh4_9","u":"u5","t":"便宜 一点","r":"piányi yìdiǎn","ru":"подешевле","ex":"可以 便宜 一点 吗 ？","exr":"kěyǐ piányi yìdiǎn ma?","exru":"Можно подешевле?"},{"id":"zh5_0","u":"u6","t":"机场","r":"jīchǎng","ru":"аэропорт","ex":"我 去 机场 。","exr":"wǒ qù jīchǎng.","exru":"Я еду в аэропорт."},{"id":"zh5_1","u":"u6","t":"出租车","r":"chūzūchē","ru":"такси","ex":"我们 坐 出租车 吧 。","exr":"wǒmen zuò chūzūchē ba.","exru":"Давай поедем на такси."},{"id":"zh5_2","u":"u6","t":"地铁","r":"dìtiě","ru":"метро","ex":"地铁 站 在 哪儿 ？","exr":"dìtiě zhàn zài nǎr?","exru":"Где станция метро?"},{"id":"zh5_3","u":"u6","t":"飞机","r":"fēijī","ru":"самолёт","ex":"飞机 几 点 起飞 ？","exr":"fēijī jǐ diǎn qǐfēi?","exru":"Во сколько вылетает самолёт?"},{"id":"zh5_4","u":"u6","t":"票","r":"piào","ru":"билет","ex":"我 要 两 张 票 。","exr":"wǒ yào liǎng zhāng piào.","exru":"Мне нужно два билета."},{"id":"zh5_5","u":"u6","t":"左边","r":"zuǒbiān","ru":"слева, налево","ex":"酒店 在 左边 。","exr":"jiǔdiàn zài zuǒbiān.","exru":"Отель слева."},{"id":"zh5_6","u":"u6","t":"右边","r":"yòubiān","ru":"справа, направо","ex":"地铁 在 右边 。","exr":"dìtiě zài yòubiān.","exru":"Метро справа."},{"id":"zh5_7","u":"u6","t":"一直 走","r":"yìzhí zǒu","ru":"идите прямо","ex":"一直 走 ， 然后 左 转 。","exr":"yìzhí zǒu, ránhòu zuǒ zhuǎn.","exru":"Идите прямо, потом налево."},{"id":"zh5_8","u":"u6","t":"在 哪儿 ？","r":"zài nǎr?","ru":"где?","ex":"厕所 在 哪儿 ？","exr":"cèsuǒ zài nǎr?","exru":"Где туалет?"},{"id":"zh5_9","u":"u6","t":"远","r":"yuǎn","ru":"далеко","ex":"机场 远 吗 ？","exr":"jīchǎng yuǎn ma?","exru":"Аэропорт далеко?"}]}};
+const LANGS = {
+  en:{name:"Английский", acc:"английском", native:"English", def:["u1","u2"], tts:"en-US"},
+  tr:{name:"Турецкий", acc:"турецком", native:"Türkçe", def:["u1","u2"], tts:"tr-TR"},
+  zh:{name:"Китайский", acc:"китайском", native:"中文", def:["u1"], tts:"zh-CN"}
+};
+const MODES = {full:"Общий экзамен", quick:"Быстрая проверка", topic:"Экзамен по теме", mist:"Работа над ошибками", retry:"Пересдача ошибок"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const ls = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+
+/* ---------- состояние ---------- */
+let lang = ls.get("exam.lang") || "tr";
+if (!LANGS[lang]) lang = "tr";
+const S = {};
+for (const l in LANGS) S[l] = Object.assign({w:{}, topics:{}, sel:LANGS[l].def.slice()}, ls.get("exam.s." + l) || {});
+let H = ls.get("exam.h") || [];
+let db = null, view = "home", quiz = null, exitTimer = null;
+
+/* ---------- озвучка ---------- */
+const AUD = {}, AUDP = {};
+function loadAud(l){
+  if (!AUDP[l]) AUDP[l] = fetch("aud/" + l + ".json").then(r => r.ok ? r.json() : {}).then(j => (AUD[l] = j)).catch(() => (AUD[l] = {}));
+  return AUDP[l];
+}
+let player = null;
+function play(l, key, text, slow){
+  if (player) { player.pause(); player = null; }
+  speechSynthesis && speechSynthesis.cancel();
+  const b = AUD[l] && AUD[l][key];
+  if (b) {
+    player = new Audio("data:audio/mpeg;base64," + b);
+    player.playbackRate = slow ? 0.72 : 1;
+    player.play().catch(() => {});
+  } else if (text && window.speechSynthesis) {
+    const u = new SpeechSynthesisUtterance(text.replace(/\s+/g, l === "zh" ? "" : " "));
+    u.lang = LANGS[l].tts; u.rate = slow ? .6 : .9;
+    speechSynthesis.speak(u);
+  }
+}
+const hasAud = (l, it) => !!(AUD[l] && AUD[l]["w" + it.id]);
+
+/* ---------- база ---------- */
+const queue = {};
+function saveStats(l){
+  ls.set("exam.s." + l, S[l]);
+  if (!db) return;
+  const snap = JSON.parse(JSON.stringify(S[l]));
+  queue[l] = (queue[l] || Promise.resolve()).then(() => db.doc("stats/" + l).set(snap)).catch(() => {});
+}
+function saveExam(rec){
+  H.unshift(rec); H = H.slice(0, 80); ls.set("exam.h", H);
+  if (db) db.collection("exams").add(rec).catch(() => {});
+}
+async function connect(){
+  if (!window.claude || !window.claude.use) return;
+  const d = await window.claude.use("db").catch(() => null);
+  if (!d) return;
+  db = d;
+  const t = new Promise(r => setTimeout(() => r("timeout"), 10000));
+  try {
+    const job = (async () => {
+      for (const l in LANGS) {
+        const s = await db.doc("stats/" + l).get();
+        if (s.exists) { S[l] = Object.assign({w:{}, topics:{}, sel:LANGS[l].def.slice()}, s.data()); ls.set("exam.s." + l, S[l]); }
+        else if (Object.keys(S[l].w).length) saveStats(l);
+      }
+      const q = await db.collection("exams").orderBy("ts", "desc").limit(80).get();
+      if (q.docs.length) { H = q.docs.map(x => x.data()); ls.set("exam.h", H); }
+    })();
+    await Promise.race([job, t]);
+  } catch(e) {}
+  if (view === "home") render();
+}
+
+/* ---------- слова и статистика ---------- */
+const itemsOf = (l, units) => DATA[l].items.filter(i => units.includes(i.u));
+const isWeak = (l, i) => { const w = S[l].w[i.id]; return !!w && w.bad > 0 && (w.st || 0) < 2; };
+const isKnown = (l, i) => { const w = S[l].w[i.id]; return !!w && (w.st || 0) >= 2; };
+function grade(p){ return p >= 90 ? [5,"Отлично"] : p >= 75 ? [4,"Хорошо"] : p >= 60 ? [3,"Удовлетворительно"] : [2,"Не сдано"]; }
+
+/* ---------- построение вопросов ---------- */
+const PUNCT = /^[，。！？：；、,.!?:;“”"—]+$/;
+function buildOf(l, it){
+  if (l === "en") {
+    const w = it.t.split(/\s+/);
+    return w.length >= 3 && w.length <= 7 ? {tiles:w, sub:null, ru:it.ru} : null;
+  }
+  if (!it.ex) return null;
+  if (l === "tr") {
+    const w = it.ex.split(/\s+/);
+    return w.length >= 3 && w.length <= 7 ? {tiles:w, sub:null, ru:it.exru} : null;
+  }
+  const tk = [];
+  for (const x of it.ex.split(/\s+/)) { if (PUNCT.test(x) && tk.length) tk[tk.length - 1] += x; else if (x) tk.push(x); }
+  if (tk.length < 3 || tk.length > 7) return null;
+  const py = (it.exr || "").split(/\s+/);
+  return {tiles:tk, sub: py.length === tk.length ? py : null, ru:it.exru};
+}
+function typesFor(l, it){
+  const t = ["pick_t", "pick_ru", "write"];
+  if (hasAud(l, it)) t.push("listen");
+  if (buildOf(l, it)) t.push("build");
+  if (l === "zh") t.push("pick_py");
+  return t;
+}
+function distract(l, it, field){
+  const seen = new Set([it[field]]), out = [];
+  const cand = shuffle(DATA[l].items).sort((a, b) => (a.u === it.u ? 0 : 1) - (b.u === it.u ? 0 : 1));
+  for (const c of cand) { if (out.length >= 3) break; if (!seen.has(c[field])) { seen.add(c[field]); out.push(c[field]); } }
+  return shuffle([it[field], ...out]);
+}
+function pickItems(l, pool, n){
+  const weight = i => { const w = S[l].w[i.id] || {}; return 1 + (w.bad || 0) * 1.5 + (w.ok ? 0 : 1) - Math.min(w.st || 0, 4) * .2; };
+  const out = [];
+  while (out.length < n) {
+    let rest = pool.filter(i => !out.slice(-pool.length).includes(i));
+    if (!rest.length) rest = pool.slice();
+    const left = n - out.length;
+    const round = [];
+    let bag = rest.slice();
+    while (round.length < Math.min(left, rest.length)) {
+      const tot = bag.reduce((s, i) => s + Math.max(weight(i), .2), 0);
+      let r = Math.random() * tot, k = 0;
+      for (; k < bag.length - 1; k++) { r -= Math.max(weight(bag[k]), .2); if (r <= 0) break; }
+      round.push(bag[k]); bag.splice(k, 1);
+    }
+    out.push(...round);
+  }
+  return out;
+}
+async function startQuiz(mode, unit, ids){
+  const l = lang;
+  let pool, n;
+  if (mode === "topic") { pool = itemsOf(l, [unit]); n = pool.length; }
+  else if (mode === "full") { pool = itemsOf(l, S[l].sel); n = Math.min(20, pool.length * 2); }
+  else if (mode === "quick") { pool = itemsOf(l, S[l].sel); n = Math.min(10, pool.length * 2); }
+  else if (mode === "mist") { pool = DATA[l].items.filter(i => isWeak(l, i)); n = Math.min(12, pool.length * 2); }
+  else { pool = DATA[l].items.filter(i => ids.includes(i.id)); n = Math.min(12, pool.length * 2); }
+  if (!pool.length) { toast(mode === "mist" ? "Ошибок нет — всё повторено" : "Отметь хотя бы одну тему"); return; }
+  await Promise.race([loadAud(l), new Promise(r => setTimeout(r, 6000))]);
+  const items = pickItems(l, pool, n);
+  const used = {}, lastType = {};
+  const qs = items.map(it => {
+    const av = typesFor(l, it).filter(t => t !== lastType[it.id]);
+    av.sort((a, b) => (used[a] || 0) - (used[b] || 0) + (Math.random() - .5) * .9);
+    const type = av[0];
+    used[type] = (used[type] || 0) + 1; lastType[it.id] = type;
+    const q = {it, type, done:false, correct:false};
+    if (type === "pick_t") q.opts = distract(l, it, "t");
+    if (type === "pick_ru" || type === "listen") q.opts = distract(l, it, "ru");
+    if (type === "pick_py") q.opts = distract(l, it, "r");
+    if (type === "build") { q.b = buildOf(l, it); q.order = shuffle(q.b.tiles.map((_, i) => i)); q.picked = []; }
+    if (type === "write") { const src = l === "zh" ? it.r.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase() : it.t; q.lt = shuffle([...src].filter(c => /[\p{L}\p{N}]/u.test(c))); q.sp = /\s/.test(src.trim()); }
+    return q;
+  });
+  const title = mode === "topic" ? (DATA[l].units.find(u => u.id === unit) || {}).ru : MODES[mode];
+  quiz = {l, mode, unit, qs, i:0, ok:0, wrong:[], t0:Date.now(), title};
+  view = "quiz"; render(); autoPlay();
+}
+function autoPlay(){
+  const q = quiz && quiz.qs[quiz.i];
+  if (q && q.type === "listen") play(quiz.l, "w" + q.it.id, q.it.t);
+}
+
+/* ---------- проверка ответов ---------- */
+function normTxt(l, s){
+  s = String(s || "");
+  if (l === "tr") s = s.replace(/I/g, "ı").replace(/İ/g, "i");
+  s = s.toLowerCase().replace(/[’'`]/g, "").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+  return s;
+}
+const fold = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i");
+function checkWrite(l, it, val){
+  if (l === "zh") {
+    const v = val.replace(/\s+/g, "");
+    if (v && v === it.t.replace(/\s+/g, "")) return [true, ""];
+    const p = s => fold(s.toLowerCase()).replace(/ü/g, "u").replace(/v/g, "u").replace(/[^a-z]/g, "");
+    if (p(val) && p(val) === p(it.r)) return [true, ""];
+    return [false, ""];
+  }
+  const a = normTxt(l, val), b = normTxt(l, it.t);
+  if (a && a === b) return [true, ""];
+  if (a && fold(a) === fold(b)) return [true, "Почти идеально: проверь особые буквы."];
+  return [false, ""];
+}
+function mark(correct, note){
+  const q = quiz.qs[quiz.i], l = quiz.l, w = S[l].w[q.it.id] || (S[l].w[q.it.id] = {ok:0, bad:0, st:0});
+  q.done = true; q.correct = correct; q.note = note || "";
+  if (correct) { w.ok++; w.st = (w.st || 0) + 1; quiz.ok++; }
+  else { w.bad++; w.st = 0; if (!quiz.wrong.includes(q.it.id)) quiz.wrong.push(q.it.id); }
+  w.last = Date.now();
+  render();
+  if (q.type !== "listen") play(l, "w" + q.it.id, q.it.t);
+  const nx = $("#next"); nx && nx.focus();
+}
+function next(){
+  if (quiz.i < quiz.qs.length - 1) { quiz.i++; render(); autoPlay(); const inp = $("#ans"); inp && inp.focus(); }
+  else finish();
+}
+function finish(){
+  const l = quiz.l, n = quiz.qs.length, pct = Math.round(quiz.ok / n * 100), [g] = grade(pct);
+  quiz.pct = pct; quiz.sec = Math.round((Date.now() - quiz.t0) / 1000);
+  if (quiz.mode === "topic") {
+    const prev = S[l].topics[quiz.unit];
+    if (!prev || pct >= prev.best) S[l].topics[quiz.unit] = {best:pct, g, ts:Date.now()};
+  }
+  saveStats(l);
+  saveExam({lang:l, mode:quiz.mode, unit:quiz.unit || "", n, ok:quiz.ok, pct, g, sec:quiz.sec, wrong:quiz.wrong, ts:Date.now()});
+  view = "result"; render(); window.scrollTo(0, 0);
+}
+function quit(){ if (quiz) saveStats(quiz.l); quiz = null; view = "home"; render(); window.scrollTo(0, 0); }
+
+/* ---------- отрисовка ---------- */
+function render(){
+  document.body.dataset.lang = view === "home" ? lang : (quiz ? quiz.l : lang);
+  for (const b of document.querySelectorAll(".tab")) b.setAttribute("aria-selected", b.dataset.l === lang ? "true" : "false");
+  $("#tabs").hidden = ["quiz", "place", "stage", "pwrite"].includes(view);
+  $("#app").innerHTML = view === "home" ? homeHTML() : view === "quiz" ? quizHTML() : view === "place" ? placeHTML()
+    : view === "stage" ? stageHTML() : view === "pwrite" ? pwriteHTML() : view === "pres" ? presHTML() : resultHTML();
+  if (view === "quiz") updBank();
+}
+const tgt = (l, s, cls) => `<span class="${l === "zh" ? "zh " : ""}${cls || ""}">${esc(s)}</span>`;
+function homeHTML(){
+  const l = lang, L = DATA[l], st = S[l];
+  const sel = itemsOf(l, st.sel), known = L.items.filter(i => isKnown(l, i)).length;
+  const pct = L.items.length ? Math.round(known / L.items.length * 100) : 0;
+  const weak = L.items.filter(i => isWeak(l, i)).length;
+  const passed = L.units.filter(u => st.topics[u.id] && st.topics[u.id].best >= 75).length;
+  const C = 2 * Math.PI * 40;
+  const topics = L.units.map(u => {
+    const its = L.items.filter(i => i.u === u.id), k = its.filter(i => isKnown(l, i)).length, on = st.sel.includes(u.id), tp = st.topics[u.id];
+    const pill = tp ? `<span class="pill g${tp.g}">${tp.g} · ${tp.best}%</span>` : `<span class="pill none">не сдавала</span>`;
+    return `<div class="topic">
+      <button class="chk" data-act="sel" data-u="${u.id}" aria-pressed="${on}" aria-label="Включить тему «${esc(u.ru)}» в общий экзамен"></button>
+      <div class="t-name"><b>${u.ic} ${esc(u.ru)}</b><span class="nat ${l === "zh" ? "zh" : ""}">${esc(u.t)}</span>
+        <div class="t-meta"><span>${its.length} слов · уверенно ${k}</span><span class="bar"><i style="width:${its.length ? k / its.length * 100 : 0}%"></i></span></div></div>
+      <div class="t-end">${pill}<button class="btn-s" data-act="topic" data-u="${u.id}">Сдать тему</button></div>
+    </div>`;
+  }).join("");
+  const hs = H.filter(h => h.lang === l).slice(0, 10);
+  const hist = hs.length ? `<table><thead><tr><th>Дата</th><th>Экзамен</th><th>Верно</th><th>Оценка</th></tr></thead><tbody>${hs.map(h => {
+    const d = new Date(h.ts), nm = h.mode === "topic" ? (L.units.find(u => u.id === h.unit) || {}).ru || "Тема" : MODES[h.mode];
+    return `<tr><td>${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}</td><td>${esc(nm)}</td><td>${h.ok}/${h.n} · ${h.pct}%</td><td><span class="pill g${h.g}">${h.g}</span></td></tr>`;
+  }).join("")}</tbody></table>` : `<p class="empty">Здесь появятся твои оценки после первого экзамена.</p>`;
+  return `
+  <header class="hero">
+    <div><p class="eyebrow">Экзамен · уровень A1</p>
+      <h1 class="${l === "zh" ? "zh" : ""}">${LANGS[l].native}</h1>
+      <p class="sub">${LANGS[l].name} · сдано тем ${passed} из ${L.units.length}</p></div>
+    <div class="ring" aria-label="Уверенно знаешь ${known} из ${L.items.length} слов">
+      <svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" stroke="var(--soft)" stroke-width="8"/>
+      <circle cx="46" cy="46" r="40" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C * pct / 100} ${C}"/></svg>
+      <div class="v"><div><b>${known}/${L.items.length}</b><span>знаешь<br>уверенно</span></div></div>
+    </div>
+  </header>
+  ${l === "en" ? placeCard() : ""}
+  <div class="acts">
+    <button class="act main" data-act="start" data-m="full" ${sel.length ? "" : "disabled"}><b>Общий экзамен</b><span>${Math.min(20, sel.length * 2)} вопросов по ${st.sel.length} ${st.sel.length === 1 ? "теме" : "темам"} · сдать от 75%</span></button>
+    <button class="act" data-act="start" data-m="quick" ${sel.length ? "" : "disabled"}><b>Быстрая проверка</b><span>10 вопросов, около 3 минут</span></button>
+    <button class="act" data-act="start" data-m="mist" ${weak ? "" : "disabled"}><b>Работа над ошибками</b><span>${weak ? weak + " " + plural(weak, "слово", "слова", "слов") + " с ошибками" : "Ошибок пока нет"}</span></button>
+  </div>
+  <section class="sec">
+    <div class="sec-h"><h2>Темы</h2><p>Галочкой отметь темы, которые прошла в приложении «${LANGS[l].native === "English" ? "уроки английского" : LANGS[l].native + " Diana"}». Они войдут в общий экзамен.</p></div>
+    <div class="topics">${topics}</div>
+  </section>
+  <section class="sec">
+    <div class="sec-h"><h2>Мои оценки</h2></div>
+    <div class="hist">${hist}</div>
+    <div class="scale"><span><b>5</b> от 90%</span><span><b>4</b> от 75%</span><span><b>3</b> от 60%</span><span><b>2</b> ниже 60%, пересдача</span></div>
+  </section>`;
+}
+function plural(n, a, b, c){ const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; }
+const TYPE_LABEL = {
+  pick_t: l => `Выбери, как это будет на ${LANGS[l].acc}`,
+  pick_ru: () => "Что это значит?",
+  listen: () => "Послушай и выбери перевод",
+  write: l => l === "zh" ? "Напиши пиньинь (тоны можно не ставить) или иероглифы" : `Напиши на ${LANGS[l].acc}`,
+  build: () => "Собери фразу",
+  pick_py: () => "Как это читается?"
+};
+function quizHTML(){
+  const q = quiz.qs[quiz.i], l = quiz.l, it = q.it, n = quiz.qs.length;
+  let prompt = "", body = "";
+  const sndBtns = (big) => `<div class="snd"><button class="sbtn ${big ? "huge" : ""}" data-act="say" data-k="w">🔊 ${big ? "Слушать" : "Послушать"}</button><button class="sbtn" data-act="say" data-k="w" data-slow="1">🐢 Медленно</button></div>`;
+  const optBtns = (vals, isTgt, isPy) => `<div class="opts">${vals.map((v, i) => {
+    const right = isPy ? v === it.r : isTgt ? v === it.t : v === it.ru;
+    const cls = q.done ? (right ? "ok" : q.pick === i ? "bad" : "") : "";
+    return `<button class="opt ${cls}" data-act="opt" data-i="${i}" ${q.done ? "disabled" : ""}><span class="k">${i + 1}</span>${isTgt ? tgt(l, v) : esc(v)}</button>`;
+  }).join("")}</div>`;
+  if (q.type === "pick_t") { prompt = `<span class="big">${esc(it.ru)}</span>`; body = optBtns(q.opts, true); }
+  if (q.type === "pick_ru") { prompt = `${tgt(l, it.t, "big")}${l === "zh" ? `<span class="read">${esc(it.r)}</span>` : ""}${sndBtns()}`; body = optBtns(q.opts, false); }
+  if (q.type === "pick_py") { prompt = `${tgt(l, it.t, "big")}${sndBtns()}`; body = optBtns(q.opts, false, true); }
+  if (q.type === "listen") { prompt = sndBtns(true) + (q.done ? `${tgt(l, it.t, "big")}` : ""); body = optBtns(q.opts, false); }
+  if (q.type === "write") {
+    prompt = `<span class="big">${esc(it.ru)}</span>`;
+    body = `<input class="inp ${q.done ? (q.correct ? "ok" : "bad") : ""} ${l === "zh" ? "zh" : ""}" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${l === "zh" ? "например: ni hao" : "Пиши здесь"}" value="${esc(q.val || "")}" ${q.done ? "disabled" : ""}>`
+      + (!q.done && q.lt ? `<p class="hint" style="margin:10px 0 6px">Все буквы ответа здесь — нажимай по порядку:</p><div class="bank" id="lbank" aria-label="Буквы ответа">${q.lt.map((c, i) => `<button class="tile" data-act="char" data-c="${esc(c)}" data-li="${i}">${esc(c)}</button>`).join("")}${q.sp ? `<button class="tile" data-act="char" data-c=" " style="min-width:64px">␣</button>` : ""}<button class="tile" data-act="bs" aria-label="Стереть букву">⌫</button></div>` : "");
+  }
+  if (q.type === "build") {
+    const b = q.b, zh = l === "zh";
+    const tile = (i, act) => `<button class="tile ${zh ? "zh" : ""}" data-act="${act}" data-i="${i}" ${q.done ? "disabled" : ""}>${esc(b.tiles[i])}${b.sub ? `<small>${esc(b.sub[i])}</small>` : ""}</button>`;
+    prompt = `<span class="big">${esc(b.ru)}</span>`;
+    body = `<div class="line ${q.done ? (q.correct ? "ok" : "bad") : ""}" aria-label="Твоя фраза">${q.picked.map(i => tile(i, "unpick")).join("")}</div>
+      <div class="bank">${q.order.map(i => q.picked.includes(i) ? `<span class="tile ${zh ? "zh" : ""} used">${esc(b.tiles[i])}</span>` : tile(i, "pick")).join("")}</div>`;
+  }
+  let fb = "", go = "";
+  if (q.done) {
+    const showEx = it.ex && q.type !== "build";
+    const ans = q.type === "build" ? `${tgt(l, q.b.tiles.join(l === "zh" ? "" : " "))}${q.b.sub ? ` <span class="ex">${esc(q.b.sub.join(" "))}</span>` : ""}`
+      : `${tgt(l, it.t)}${it.r ? ` <span class="ex">[${esc(it.r)}]</span>` : ""} — ${esc(it.ru)}`;
+    fb = `<div class="fb ${q.correct ? "ok" : "bad"}"><span class="h">${q.correct ? (q.note ? "Верно. " + esc(q.note) : "Верно!") : "Ошибка. Правильно:"}</span>
+      <span>${ans}</span>${showEx ? `<span class="ex">${tgt(l, it.ex.replace(l === "zh" ? /\s+/g : /$^/, ""))} — ${esc(it.exru)}</span>` : ""}
+      <div class="snd" style="margin-top:6px"><button class="sbtn" data-act="say" data-k="w">🔊 Слово</button>${it.ex ? `<button class="sbtn" data-act="say" data-k="x">🔊 Пример</button>` : ""}</div></div>`;
+    go = `<button class="go" id="next" data-act="next">${quiz.i < n - 1 ? "Дальше" : "Завершить экзамен"}</button><p class="hint">Enter: дальше</p>`;
+  } else if (q.type === "write") {
+    go = `<button class="go" data-act="check">Проверить</button><p class="hint">Enter: проверить · не знаешь — нажми «Проверить» с пустым полем</p>`;
+  } else if (q.type === "build") {
+    go = `<button class="go" data-act="checkb" ${q.picked.length === q.b.tiles.length ? "" : "disabled"}>Проверить</button>`;
+  } else go = `<p class="hint">Клавиши 1–4 выбирают ответ</p>`;
+  return `
+  <div class="qtop"><button class="xbtn" id="xbtn" data-act="exit">✕ Выйти</button><span class="qnum">${quiz.i + 1} / ${n}</span></div>
+  <div class="prog"><i style="width:${(quiz.i + (q.done ? 1 : 0)) / n * 100}%"></i></div>
+  <article class="ticket">
+    <div class="tt"><span class="tn">${esc(LANGS[l].name)} · ${esc(quiz.title)}</span><span class="muted" style="font-size:13px">верно ${quiz.ok}</span></div>
+    <div class="prompt"><p class="eyebrow">${TYPE_LABEL[q.type](l)}</p>${prompt}</div>
+    ${body}${fb}
+  </article>${go}`;
+}
+function resultHTML(){
+  const l = quiz.l, [g, gl] = grade(quiz.pct), pass = quiz.pct >= 75;
+  const items = quiz.wrong.map(id => DATA[l].items.find(i => i.id === id)).filter(Boolean);
+  const mm = Math.floor(quiz.sec / 60), ss = String(quiz.sec % 60).padStart(2, "0");
+  const msg = g === 5 ? "Можно переходить к следующей теме." : g === 4 ? "Хороший результат. Ошибки ниже, повтори их." : g === 3 ? "Почти. Повтори ошибки и сдай ещё раз." : "Вернись к теме в приложении и попробуй завтра.";
+  return `
+  <div class="res" style="--sc:${pass ? "var(--ok)" : g === 3 ? "#B87A00" : "var(--bad)"}">
+    <p class="eyebrow">${esc(LANGS[l].name)} · ${esc(quiz.title)}</p>
+    <div class="stamp"><div><span class="g">${g}</span><span class="w">${pass ? "СДАНО" : "ПЕРЕСДАЧА"}</span></div></div>
+    <p class="gl">${gl}</p>
+    <div class="nums"><span><b>${quiz.ok} из ${quiz.qs.length}</b> верно</span><span><b>${quiz.pct}%</b></span><span><b>${mm}:${ss}</b> время</span></div>
+    <p class="muted" style="margin:0">${msg}</p>
+  </div>
+  ${items.length ? `<section class="sec"><div class="sec-h"><h2>Ошибки (${items.length})</h2><p>Послушай и скажи каждое вслух 3 раза.</p></div>
+    <div class="mist">${items.map(it => `<div class="mrow"><div><b class="${l === "zh" ? "zh" : ""}">${esc(it.t)}</b><span>${it.r ? "[" + esc(it.r) + "] · " : ""}${esc(it.ru)}</span></div><button class="sbtn" data-act="sayid" data-id="${it.id}" aria-label="Послушать">🔊</button></div>`).join("")}</div></section>` : ""}
+  <div class="row2">
+    ${items.length ? `<button class="go" data-act="retry">Повторить ошибки</button>` : `<button class="go" data-act="again">Ещё раз</button>`}
+    <button class="ghost" data-act="home">К темам</button>
+  </div>`;
+}
+
+/* ---------- тест уровня английского ---------- */
+const LV = ["A0", "A1", "A2", "B1", "B2"];
+const LV_TXT = {
+  A0:["Стартовый", "Ты знаешь отдельные слова. Начнём с основ: глагол to be, простые фразы для туристов, числа и цены."],
+  A1:["Начальный", "Понимаешь простые фразы и можешь представиться. Дальше: прошедшее время, вопросы, разговор о поездке."],
+  A2:["Базовый", "Справляешься с простыми разговорами в поездке. Дальше: времена, условия, разговор с клиентами."],
+  B1:["Средний", "Справишься в большинстве ситуаций в путешествии. Дальше: свободная речь и переписка с партнёрами."],
+  B2:["Выше среднего", "Свободно общаешься. Дальше: деловой английский и тонкости языка."]
+};
+const SK = {v:"Слова", g:"Грамматика", r:"Чтение", l:"Аудирование"};
+function placeCard(){
+  const pl = S.en.place;
+  return `<section class="placecard"><div><p class="eyebrow">Тест уровня</p>
+    <b>${pl ? "Твой уровень: " + esc(pl.level) + (pl.plus ? "+" : "") + " · " + esc(LV_TXT[pl.level][0]) : "Узнай свой уровень английского"}</b>
+    <span>${pl ? "Тест от " + new Date(pl.ts).toLocaleDateString("ru-RU") + ". Через месяц пройди заново и сравни." : "До 44 вопросов от A1 до B2: слова, грамматика, чтение, аудирование. Около 15 минут."}</span></div>
+    <button class="go" data-act="place">${pl ? "Пройти заново" : "Начать тест"}</button></section>`;
+}
+async function startPlace(){
+  await Promise.race([loadAud("en"), new Promise(r => setTimeout(r, 6000))]);
+  const P = DATA.en.place;
+  quiz = {l:"en", mode:"place", title:"Тест уровня", stage:0, i:0, ans:{}, res:[], t0:Date.now(),
+    stages: DATA.en.stages.map(lv => shuffle(P.filter(p => p.lv === lv)).map(p => ({p, opts: shuffle(p.opts.map((o, k) => ({o, k})))})))};
+  view = "place"; render(); window.scrollTo(0, 0); autoPlayP();
+}
+function autoPlayP(){ const c = quiz.stages[quiz.stage][quiz.i]; if (c.p.au) play("en", "p" + c.p.id, c.p.au); }
+function placePick(k){
+  const st = quiz.stages[quiz.stage], c = st[quiz.i];
+  quiz.ans[c.p.id] = k;
+  if (player) { player.pause(); player = null; }
+  if (quiz.i < st.length - 1) { quiz.i++; render(); autoPlayP(); return; }
+  const ok = st.filter(x => quiz.ans[x.p.id] === 0).length;
+  quiz.res[quiz.stage] = {lv:DATA.en.stages[quiz.stage], ok, n:st.length, pct:Math.round(ok / st.length * 100)};
+  view = ok / st.length >= .65 && quiz.stage < quiz.stages.length - 1 ? "stage" : "pwrite";
+  render(); window.scrollTo(0, 0);
+}
+function placeHTML(){
+  const st = quiz.stages[quiz.stage], c = st[quiz.i], p = c.p, lv = DATA.en.stages[quiz.stage];
+  const long = p.q.length > 34;
+  return `
+  <div class="qtop"><button class="xbtn" id="xbtn" data-act="exit">✕ Выйти</button><span class="qnum">Этап ${quiz.stage + 1} из 4 · ${quiz.i + 1} / ${st.length}</span></div>
+  <div class="prog"><i style="width:${quiz.i / st.length * 100}%"></i></div>
+  <article class="ticket">
+    <div class="tt"><span class="tn">Тест уровня · ${lv}</span><span class="muted" style="font-size:13px">${SK[p.sk]}</span></div>
+    ${p.text ? `<p class="passage" lang="en">${esc(p.text)}</p>` : ""}
+    ${p.au ? `<div class="snd"><button class="sbtn huge" data-act="psay">🔊 Слушать</button><button class="sbtn" data-act="psay" data-slow="1">🐢 Медленно</button></div>` : ""}
+    <div class="prompt"><span class="${long ? "mid" : "big"}">${esc(p.q)}</span></div>
+    <div class="opts">${c.opts.map((x, i) => `<button class="opt" data-act="popt" data-k="${x.k}"><span class="k">${i + 1}</span>${esc(x.o)}</button>`).join("")}</div>
+    <button class="idk" data-act="popt" data-k="-1">Не знаю</button>
+  </article>
+  <p class="hint">Не угадывай. Если не знаешь, нажми «Не знаю»: так результат будет точнее.</p>`;
+}
+function stageHTML(){
+  const r = quiz.res[quiz.stage], nx = DATA.en.stages[quiz.stage + 1];
+  return `<div class="res">
+    <p class="eyebrow">Этап ${quiz.stage + 1} из 4</p>
+    <div class="lvl">${r.lv} ✓</div>
+    <p class="gl">${r.ok} из ${r.n} верно · ${r.pct}%</p>
+    <p class="muted" style="margin:0">Уровень ${r.lv} пройден. На этапе ${nx} вопросы сложнее. Если трудно, смело жми «Не знаю».</p>
+  </div>
+  <div class="row2"><button class="go" data-act="pnext">Дальше: ${nx}</button><button class="ghost" data-act="pstop">Закончить тест</button></div>`;
+}
+function pwriteHTML(){
+  return `<article class="ticket">
+    <div class="tt"><span class="tn">Тест уровня · последнее задание</span></div>
+    <div class="prompt"><p class="eyebrow">Письмо</p><span class="mid">Напиши о себе 3–5 предложений по-английски</span>
+      <span class="read">Как тебя зовут, откуда ты, чем занимаешься, что любишь. Пиши сама, без переводчика, как получится. Так Claude увидит, как ты строишь фразы.</span></div>
+    <textarea class="inp" id="pw" lang="en" spellcheck="false" autocapitalize="sentences" placeholder="My name is Diana. I am from…"></textarea>
+  </article>
+  <div class="row2"><button class="go" data-act="pdone">Готово</button><button class="ghost" data-act="pskip">Пропустить</button></div>`;
+}
+function finishPlace(text){
+  const res = quiz.res, P = DATA.en.place;
+  let passed = 0; for (const r of res) { if (r && r.pct >= 65) passed++; else break; }
+  const level = LV[passed];
+  const fail = res[passed];
+  const plus = !!(fail && fail.pct >= 40 && passed < 4);
+  const skills = {};
+  for (const p of P) if (p.id in quiz.ans) { const s = skills[p.sk] || (skills[p.sk] = {ok:0, n:0}); s.n++; if (quiz.ans[p.id] === 0) s.ok++; }
+  const weak = [...new Set(P.filter(p => p.id in quiz.ans && quiz.ans[p.id] !== 0).map(p => p.tag))];
+  const sec = Math.round((Date.now() - quiz.t0) / 1000);
+  const answers = P.filter(p => p.id in quiz.ans).map(p => ({id:p.id, lv:p.lv, sk:p.sk, tag:p.tag, ok:quiz.ans[p.id] === 0, idk:quiz.ans[p.id] === -1, chose:quiz.ans[p.id] >= 0 ? p.opts[quiz.ans[p.id]] : ""}));
+  quiz.pl = {level, plus, res, skills, weak, sec, writing:text || ""};
+  S.en.place = {level, plus, ts:Date.now()};
+  saveStats("en");
+  const rec = {ts:Date.now(), level, plus, stages:res, skills, weak, sec, writing:text || "", answers};
+  ls.set("exam.place", rec);
+  if (db) db.collection("placement").add(rec).catch(() => {});
+  view = "pres"; render(); window.scrollTo(0, 0);
+}
+function presHTML(){
+  const pl = quiz.pl, k = LV.indexOf(pl.level), [nm, txt] = LV_TXT[pl.level];
+  const mm = Math.max(1, Math.round(pl.sec / 60));
+  return `<div class="res">
+    <p class="eyebrow">Тест уровня английского · ${mm} мин</p>
+    <div class="lvl">${pl.level}${pl.plus ? "+" : ""}</div>
+    <p class="gl">${nm}${pl.plus ? `, близко к ${LV[k + 1]}` : ""}</p>
+    <div class="cefr" aria-label="Шкала уровней">${LV.map((x, i) => `<div class="${i === k ? "on" : i < k ? "past" : ""}">${x}</div>`).join("")}</div>
+    <p class="muted" style="margin:0">${txt}</p>
+  </div>
+  <section class="card"><h2>По навыкам</h2><div class="skills">${Object.keys(SK).filter(s => pl.skills[s]).map(s => {
+    const x = pl.skills[s], v = Math.round(x.ok / x.n * 100);
+    return `<div class="sk"><span>${SK[s]}</span><span class="bar"><i style="width:${v}%"></i></span><span>${x.ok}/${x.n}</span></div>`;
+  }).join("")}</div>
+  <div class="hist"><table><thead><tr><th>Этап</th><th>Верно</th><th></th></tr></thead><tbody>${pl.res.filter(Boolean).map(r => `<tr><td>${r.lv}</td><td>${r.ok}/${r.n} · ${r.pct}%</td><td><span class="pill ${r.pct >= 65 ? "g5" : "g2"}">${r.pct >= 65 ? "пройден" : "пока нет"}</span></td></tr>`).join("")}</tbody></table></div></section>
+  ${pl.weak.length ? `<section class="card"><h2>Над чем будем работать</h2><div class="chips">${pl.weak.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div></section>` : ""}
+  <section class="card"><h2>Что дальше</h2><p style="margin:0">Результат и твой текст сохранены. Напиши Claude: <b>«проверь тест уровня»</b>. Он прочитает ответы, проверит текст и составит программу под твой уровень.</p></section>
+  <button class="ghost" data-act="home">К темам</button>`;
+}
+
+/* ---------- события ---------- */
+function toast(t){ const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2600); }
+function chooseOpt(i){
+  const q = quiz.qs[quiz.i]; if (q.done || !q.opts || i >= q.opts.length) return;
+  q.pick = i; const v = q.opts[i];
+  mark(q.type === "pick_t" ? v === q.it.t : q.type === "pick_py" ? v === q.it.r : v === q.it.ru);
+}
+/* какие плитки-буквы уже использованы: считаем буквы в поле ответа */
+function updBank(){
+  const q = quiz && quiz.qs[quiz.i], bank = $("#lbank"); if (!q || !q.lt || !bank) return;
+  const inp = $("#ans"), cnt = {};
+  for (const c of (inp ? inp.value : "")) cnt[c] = (cnt[c] || 0) + 1;
+  bank.querySelectorAll("[data-li]").forEach(b => { const c = b.dataset.c; const used = cnt[c] > 0; if (used) cnt[c]--; b.classList.toggle("used", used); });
+}
+function checkWriteNow(){
+  const q = quiz.qs[quiz.i]; if (q.done) return;
+  q.val = $("#ans").value;
+  const [ok, note] = checkWrite(quiz.l, q.it, q.val);
+  mark(ok, note);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act;
+  if (a === "place") { startPlace(); return; }
+  if (a === "popt") { placePick(+b.dataset.k); return; }
+  if (a === "psay") { const c = quiz.stages[quiz.stage][quiz.i]; play("en", "p" + c.p.id, c.p.au, !!b.dataset.slow); return; }
+  if (a === "pnext") { quiz.stage++; quiz.i = 0; view = "place"; render(); window.scrollTo(0, 0); autoPlayP(); return; }
+  if (a === "pstop") { view = "pwrite"; render(); return; }
+  if (a === "pdone") { finishPlace(($("#pw") || {}).value || ""); return; }
+  if (a === "pskip") { finishPlace(""); return; }
+  if (a === "lang") { if (view === "result") { quiz = null; view = "home"; } lang = b.dataset.l; ls.set("exam.lang", lang); loadAud(lang); render(); window.scrollTo(0, 0); }
+  else if (a === "sel") { const s = S[lang].sel, u = b.dataset.u; const k = s.indexOf(u); k >= 0 ? s.splice(k, 1) : s.push(u); saveStats(lang); render(); }
+  else if (a === "start") startQuiz(b.dataset.m);
+  else if (a === "topic") startQuiz("topic", b.dataset.u);
+  else if (a === "opt") chooseOpt(+b.dataset.i);
+  else if (a === "check") checkWriteNow();
+  else if (a === "char") { const inp = $("#ans"); const p = inp.selectionStart ?? inp.value.length; inp.value = inp.value.slice(0, p) + b.dataset.c + inp.value.slice(inp.selectionEnd ?? p); quiz.qs[quiz.i].val = inp.value; inp.focus(); inp.setSelectionRange(p + 1, p + 1); updBank(); }
+  else if (a === "bs") { const inp = $("#ans"); inp.value = inp.value.slice(0, -1); quiz.qs[quiz.i].val = inp.value; inp.focus(); updBank(); }
+  else if (a === "pick" || a === "unpick") {
+    const q = quiz.qs[quiz.i], i = +b.dataset.i;
+    if (a === "pick") q.picked.push(i); else q.picked.splice(q.picked.indexOf(i), 1);
+    render();
+  }
+  else if (a === "checkb") { const q = quiz.qs[quiz.i]; mark(q.picked.map(i => q.b.tiles[i]).join(" ") === q.b.tiles.join(" ")); }
+  else if (a === "next") next();
+  else if (a === "say") { const q = quiz.qs[quiz.i]; play(quiz.l, b.dataset.k + q.it.id, b.dataset.k === "x" ? q.it.ex : q.it.t, !!b.dataset.slow); }
+  else if (a === "sayid") { const it = DATA[quiz.l].items.find(i => i.id === b.dataset.id); it && play(quiz.l, "w" + it.id, it.t); }
+  else if (a === "exit") {
+    if (b.classList.contains("arm")) { clearTimeout(exitTimer); quit(); }
+    else { b.classList.add("arm"); b.textContent = "Точно выйти? Нажми ещё раз"; exitTimer = setTimeout(() => { const x = $("#xbtn"); if (x) { x.classList.remove("arm"); x.textContent = "✕ Выйти"; } }, 3000); }
+  }
+  else if (a === "retry") { lang = quiz.l; startQuiz("retry", null, quiz.wrong.slice()); }
+  else if (a === "again") { lang = quiz.l; startQuiz(quiz.mode, quiz.unit); }
+  else if (a === "home") quit();
+});
+document.addEventListener("input", e => { if (e.target.id === "ans" && quiz) { quiz.qs[quiz.i].val = e.target.value; updBank(); } });
+document.addEventListener("keydown", e => {
+  if (view === "place" && quiz && /^[1-4]$/.test(e.key)) { const c = quiz.stages[quiz.stage][quiz.i], x = c.opts[+e.key - 1]; if (x) placePick(x.k); return; }
+  if (view !== "quiz" || !quiz) return;
+  const q = quiz.qs[quiz.i];
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (q.done) next();
+    else if (q.type === "write") checkWriteNow();
+    else if (q.type === "build" && q.picked.length === q.b.tiles.length) { mark(q.picked.map(i => q.b.tiles[i]).join(" ") === q.b.tiles.join(" ")); }
+  } else if (/^[1-4]$/.test(e.key) && q.opts && !q.done && e.target.id !== "ans") chooseOpt(+e.key - 1);
+});
+
+render();
+loadAud(lang);
+connect();
+</script>
+
+</body></html>

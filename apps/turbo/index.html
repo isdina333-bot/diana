@@ -1,0 +1,659 @@
+<!doctype html><html><head>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="../../shim.js" data-app="turbo"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Турбо-мозг</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Ночная библиотека + косточки соробана: тёмный фон, янтарь как дерево счётов, бирюза как свет экрана. Карточки-тренажёры, нижняя панель как в «Легенде Дианы». */
+:root{
+  --bg:#f5f2ea; --bg2:#ece6d8; --card:#ffffff; --card2:#f8f5ee; --line:rgba(40,30,70,.12);
+  --ink:#1b1c2b; --muted:#6b6a7c; --amber:#c47a0e; --teal:#11847d; --rose:#d4405a; --sky:#2f6fd6; --ok:#1d9c63; --bad:#d4405a;
+  --bead:#c98a2b; --bead2:#8a5a14; --rod:#9c8f7a;
+  --disp:"Unbounded",system-ui,sans-serif; --body:"Manrope",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1222; --bg2:#151a30; --card:#181d36; --card2:#1f2542; --line:rgba(255,255,255,.1);
+  --ink:#f3efe6; --muted:#a3a3bd; --amber:#f2a93b; --teal:#3fd0c9; --rose:#ff7a8a; --sky:#6ea8ff; --ok:#3be39a; --bad:#ff6b7f;
+  --bead:#e5a443; --bead2:#a8701f; --rod:#5d5a6e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1222; --bg2:#151a30; --card:#181d36; --card2:#1f2542; --line:rgba(255,255,255,.1);
+  --ink:#f3efe6; --muted:#a3a3bd; --amber:#f2a93b; --teal:#3fd0c9; --rose:#ff7a8a; --sky:#6ea8ff; --ok:#3be39a; --bad:#ff6b7f;
+  --bead:#e5a443; --bead2:#a8701f; --rod:#5d5a6e; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 110px;display:grid;gap:16px}
+h1,h2,h3{font-family:var(--disp);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:26px}h2{font-size:18px}h3{font-size:15px}
+p{margin:0}
+.muted{color:var(--muted)}
+.eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:var(--amber)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:12px;min-width:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.btn{border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;background:var(--amber);color:#1a1205;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.teal{background:var(--teal);color:#05201e}
+.btn.sm{padding:7px 13px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:2.5px solid var(--sky);outline-offset:2px}
+.hero{border-radius:24px;padding:20px;background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--teal) 28%,transparent),transparent 60%),radial-gradient(100% 120% at 0% 100%,color-mix(in srgb,var(--amber) 26%,transparent),transparent 60%),var(--card);border:1px solid var(--line);display:grid;gap:10px}
+.hero h1 span{color:var(--amber)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:800;background:var(--card2);border:1px solid var(--line)}
+.plan{display:grid;gap:8px}
+.step{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--line)}
+.step .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:13px;border:2px solid var(--c,var(--amber))}
+.step.done .n{background:var(--c,var(--amber));color:#14100a}
+.step.done b{text-decoration:line-through;color:var(--muted)}
+.step small{display:block;color:var(--muted);font-size:12.5px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.tool{border:1px solid var(--line);background:var(--card2);border-radius:16px;padding:14px;text-align:left;font:inherit;color:var(--ink);display:grid;gap:4px;cursor:pointer}
+.tool:hover{border-color:var(--amber)}
+.tool b{font-size:15px}.tool small{color:var(--muted);font-size:13px;line-height:1.4}
+.tool .rec{font-family:var(--mono);font-size:12px;color:var(--teal);font-weight:700}
+.tech{display:grid;gap:8px}
+.tech details{border:1px solid var(--line);border-radius:14px;background:var(--card2);padding:10px 14px}
+.tech summary{cursor:pointer;font-weight:800}
+.tech p{margin-top:6px;color:var(--muted);font-size:14px}
+/* нижняя панель */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(10px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tabbar .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.tabbar button{border:0;background:transparent;border-radius:14px;padding:6px 0;display:grid;justify-items:center;font:inherit;font-weight:800;font-size:10.5px;letter-spacing:-.01em;color:var(--muted);cursor:pointer}
+.tabbar button span{font-size:20px}
+.tabbar button[aria-selected="true"]{color:var(--ink);background:var(--card2)}
+/* окно упражнения */
+.run{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding-top:env(safe-area-inset-top,0px)}
+.run .top{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.run .top .in{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.run .clock{font-family:var(--mono);font-weight:700;color:var(--teal)}
+.run .body{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:grid;gap:14px}
+.hint{color:var(--muted);font-size:14px;line-height:1.5;border-left:3px solid var(--amber);padding-left:10px}
+.big{font-family:var(--disp);font-size:22px;text-align:center}
+.res{display:grid;gap:12px;text-align:center;justify-items:center;padding:20px 0}
+.res .num{font-family:var(--mono);font-size:44px;font-weight:700;color:var(--amber)}
+/* Шульте */
+.sch{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:5px;width:min(100%,460px);margin:0 auto;aspect-ratio:1;max-width:100%}
+.sch button{border:1px solid var(--line);background:var(--card);border-radius:10px;font-family:var(--mono);font-weight:700;font-size:clamp(16px,4.6vw,24px);color:var(--ink);cursor:pointer;padding:0;transition:background .15s}
+.sch button.ok{background:color-mix(in srgb,var(--teal) 30%,var(--card));color:var(--muted)}
+.sch button.bad{background:color-mix(in srgb,var(--bad) 40%,var(--card))}
+.sch .dot{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--rose);pointer-events:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--rose) 25%,transparent)}
+/* клин */
+.wedge{display:flex;align-items:center;justify-content:center;height:120px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-family:var(--mono);font-size:28px;font-weight:700}
+.wedge i{display:block}.wedge b{color:var(--rose);font-size:22px}
+/* чтение */
+.reader{font-size:18px;line-height:1.75;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:65ch;margin:0 auto}
+.reader .w.on{background:color-mix(in srgb,var(--amber) 40%,transparent);border-radius:4px}
+.reader .w.past{color:var(--muted)}
+.flash{height:140px;display:grid;place-items:center;border:1px solid var(--line);border-radius:16px;background:var(--card);font-size:32px;font-weight:700;text-align:center;padding:10px}
+.flash .orp{color:var(--rose)}
+.q{display:grid;gap:8px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+.q label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.slider{display:grid;gap:4px}.slider input{width:100%}
+/* Струп */
+.stroop{height:120px;display:grid;place-items:center;font-family:var(--disp);font-size:40px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.cbtn{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+/* абакус */
+.abacus{display:flex;justify-content:center;gap:clamp(4px,2vw,14px);padding:14px 10px;border-radius:18px;background:linear-gradient(var(--bead2),var(--bead2)) top/100% 12px no-repeat,linear-gradient(var(--bead2),var(--bead2)) bottom/100% 12px no-repeat,var(--card);border:1px solid var(--line);overflow-x:auto}
+.rodw{display:grid;justify-items:center;gap:2px}
+.rod{position:relative;width:clamp(34px,10vw,52px);display:grid;grid-template-rows:auto 10px auto;justify-items:center}
+.rod::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:var(--rod);z-index:0}
+.heaven,.earth{position:relative;z-index:1;display:flex;flex-direction:column;gap:3px;align-items:center;width:100%}
+.heaven{height:50px}
+.earth{height:122px}
+.gap{flex:1}
+.beam{position:relative;z-index:1;width:100%;height:10px;background:var(--ink);border-radius:3px;opacity:.75}
+.bead{width:100%;height:22px;border-radius:50%/60%;background:radial-gradient(60% 70% at 50% 35%,color-mix(in srgb,var(--bead) 60%,#fff),var(--bead) 55%,var(--bead2));border:0;cursor:pointer;padding:0;transition:transform .12s}
+.bead.idle{opacity:.55}
+.rodw small{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.abval{font-family:var(--mono);font-size:30px;font-weight:700;text-align:center;color:var(--amber)}
+.ftab{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13.5px}
+.ftab td,.ftab th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.tw{overflow-x:auto}
+/* анзан */
+.anz{height:180px;display:grid;place-items:center;font-family:var(--mono);font-size:72px;font-weight:700;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--amber)}
+.ans{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ans input{font-family:var(--mono);font-size:24px;width:180px;text-align:center;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px}
+.prob{font-family:var(--mono);font-size:34px;font-weight:700;text-align:center}
+.fb{text-align:center;font-weight:800;min-height:24px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+/* дыхание */
+.breath{width:min(70vw,260px);aspect-ratio:1;max-width:100%;margin:10px auto;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--teal) 55%,transparent),color-mix(in srgb,var(--teal) 10%,transparent));display:grid;place-items:center;font-family:var(--disp);font-size:18px;transition:transform 4s ease-in-out;transform:scale(.6)}
+/* прогресс */
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:120px}
+.bars div{display:grid;gap:3px;justify-items:center;align-self:end}
+.bars i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--teal);min-height:3px}
+.bars i.m{background:var(--amber)}
+.bars small{font-size:11px;color:var(--muted);font-weight:700}
+.list{display:grid;gap:6px}
+.li{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.li span:last-child{font-family:var(--mono);font-weight:700}
+.song{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px;border-radius:14px;background:var(--card2);border:1px solid var(--line);text-align:left;font:inherit;color:var(--ink);cursor:pointer;width:100%}
+.song b{font-size:15px}.song small{color:var(--muted);font-size:12.5px;display:block}
+.pct{font-family:var(--mono);font-weight:700;color:var(--teal)}
+.lyr{font-size:18px;line-height:1.8;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;white-space:normal;max-width:65ch}
+.lyr .ln{display:block;min-height:1.2em}
+.lyr .ln.hide{color:transparent;background:var(--card2);border-radius:6px;cursor:pointer;user-select:none}
+.lyr .ln.cur{background:color-mix(in srgb,var(--amber) 22%,transparent);border-radius:6px}
+.lyr .gap{display:inline-block;min-width:2.2em;border-bottom:2px solid var(--amber);color:transparent;cursor:pointer}
+.lyr .gap.open{color:var(--amber);border-bottom-color:transparent}
+.kara{display:grid;gap:10px;justify-items:center;text-align:center;padding:22px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);min-height:260px;align-content:center;cursor:pointer;user-select:none}
+.kara .pv{color:var(--muted);font-size:16px;opacity:.6;min-height:1.3em}
+.kara .cu{font-family:var(--disp);font-size:clamp(20px,5.5vw,30px);line-height:1.35;color:var(--amber);min-height:1.4em;text-wrap:balance}
+.kara .nx{color:var(--muted);font-size:17px;min-height:1.3em}
+.kbar{height:6px;width:100%;border-radius:4px;background:var(--line);overflow:hidden}.kbar i{display:block;height:100%;background:var(--amber);width:0}
+.modes{display:flex;gap:6px;flex-wrap:wrap}
+.modes button{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:7px 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.modes button[aria-pressed="true"]{background:var(--amber);color:#1a1205;border-color:transparent}
+.inp{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:10px 12px;font:inherit}
+textarea.inp{min-height:200px;resize:vertical;line-height:1.5}
+.diff .ok{color:var(--ok)}.diff .miss{color:var(--bad);text-decoration:underline}
+.reader.narrow{max-width:24ch;text-align:center;font-size:17px}
+.reader .w.gone{color:transparent}
+.reader .dim{opacity:.32}
+.reader .cut{color:var(--rose);font-weight:800}
+.reader .w.found{background:color-mix(in srgb,var(--teal) 35%,transparent);border-radius:4px}
+.reader .w.miss{background:color-mix(in srgb,var(--bad) 35%,transparent);border-radius:4px}
+.lprog{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.lprog i{display:block;height:100%;background:var(--teal)}
+.lsteps{margin:0;padding-left:20px;display:grid;gap:6px}
+.lth{font-size:15.5px;line-height:1.6}
+.step.next{border-color:var(--teal);box-shadow:0 0 0 2px color-mix(in srgb,var(--teal) 30%,transparent)}
+.step.ls.done b{text-decoration:none;color:var(--ink)}
+.qrev{display:grid;gap:8px;width:100%;max-width:560px;text-align:left}
+.qrev .qr{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:10px 12px;background:var(--card);display:grid;gap:4px;font-size:14.5px}
+.qrev .qr.ok{--c:var(--ok)}.qrev .qr.bad{--c:var(--bad)}
+.qrev .mk{font-size:18px;font-weight:800;color:var(--c);margin-right:6px}
+.qrev .yo{color:var(--muted)}.qrev .yo b{color:var(--c)}.qrev .rt{color:var(--ok);font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;z-index:60;max-width:calc(100% - 32px)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap" id="app">
+  <!-- СЕГОДНЯ -->
+  <section data-tab="home">
+    <div style="display:grid;gap:16px">
+      <div class="hero">
+        <div class="eyebrow" id="hDate"></div>
+        <h1>Турбо-<span>мозг</span></h1>
+        <p class="muted">Тренажёр скорочтения и ментальной арифметики. Каждое упражнение — техника, которой учат в лучших школах: таблицы Шульте, указка, вспышка слов, соробан и флеш-анзан.</p>
+        <div class="chips" id="hChips"></div>
+      </div>
+      <div class="card"><div class="row between"><h2>Тренировка на сегодня</h2><span class="chip" id="planMin"></span></div><div class="plan" id="plan"></div></div>
+      <div class="card"><h2>Моя форма</h2><div class="grid2" id="form"></div></div>
+      <p class="muted" style="font-size:13px">Отметки о занятиях ставь в <a href="../../life/#legend" target="_top" rel="noopener" style="color:var(--sky)">«Легенде Дианы»</a> — круги «Скорочтение» и «Ментальная арифметика».</p>
+    </div>
+  </section>
+
+  <!-- СКОРОЧТЕНИЕ -->
+  <section data-tab="read" hidden>
+    <div style="display:grid;gap:16px">
+      <div><div class="eyebrow">Скорочтение · Пн, Чт, Пт, Вс · 15 мин</div><h1>Читать быстрее и понимать больше</h1></div>
+      <div class="card" id="lsTop"></div>
+      <div id="lsList" style="display:grid;gap:16px"></div>
+      <div class="card"><h2>Тренажёры</h2><div class="grid2" id="readTools"></div></div>
+      <div class="card"><h2>8 техник скорочтения</h2><div class="tech" id="readTech"></div></div>
+    </div>
+  </section>
+
+  <!-- АРИФМЕТИКА -->
+  <section data-tab="math" hidden>
+    <div style="display:grid;gap:16px">
+      <div><div class="eyebrow">Ментальная арифметика · Пн, Пт · 10 мин</div><h1>Счёт в уме на соробане</h1></div>
+      <div class="card"><h2>Тренажёры</h2><div class="grid2" id="mathTools"></div></div>
+      <div class="card"><h2>Приёмы быстрого счёта</h2><p class="muted" style="font-size:14px">У каждого приёма — объяснение и 10 примеров. Начни с первого и иди по порядку.</p><div class="grid2" id="techTools"></div></div>
+      <div class="card"><h2>Формулы «друзей» на соробане</h2><p class="muted" style="font-size:14px">Когда косточек на стержне не хватает, число заменяют на «друга». Младший друг — пятёрка (верхняя косточка), старший — десятка (соседний стержень).</p>
+        <div class="tw"><table class="ftab"><thead><tr><th>Нужно</th><th>Младший друг (5)</th><th>Старший друг (10)</th></tr></thead><tbody id="friends"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <!-- ПЕСНИ -->
+  <section data-tab="songs" hidden>
+    <div style="display:grid;gap:16px">
+      <div><div class="eyebrow">Песни наизусть · память + вокал</div><h1>Учу песни</h1></div>
+      <div class="card"><div class="row between"><h2>Мои песни</h2><button class="btn sm" type="button" id="songAdd">＋ Песня</button></div><div id="songList" style="display:grid;gap:8px"></div></div>
+      <div class="card"><h2>Как учим</h2><div class="tech">
+        <details open><summary>1. Слушай и читай</summary><p>Включи песню и следи глазами за текстом 2–3 раза. Мозг связывает слова с мелодией — так запоминается в разы быстрее, чем просто текст.</p></details>
+        <details><summary>2. По строчкам</summary><p>Учим по 2 строки: прочитала — закрыла — пропела. Потом следующие две и сразу все четыре вместе.</p></details>
+        <details><summary>3. Первые буквы</summary><p>От слов остаются только первые буквы. Ты вспоминаешь слово сама — это самая сильная тренировка памяти.</p></details>
+        <details><summary>4. Пропуски</summary><p>Часть слов спрятана, уровень растёт: сначала каждое пятое слово, потом каждое третье, потом через одно.</p></details>
+        <details><summary>5. Проверка</summary><p>Пишешь или диктуешь куплет по памяти (микрофон на клавиатуре телефона), приложение показывает, какие слова пропущены, и считает процент.</p></details>
+        <details><summary>6. Повторы по графику</summary><p>Повторяем через 1, 2, 4, 7 и 14 дней — так песня остаётся в памяти надолго. Песни на повтор появляются на «Сегодня».</p></details></div></div>
+    </div>
+  </section>
+
+  <!-- ПРОГРЕСС -->
+  <section data-tab="prog" hidden>
+    <div style="display:grid;gap:16px">
+      <div><div class="eyebrow">Прогресс</div><h1>Как растёт мой ум</h1></div>
+      <div class="card"><div class="row between"><h2>Минуты за неделю</h2><span class="muted" style="font-size:13px"><b style="color:var(--teal)">■</b> чтение · <b style="color:var(--amber)">■</b> счёт</span></div><div class="bars" id="bars"></div><p class="muted" id="weekTxt" style="font-size:13.5px"></p></div>
+      <div class="card"><h2>Рекорды</h2><div class="list" id="recs"></div></div>
+      <div class="card"><h2>Последние тренировки</h2><div class="list" id="last"></div></div>
+    </div>
+  </section>
+
+</div>
+
+<nav class="tabbar"><div class="in" id="tabbar">
+  <button type="button" data-t="home" aria-selected="true"><span>☀️</span>Сегодня</button>
+  <button type="button" data-t="read" aria-selected="false"><span>📖</span>Скорочтение</button>
+  <button type="button" data-t="math" aria-selected="false"><span>🧮</span>Счёт</button>
+  <button type="button" data-t="songs" aria-selected="false"><span>🎵</span>Песни</button>
+  <button type="button" data-t="prog" aria-selected="false"><span>📈</span>Прогресс</button>
+</div></nav>
+
+<div class="run" id="run" hidden>
+  <div class="top"><div class="in"><h2 id="runT" style="font-size:16px"></h2><div class="row" style="gap:12px"><span class="clock" id="runClock">0:00</span><button class="btn ghost sm" type="button" id="runX">Закрыть</button></div></div></div>
+  <div class="body" id="runB"></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ds=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>ds(new Date());
+const addD=(s,n)=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()+n);return ds(d);};
+const monday=s=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()-((d.getDay()+6)%7));return ds(d);};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fmtS=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+const WD=["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"],WDS=["Вс","Пн","Вт","Ср","Чт","Пт","Сб"],MON=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2400);}
+
+/* ---------- данные: результаты в базе приложения ---------- */
+let db=null;const R={};
+async function save(type,score,sec,detail){if(LCTX&&type!=="lesson")markLesson(LCTX);const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);const r={id,type,score,sec:Math.round(sec||0),date:today(),ts:Date.now(),detail:detail||""};R[id]=r;renderAll();
+  if(db){try{await db.doc("results/"+id).set(r);}catch(e){toast("Не сохранилось: нет связи");}}}
+const SET={};async function setPref(k,v){SET[k]=v;if(db){try{await db.doc("settings/main").set({...SET});}catch(e){}}}
+
+/* ---------- упражнения: названия, ед. измерения, что лучше ---------- */
+const EX={schulte5:{n:"Таблица Шульте 5×5",u:"с",low:1,area:"read"},schulte3:{n:"Шульте 3×3 (разминка)",u:"с",low:1,area:"read"},wedge:{n:"Клиновидная таблица",u:"строк",area:"read"},
+  pacer:{n:"Указка",u:"сл/мин",area:"read"},rsvp:{n:"Вспышка слов",u:"сл/мин",area:"read"},test:{n:"Тест скорости",u:"сл/мин",area:"read"},stroop:{n:"Струп-тест",u:"ответов",area:"read"},
+  song:{n:"Песня наизусть",u:"%",area:"song"},abacus:{n:"Абакус",u:"чисел",area:"math"},anzan:{n:"Флеш-анзан",u:"верно",area:"math"},tech:{n:"Приём быстрого счёта",u:"верно",area:"math"},sprint:{n:"Спринт 60 секунд",u:"примеров",area:"math"},breath:{n:"Дыхание «квадрат»",u:"мин",area:"health"},
+  mask:{n:"Чтение с маской",u:"сл/мин",area:"read"},column:{n:"Узкая колонка",u:"сл/мин",area:"read"},keys:{n:"Ключевые слова",u:"сл/мин",area:"read"},antic:{n:"Антиципация",u:"сл/мин",area:"read"},skim:{n:"Скимминг",u:"%",area:"read"},scan:{n:"Сканирование",u:"с",low:1,area:"read"},sq3r:{n:"Метод SQ3R",u:"%",area:"read"},retell:{n:"Пересказ и карта",u:"%",area:"read"},lesson:{n:"Урок скорочтения",u:"",area:"read"}};
+let LCTX=null;
+function best(type){const a=Object.values(R).filter(r=>r.type===type);if(!a.length)return null;return a.reduce((b,r)=>EX[type]&&EX[type].low?(r.score<b.score?r:b):(r.score>b.score?r:b));}
+const doneToday=type=>Object.values(R).some(r=>r.date===today()&&(r.type===type||r.type.startsWith(type)));
+
+/* ---------- тексты для чтения (с вопросами на понимание) ---------- */
+const TEXTS=[
+{t:"Как читают быстро",x:"Обычный взрослый читает от ста восьмидесяти до двухсот пятидесяти слов в минуту. Скорость тормозят три привычки. Первая — возвраты: глаза то и дело прыгают назад к уже прочитанному. Вторая — проговаривание: мы мысленно произносим каждое слово, и чтение не может стать быстрее речи. Третья — узкое поле зрения: глаз останавливается на каждом слове отдельно. Быстрые читатели работают иначе. Они ведут указку — палец, ручку или курсор — ровно по строке, и глаза следуют за ней без возвратов. Они захватывают взглядом сразу два или три слова, потому что тренировали поле зрения на таблицах Шульте. Они заранее просматривают текст: заголовки, первые предложения абзацев, выделенные слова. Так мозг знает, что искать, и понимает больше. Важно помнить, что скорость без понимания ничего не стоит. Хороший результат — когда вы читаете быстрее и при этом отвечаете на вопросы по тексту. Поэтому после каждого упражнения проверяйте себя. Тренировка похожа на спорт. Десять или пятнадцать минут несколько раз в неделю дают больше, чем час раз в месяц. Через месяц регулярных занятий многие читают заметно быстрее, не теряя смысла.",
+ q:[["Сколько слов в минуту читает обычный взрослый?",["180–250","50–80","600–800"],0],["Зачем нужна указка?",["Чтобы глаза не возвращались назад","Чтобы читать вслух","Чтобы запоминать цифры"],0],["Что важнее всего в быстром чтении?",["Количество страниц","Понимание прочитанного","Громкость голоса"],1]]},
+{t:"Соробан",x:"Соробан — японские счёты. Они появились на основе китайских счётов суаньпань и за несколько веков стали проще. На каждом стержне современного соробана одна верхняя косточка, она стоит пять, и четыре нижние, каждая стоит один. Стержни идут справа налево: единицы, десятки, сотни и дальше. Чтобы отложить число, косточки двигают к средней планке. Например, семь — это верхняя косточка и две нижние. Когда косточек не хватает, используют друзей. Чтобы прибавить четыре к трём, нижних косточек мало, поэтому добавляют пять сверху и убирают одну снизу. Это правило младшего друга. Чтобы прибавить девять к пяти, прибавляют десять на соседнем стержне и убирают одну единицу — это старший друг. Самое интересное начинается, когда счёты убирают. Ученик представляет их в голове и двигает воображаемые косточки. Так появляется ментальная арифметика. В Японии проводят соревнования по флеш-анзану: числа вспыхивают на экране на долю секунды, а участники складывают их в уме. Начинать стоит с простого: откладывать числа, потом складывать однозначные, затем двузначные. Главное — регулярность и спокойный темп.",
+ q:[["Сколько стоит верхняя косточка соробана?",["1","5","10"],1],["Как прибавить 4 к 3 по правилу младшего друга?",["Плюс 5 и минус 1","Плюс 10 и минус 6","Сразу плюс 4"],0],["Что такое флеш-анзан?",["Японский танец","Вид счётов","Счёт в уме вспыхивающих чисел"],2]]},
+{t:"Море начинается с плана",x:"Хорошее путешествие начинается задолго до посадки на лайнер. Сначала турагент выясняет, чего хочет человек: отдыха у бассейна, новых городов каждый день или праздника для всей семьи. От ответа зависит маршрут, каюта и даже сезон. Круиз удобен тем, что отель плывёт вместе с туристом. Вечером он ложится спать в одной стране, а утром выходит на берег в другой. Чемодан распаковывают один раз. Питание, развлечения и переезды уже собраны в одну поездку, поэтому бюджет легче посчитать заранее. Агенту важно помнить о деталях. Нужна ли виза в портах захода? Есть ли у туриста страховка? Успеет ли он на посадку, если рейс задержат? Лучше прилететь в порт за день до отправления: так спокойнее и туристу, и агенту. После поездки стоит спросить клиента, что ему понравилось. Отзывы и фотографии помогают следующим клиентам решиться, а сам турист часто возвращается за новым маршрутом. Так из одной поездки вырастает долгая работа с человеком.",
+ q:[["Почему круиз удобен?",["Не нужен паспорт","Отель плывёт вместе с туристом","Всё бесплатно"],1],["Когда лучше прилетать в порт?",["За день до отправления","За час до посадки","На следующий день"],0],["Зачем спрашивать отзыв после поездки?",["Так требует закон","Чтобы поменять каюту","Он помогает следующим клиентам и возвращает туриста"],2]]},
+{t:"Сон и память",x:"Учёные давно заметили: то, что мы выучили вечером, утром помнится лучше, если ночью был хороший сон. Во время сна мозг не отдыхает полностью. Он перебирает события дня и решает, что сохранить надолго, а что забыть. Особенно важен глубокий сон в первой половине ночи. В это время новые знания переходят из короткой памяти в долгую. Поэтому повторить слова или правила перед сном — хорошая привычка. Взрослому обычно нужно от семи до девяти часов сна. Если спать меньше, внимание падает, читать и считать становится труднее, а ошибок больше. Мешает сну яркий экран телефона: свет сбивает внутренние часы, и уснуть сложнее. Помогают простые правила. Ложиться и вставать примерно в одно время, даже в выходные. За час до сна отложить телефон. Проветрить комнату и сделать её тёмной. Не пить кофе после обеда. Через неделю такого режима многие замечают, что утром голова яснее, а учёба идёт легче.",
+ q:[["Когда новые знания переходят в долгую память?",["Во время глубокого сна","Во время завтрака","Только днём"],0],["Сколько сна обычно нужно взрослому?",["4–5 часов","7–9 часов","11–12 часов"],1],["Что советуют сделать за час до сна?",["Выпить кофе","Включить яркий свет","Отложить телефон"],2]]},
+{t:"Шёлковый путь",x:"Шёлковый путь — это не одна дорога, а целая сеть караванных маршрутов. Больше тысячи лет они связывали Китай со Средней Азией, Персией и Средиземным морем. Само название придумал немецкий географ Фердинанд фон Рихтгофен в девятнадцатом веке. По этим путям везли не только шёлк. Из Китая шли бумага, фарфор и чай, с запада — стекло, серебро и кони. Но главное, по Шёлковому пути путешествовали идеи: религии, языки, музыка, способы лечения и счёта. Часть маршрутов проходила через земли современного Кыргызстана. Возле Токмока находятся остатки города Суяб — когда-то он был крупным торговым центром на этом пути. Караваны шли медленно, по нескольку месяцев. Купцы останавливались в караван-сараях — гостиницах для людей и верблюдов. Там обменивались товарами и новостями. Сегодня по следам Шёлкового пути ездят туристы. Маршрут через горы, древние города и базары — готовая идея для авторского тура.",
+ q:[["Что такое Шёлковый путь?",["Одна прямая дорога","Сеть караванных маршрутов","Морской канал"],1],["Какой древний город на пути находится возле Токмока?",["Суяб","Самарканд","Кашгар"],0],["Что такое караван-сарай?",["Вид шёлка","Гостиница для людей и верблюдов","Рынок в Китае"],1]]},
+{t:"Как рождается привычка",x:"Многие думают, что привычка появляется за двадцать один день. На самом деле это число пришло из популярной книги, а не из научного опыта. В исследовании Лондонского университетского колледжа люди каждый день повторяли одно новое действие: пили воду после завтрака, делали приседания, ели фрукт. В среднем действие стало автоматическим примерно за шестьдесят шесть дней. Но разброс был большим: у кого-то хватило трёх недель, у кого-то ушло больше полугода. Простые действия закреплялись быстрее, сложные — дольше. Важный вывод: один пропущенный день почти не мешал. Главное — вернуться к делу на следующий день, а не бросать всё. Чтобы привычка прижилась легче, её привязывают к тому, что уже есть. Например: после утреннего чая — десять минут скорочтения. Помогает и маленький старт: лучше пять минут каждый день, чем час раз в неделю. Отметки в календаре дают мозгу чувство прогресса, и продолжать становится приятнее.",
+ q:[["За сколько дней в среднем закреплялась привычка в исследовании?",["21 день","Около 66 дней","365 дней"],1],["Что показал опыт про пропущенный день?",["Нужно начинать всё заново","Один пропуск почти не мешает","Привычка исчезает"],1],["Как легче закрепить привычку?",["Привязать её к уже существующей","Делать час раз в неделю","Не отмечать прогресс"],0]]}];
+const words=t=>t.x.split(/\s+/);
+let textIx=0;const nextText=()=>TEXTS[(textIx++)%TEXTS.length];
+
+/* ---------- окно упражнения ---------- */
+let runT0=0,runTick=null,cleanup=null;
+function openRun(title,html){if(cleanup){cleanup();cleanup=null;}$("#runT").textContent=title;$("#runB").innerHTML=html;$("#run").hidden=false;runT0=performance.now();clearInterval(runTick);
+  runTick=setInterval(()=>{$("#runClock").textContent=fmtS(elapsed());},250);document.documentElement.style.overflow="hidden";$("#run").scrollTop=0;}
+function closeRun(){LCTX=null;if(cleanup){cleanup();cleanup=null;}clearInterval(runTick);$("#run").hidden=true;document.documentElement.style.overflow="";renderAll();}
+const elapsed=()=>(performance.now()-runT0)/1000;
+$("#runX").onclick=closeRun;
+function finish(main,tip,again){const rev=QREV;QREV="";if(cleanup){cleanup();cleanup=null;}$("#runB").innerHTML=`<div class="res"><div class="eyebrow">Результат</div><div style="font-size:18px">${main}</div>${tip?`<p class="hint" style="text-align:left;max-width:52ch">${tip}</p>`:""}${rev}<div class="row" style="justify-content:center"><button class="btn" type="button" id="rAgain">Ещё раз</button><button class="btn ghost" type="button" id="rClose">Готово</button></div></div>`;
+  $("#rAgain").onclick=again;$("#rClose").onclick=closeRun;}
+function qBlock(T){return T.q.map(([q,opts,ok],i)=>`<div class="q"><b>${i+1}. ${esc(q)}</b>${opts.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}" id="q${i}_${j}"> ${esc(o)}</label>`).join("")}</div>`).join("");}
+let QREV="";
+function qScore(T){let c=0;const rows=T.q.map(([q,opts,ok],i)=>{const v=document.querySelector(`input[name="q${i}"]:checked`);const pick=v?+v.value:-1,good=pick===ok;if(good)c++;
+    return `<div class="qr ${good?"ok":"bad"}"><div><span class="mk">${good?"✓":"✗"}</span><b>${i+1}. ${esc(q)}</b></div><div class="yo">Твой ответ: <b>${pick<0?"нет ответа":esc(opts[pick])}</b></div>${good?"":`<div class="rt">Правильно: ${esc(opts[ok])}</div>`}</div>`;});
+  QREV=`<div class="qrev"><h3 style="text-align:center">Разбор ответов: ${c} из ${T.q.length} верно</h3>${rows.join("")}</div>`;return Math.round(c/T.q.length*100);}
+
+/* ---------- Шульте ---------- */
+function schulte(n){const N=n*n;const nums=shuffle([...Array(N)].map((_,i)=>i+1));let next=1,t0=null,err=0;
+  openRun("Таблица Шульте "+n+"×"+n,`<p class="hint">Смотри только в центр — на красную точку. Находи числа от 1 до ${N} по порядку боковым зрением, глаза не бегают по таблице. Нажимай на найденное число.</p>
+    <div class="sch" style="--n:${n}">${nums.map(v=>`<button type="button" data-v="${v}">${v}</button>`).join("")}<i class="dot"></i></div><p class="big" id="schN">Найди: 1</p>`);
+  $("#runB").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{if(t0===null)t0=performance.now();const v=+b.dataset.v;
+    if(v===next){b.classList.add("ok");next++;if(next>N){const sec=(performance.now()-t0)/1000;save("schulte"+n,+sec.toFixed(1),elapsed(),"ошибок: "+err);
+      const norm=n===5?"Норма взрослого — 35–45 с, хорошо — 25–35 с, отлично — меньше 25 с.":"Разминка: цель — меньше 8 секунд.";
+      finish(`Готово за <b>${sec.toFixed(1)} с</b>, ошибок: ${err}`,norm+" Делай 2–3 таблицы подряд: время сокращается уже на второй.",()=>schulte(n));}else $("#schN").textContent="Найди: "+next;}
+    else{err++;b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),300);}});}
+
+/* ---------- Клиновидная таблица ---------- */
+function wedge(){const rows=14,sym="АБВГДЕЖИКЛМНОПРСТУФХЧШЭЮЯ23456789";const pk=()=>sym[Math.random()*sym.length|0];let i=0,tm=null,ms=SET.wedgeMs||1600;
+  openRun("Клиновидная таблица",`<p class="hint">Смотри только на красную точку в центре. Не двигая глазами, назови вслух левый и правый знак. С каждой строкой они дальше друг от друга — так расширяется поле зрения, и ты захватываешь больше слов за один взгляд.</p>
+    <div class="wedge" id="wg"><b>•</b></div><div class="slider"><label for="wgS">Время показа строки: <b id="wgV">${(ms/1000).toFixed(1)}</b> с</label><input type="range" id="wgS" min="600" max="2500" step="100" value="${ms}"></div><div class="row"><button class="btn" type="button" id="wgGo">Старт</button></div>`);
+  $("#wgS").oninput=e=>{ms=+e.target.value;$("#wgV").textContent=(ms/1000).toFixed(1);};
+  const step=()=>{if(i>=rows){clearInterval(tm);setPref("wedgeMs",ms);save("wedge",rows,elapsed(),(ms/1000).toFixed(1)+" с на строку");finish("Поле зрения потренировано: 14 строк",`Сделай 2 круга подряд. Когда легко называешь оба знака — уменьши время показа на 0,1 с.`,wedge);return;}
+    const g=3+i*3.2;$("#wg").innerHTML=`<span>${pk()}</span><i style="width:${g}%"></i><b>•</b><i style="width:${g}%"></i><span>${pk()}</span>`;i++;};
+  $("#wgGo").onclick=()=>{$("#wgGo").disabled=true;$("#wgS").disabled=true;step();tm=setInterval(step,ms);};cleanup=()=>clearInterval(tm);}
+
+/* ---------- Указка ---------- */
+function pacer(o={}){const T=nextText(),W=words(T);const type=o.type||"pacer";let wpm=o.wpm||SET[type]||220,tm=null,k=0;
+  openRun(o.title||"Указка",`${o.hint?`<p class="hint">${o.hint}</p>`:""}<p class="hint">Глаза идут за подсветкой и никогда не возвращаются назад. Не проговаривай слова про себя — смотри на группу из трёх слов целиком. Это убирает возвраты — главную потерю времени.</p>
+    <div class="slider"><label for="pcS">Скорость: <b id="pcV">${wpm}</b> слов в минуту</label><input type="range" id="pcS" min="120" max="800" step="20" value="${wpm}"></div>
+    <div class="reader${o.narrow?" narrow":""}" id="pcT"><h3 style="margin-bottom:8px">${esc(T.t)}</h3>${W.map((w,i)=>`<span class="w" data-i="${i}">${esc(w)}</span>`).join(" ")}</div><div class="row"><button class="btn" type="button" id="pcGo">Старт</button></div>`);
+  $("#pcS").oninput=e=>{wpm=+e.target.value;$("#pcV").textContent=wpm;};
+  const sp=[...$("#pcT").querySelectorAll(".w")];
+  const tick=()=>{sp.forEach((s,i)=>{s.classList.toggle("on",i>=k&&i<k+3);s.classList.toggle("past",i<k);if(o.mask)s.classList.toggle("gone",i<k);});k+=3;
+    if(k>=sp.length+3){clearInterval(tm);setPref(type,wpm);openQs(T,type,wpm,()=>pacer(o));return;}tm=setTimeout(tick,60000/wpm*3);};
+  $("#pcGo").onclick=()=>{$("#pcGo").disabled=true;$("#pcS").disabled=true;tick();};cleanup=()=>clearTimeout(tm);}
+function openQs(T,type,wpm,again){$("#runB").innerHTML=`<p class="hint">Проверь понимание: ответь на 3 вопроса по тексту «${esc(T.t)}».</p>${qBlock(T)}<div class="row"><button class="btn" type="button" id="qOk">Проверить</button></div>`;
+  $("#qOk").onclick=()=>{const pc=qScore(T);save(type,wpm,elapsed(),"понимание "+pc+"%");
+    const tip=pc>=70?`Понимание хорошее — в следующий раз подними скорость на 20 слов в минуту.`:`Понимание ниже 70% — оставь эту скорость или снизь на 20, пока не станет 70% и выше.`;
+    finish(`<b>${wpm}</b> слов в минуту · понимание <b>${pc}%</b>`,tip,again||(type==="pacer"?pacer:rsvp));};}
+
+/* ---------- Вспышка слов (RSVP) ---------- */
+function rsvp(o={}){const T=nextText(),W=words(T);let wpm=o.wpm||SET.rsvp||250,ch=o.ch||SET.rsvpCh||1,tm=null,k=0;
+  openRun("Вспышка слов",`<p class="hint">Слова появляются по одному или группами в одной точке. Глаза не двигаются — мозг учится брать смысл сразу, без проговаривания. Красная буква — точка, куда смотреть.</p>
+    <div class="flash" id="fl">Готова?</div>
+    <div class="slider"><label for="rsS">Скорость: <b id="rsV">${wpm}</b> слов в минуту</label><input type="range" id="rsS" min="150" max="900" step="25" value="${wpm}"></div>
+    <div class="row"><span class="muted">Слов за раз:</span>${[1,2,3].map(c=>`<button class="btn sm ${c===ch?"":"ghost"}" type="button" data-ch="${c}">${c}</button>`).join("")}</div>
+    <div class="row"><button class="btn" type="button" id="rsGo">Старт</button></div>`);
+  $("#rsS").oninput=e=>{wpm=+e.target.value;$("#rsV").textContent=wpm;};
+  $("#runB").querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{ch=+b.dataset.ch;$("#runB").querySelectorAll("[data-ch]").forEach(x=>x.classList.toggle("ghost",x!==b));});
+  const orp=w=>{const p=Math.max(0,Math.min(w.length-1,Math.floor(w.length*.35)));return esc(w.slice(0,p))+`<span class="orp">${esc(w[p])}</span>`+esc(w.slice(p+1));};
+  const tick=()=>{if(k>=W.length){setPref("rsvp",wpm);setPref("rsvpCh",ch);openQs(T,"rsvp",wpm,()=>rsvp(o));return;}const g=W.slice(k,k+ch);k+=ch;$("#fl").innerHTML=ch===1?orp(g[0]):esc(g.join(" "));
+    const extra=/[.,!?;:—]$/.test(g[g.length-1])?1.6:1;tm=setTimeout(tick,60000/wpm*ch*extra);};
+  $("#rsGo").onclick=()=>{$("#rsGo").disabled=true;$("#rsS").disabled=true;let c=3;const cd=()=>{if(c===0){tick();return;}$("#fl").textContent=c--;tm=setTimeout(cd,600);};cd();};cleanup=()=>clearTimeout(tm);}
+
+/* ---------- Тест скорости ---------- */
+function speedTest(){const T=nextText(),N=words(T).length;let t0=0;
+  openRun("Тест скорости чтения",`<p class="hint">Читай в своём обычном темпе, чтобы понять текст. Нажми «Прочитала», как только закончишь. Потом 3 вопроса — так получится честная скорость с пониманием.</p>
+    <div class="row"><button class="btn" type="button" id="stGo">Начать чтение</button></div><div class="reader" id="stT" hidden><h3 style="margin-bottom:8px">${esc(T.t)}</h3>${esc(T.x)}</div><div class="row"><button class="btn teal" type="button" id="stEnd" hidden>Прочитала</button></div>`);
+  $("#stGo").onclick=()=>{t0=performance.now();$("#stT").hidden=false;$("#stEnd").hidden=false;$("#stGo").hidden=true;};
+  $("#stEnd").onclick=()=>{const sec=(performance.now()-t0)/1000;const wpm=Math.round(N/sec*60);
+    $("#runB").innerHTML=`<p class="hint">Время: ${fmtS(sec)}, это ${wpm} слов в минуту. Теперь вопросы — без подглядывания в текст.</p>${qBlock(T)}<div class="row"><button class="btn" type="button" id="qOk">Проверить</button></div>`;
+    $("#qOk").onclick=()=>{const pc=qScore(T);const eff=Math.round(wpm*pc/100);save("test",wpm,elapsed(),"понимание "+pc+"% · эффективная "+eff);
+      finish(`Скорость <b>${wpm}</b> слов в минуту<br>Понимание <b>${pc}%</b> · эффективная скорость <b>${eff}</b>`,"Эффективная скорость = скорость × понимание. Её и растим. Делай тест раз в неделю, в воскресенье, и сравнивай в «Прогрессе».",speedTest);};};}
+
+/* ---------- Струп ---------- */
+function stroop(){const C=[["красный","#e5484d"],["синий","#3b82f6"],["зелёный","#22a35a"],["жёлтый","#e0a800"]];let ok=0,bad=0,cur=null,end=0,tm=null;
+  openRun("Струп-тест",`<p class="hint">Называй <b>цвет букв</b>, а не само слово. Это тренирует концентрацию — без неё быстрое чтение превращается в пробег глазами. 30 секунд.</p>
+    <div class="stroop" id="sw">Старт</div><div class="cbtn" id="sb">${C.map(([n],i)=>`<button class="btn ghost" type="button" data-c="${i}" disabled>${n}</button>`).join("")}</div><p class="fb" id="sf"></p><div class="row"><button class="btn" type="button" id="sGo">Начать</button></div>`);
+  const nx=()=>{let w=rnd(0,3),c=rnd(0,3);if(Math.random()<.75)while(c===w)c=rnd(0,3);cur=c;$("#sw").textContent=C[w][0];$("#sw").style.color=C[c][1];};
+  $("#sGo").onclick=()=>{$("#sGo").hidden=true;$("#sb").querySelectorAll("button").forEach(b=>b.disabled=false);end=performance.now()+30000;nx();
+    tm=setInterval(()=>{const l=(end-performance.now())/1000;$("#sf").textContent="Осталось "+Math.ceil(l)+" с · верно "+ok;if(l<=0){clearInterval(tm);save("stroop",ok,elapsed(),"ошибок: "+bad);finish(`Верно: <b>${ok}</b> · ошибок: ${bad}`,"Хороший результат — от 25 верных ответов за 30 секунд почти без ошибок.",stroop);}},200);};
+  $("#sb").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if(+b.dataset.c===cur)ok++;else bad++;nx();});cleanup=()=>clearInterval(tm);}
+
+/* ---------- Абакус (соробан) ---------- */
+const RODS=7;
+function abacusHTML(){return `<div class="abacus" id="ab">${[...Array(RODS)].map((_,r)=>`<div class="rodw"><div class="rod"><div class="heaven" data-h="${r}"></div><div class="beam"></div><div class="earth" data-e="${r}"></div></div><small>${["млн","100т","10т","тыс","сот","дес","ед"][r]}</small></div>`).join("")}</div><div class="abval" id="abv">0</div>`;}
+function abacusBind(st,onChange){const bead=(attr,on)=>`<button class="bead ${on?"":"idle"}" type="button" ${attr} aria-label="Косточка"></button>`;
+  const draw=()=>{for(let r=0;r<RODS;r++){const x=st[r];
+      document.querySelector(`[data-h="${r}"]`).innerHTML=x.u?`<span class="gap"></span>${bead(`data-u="${r}"`,1)}`:`${bead(`data-u="${r}"`,0)}<span class="gap"></span>`;
+      document.querySelector(`[data-e="${r}"]`).innerHTML=[0,1,2,3].filter(k=>k<x.l).map(k=>bead(`data-l="${r}" data-k="${k}"`,1)).join("")+`<span class="gap"></span>`+[0,1,2,3].filter(k=>k>=x.l).map(k=>bead(`data-l="${r}" data-k="${k}"`,0)).join("");}
+    document.querySelectorAll("#ab [data-u]").forEach(b=>b.onclick=()=>{const r=+b.dataset.u;st[r].u=st[r].u?0:1;draw();});
+    document.querySelectorAll("#ab [data-l]").forEach(b=>b.onclick=()=>{const r=+b.dataset.l,k=+b.dataset.k;st[r].l=k<st[r].l?k:k+1;draw();});
+    const v=st.reduce((a,x,r)=>a+(x.u*5+x.l)*10**(RODS-1-r),0);$("#abv").textContent=v.toLocaleString("ru-RU");if(onChange)onChange(v);};
+  draw();}
+function abacus(){const st=[...Array(RODS)].map(()=>({u:0,l:0}));let lvl=SET.abLvl||1,target=null,okN=0,tries=0;
+  const gen=()=>rnd(lvl===1?1:lvl===2?10:lvl===3?100:1000,lvl===1?9:lvl===2?99:lvl===3?999:9999);
+  openRun("Абакус",`<p class="hint">Верхняя косточка — 5, нижние — по 1. Число откладывают, придвигая косточки к средней планке. Нажимай на косточки. Справа — единицы, левее — десятки, сотни.</p>
+    <div class="row"><span class="muted">Уровень:</span>${[1,2,3,4].map(l=>`<button class="btn sm ${l===lvl?"":"ghost"}" type="button" data-lv="${l}">${["1 знак","2 знака","3 знака","4 знака"][l-1]}</button>`).join("")}</div>
+    <p class="big" id="abQ"></p>${abacusHTML()}<p class="fb" id="abF"></p><div class="row"><button class="btn" type="button" id="abChk">Проверить</button><button class="btn ghost" type="button" id="abClr">Сбросить</button><button class="btn ghost" type="button" id="abEnd">Закончить</button></div>`);
+  const newQ=()=>{target=gen();$("#abQ").innerHTML=`Отложи число <span style="font-family:var(--mono);color:var(--amber)">${target}</span>`;$("#abF").textContent="";};
+  let val=0;abacusBind(st,v=>val=v);newQ();
+  $("#runB").querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{lvl=+b.dataset.lv;setPref("abLvl",lvl);$("#runB").querySelectorAll("[data-lv]").forEach(x=>x.classList.toggle("ghost",x!==b));newQ();});
+  const clr=()=>{st.forEach(x=>{x.u=0;x.l=0;});abacusBind(st,v=>val=v);};
+  $("#abClr").onclick=clr;
+  $("#abChk").onclick=()=>{tries++;if(val===target){okN++;$("#abF").className="fb ok";$("#abF").textContent="Верно! ✓";setTimeout(()=>{clr();newQ();},700);}else{$("#abF").className="fb bad";$("#abF").textContent="Пока "+val+". Проверь каждый стержень справа налево.";}};
+  $("#abEnd").onclick=()=>{save("abacus",okN,elapsed(),"уровень "+lvl+", попыток "+tries);finish(`Отложено верно: <b>${okN}</b> из ${tries} попыток`,"Когда 10 чисел подряд получаются без ошибок — переходи на уровень выше. Потом закрывай глаза и двигай косточки в воображении — это и есть ментальная арифметика.",abacus);};}
+
+/* ---------- Флеш-анзан ---------- */
+function anzan(){let n=SET.azN||4,dg=SET.azD||1,ms=SET.azMs||1200,ok=0,all=0;
+  openRun("Флеш-анзан",`<p class="hint">Числа вспыхивают по одному. Представь соробан в голове и откладывай каждое число на воображаемых косточках. В конце введи сумму.</p>
+    <div class="slider"><label for="azN">Чисел: <b id="azNv">${n}</b></label><input type="range" id="azN" min="2" max="12" value="${n}"></div>
+    <div class="row"><span class="muted">Разрядов:</span>${[1,2,3].map(d=>`<button class="btn sm ${d===dg?"":"ghost"}" type="button" data-dg="${d}">${d}</button>`).join("")}</div>
+    <div class="slider"><label for="azMs">Показ одного числа: <b id="azMv">${(ms/1000).toFixed(1)}</b> с</label><input type="range" id="azMs" min="300" max="2500" step="100" value="${ms}"></div>
+    <div class="anz" id="az">?</div><div class="ans" id="azA" hidden><input id="azIn" inputmode="numeric" autocomplete="off" aria-label="Сумма"><button class="btn" type="button" id="azOk">Ответ</button></div><p class="fb" id="azF"></p>
+    <div class="row"><button class="btn teal" type="button" id="azGo">Показать числа</button><button class="btn ghost" type="button" id="azEnd">Закончить</button></div>`);
+  $("#azN").oninput=e=>{n=+e.target.value;$("#azNv").textContent=n;};$("#azMs").oninput=e=>{ms=+e.target.value;$("#azMv").textContent=(ms/1000).toFixed(1);};
+  $("#runB").querySelectorAll("[data-dg]").forEach(b=>b.onclick=()=>{dg=+b.dataset.dg;$("#runB").querySelectorAll("[data-dg]").forEach(x=>x.classList.toggle("ghost",x!==b));});
+  let seq=[],tm=null;
+  $("#azGo").onclick=()=>{$("#azGo").disabled=true;$("#azA").hidden=true;$("#azF").textContent="";seq=[...Array(n)].map(()=>rnd(dg===1?1:10**(dg-1),10**dg-1));let i=0;
+    const show=()=>{if(i>=seq.length){$("#az").textContent="=";$("#azA").hidden=false;$("#azIn").value="";$("#azIn").focus();return;}$("#az").textContent=seq[i++];tm=setTimeout(()=>{$("#az").textContent="";tm=setTimeout(show,180);},ms);};show();};
+  const answer=()=>{const s=seq.reduce((a,b)=>a+b,0);all++;if(+$("#azIn").value===s){ok++;$("#azF").className="fb ok";$("#azF").textContent="Верно! "+s;}else{$("#azF").className="fb bad";$("#azF").textContent="Сумма "+s+" ("+seq.join(" + ")+")";}$("#azGo").disabled=false;$("#azA").hidden=true;};
+  $("#azOk").onclick=answer;$("#azIn").onkeydown=e=>{if(e.key==="Enter")answer();};
+  $("#azEnd").onclick=()=>{setPref("azN",n);setPref("azD",dg);setPref("azMs",ms);save("anzan",ok,elapsed(),`${ok} из ${all}, ${n}×${dg} знак, ${(ms/1000).toFixed(1)} с`);
+    finish(`Верно: <b>${ok}</b> из ${all}`,"Когда 4 из 5 верно — сделай показ на 0,1 с быстрее или добавь одно число. Сначала растёт количество чисел, потом скорость, потом разряды.",anzan);};cleanup=()=>clearTimeout(tm);}
+
+/* ---------- Приёмы быстрого счёта ---------- */
+const TECH=[
+ {k:"x11",n:"Умножение на 11",e:"Двузначное число × 11: раздвинь его цифры и вставь между ними их сумму. 34 × 11 → 3 (3+4) 4 = 374. Если сумма ≥ 10, прибавь единицу к первой цифре: 78 × 11 → 7 (15) 8 → 858.",g:()=>{const a=rnd(12,98);return [a+" × 11",a*11];}},
+ {k:"x5",n:"Умножение на 5",e:"Умножить на 5 — то же, что умножить на 10 и разделить пополам. 64 × 5 = 640 : 2 = 320. Для нечётного: 37 × 5 = 370 : 2 = 185.",g:()=>{const a=rnd(12,198);return [a+" × 5",a*5];}},
+ {k:"sq5",n:"Квадрат числа на 5",e:"Число, оканчивающееся на 5: возьми десятки, умножь на следующее число и допиши 25. 35² → 3 × 4 = 12 → 1225. 85² → 8 × 9 = 72 → 7225.",g:()=>{const a=rnd(1,9)*10+5;return [a+"²",a*a];}},
+ {k:"x9",n:"Умножение на 9",e:"Умножь на 10 и вычти само число. 47 × 9 = 470 − 47 = 423.",g:()=>{const a=rnd(12,99);return [a+" × 9",a*9];}},
+ {k:"x25",n:"Умножение на 25",e:"25 — это 100 : 4. Раздели число на 4 и умножь на 100. 48 × 25 = 12 × 100 = 1200. 26 × 25 = 6,5 × 100 = 650.",g:()=>{const a=rnd(4,60)*2;return [a+" × 25",a*25];}},
+ {k:"ltr",n:"Сложение слева направо",e:"Складывай с больших разрядов, как читаешь: 467 + 285 → 400 + 200 = 600, 60 + 80 = 140 → 740, 7 + 5 = 12 → 752. В уме так проще держать результат.",g:()=>{const a=rnd(120,899),b=rnd(120,899);return [a+" + "+b,a+b];}},
+ {k:"cmp",n:"Вычитание из 1000",e:"Дополнение: каждую цифру дополни до 9, последнюю — до 10. 1000 − 347 → 6 5 3 = 653. Так считают сдачу мгновенно.",g:()=>{const a=rnd(101,989);return ["1000 − "+a,1000-a];}},
+ {k:"n100",n:"Умножение чисел около 100",e:"Для 96 × 93: недостачи до 100 — это 4 и 7. Первая часть: 96 − 7 = 89. Вторая: 4 × 7 = 28. Ответ 8928.",g:()=>{const a=rnd(88,99),b=rnd(88,99);return [a+" × "+b,a*b];}}];
+function techDay(){const d=new Date(today()+"T12:00");return TECH[Math.floor(d.getTime()/864e5)%TECH.length];}
+function tech(k){const T=TECH.find(x=>x.k===k)||techDay();let i=0,ok=0,cur=null;
+  openRun(T.n,`<div class="hint">${esc(T.e)}</div><p class="muted" id="tcN"></p><div class="prob" id="tcQ"></div><div class="ans"><input id="tcIn" inputmode="numeric" autocomplete="off" aria-label="Ответ"><button class="btn" type="button" id="tcOk">Ответ</button></div><p class="fb" id="tcF"></p>`);
+  const nx=()=>{if(i>=10){save("tech",ok,elapsed(),T.n);finish(`${esc(T.n)}: верно <b>${ok}</b> из 10`,ok>=8?"Приём освоен — переходи к следующему.":"Повтори этот приём ещё раз, медленно, по объяснению.",()=>tech(T.k));return;}
+    cur=T.g();i++;$("#tcN").textContent="Пример "+i+" из 10 · верно "+ok;$("#tcQ").textContent=cur[0]+" = ?";$("#tcIn").value="";$("#tcIn").focus();};
+  const ans=()=>{if($("#tcIn").value.trim()==="")return;if(+$("#tcIn").value===cur[1]){ok++;$("#tcF").className="fb ok";$("#tcF").textContent="Верно ✓";}else{$("#tcF").className="fb bad";$("#tcF").textContent="Правильно: "+cur[1];}setTimeout(nx,650);};
+  $("#tcOk").onclick=ans;$("#tcIn").onkeydown=e=>{if(e.key==="Enter")ans();};nx();}
+
+/* ---------- Спринт ---------- */
+function sprint(){let ok=0,bad=0,cur=null,end=0,tm=null;
+  const gen=()=>{const t=rnd(0,2);if(t===0){const a=rnd(11,99),b=rnd(11,99);return [a+" + "+b,a+b];}if(t===1){const a=rnd(30,99),b=rnd(11,a);return [a+" − "+b,a-b];}const a=rnd(3,12),b=rnd(3,12);return [a+" × "+b,a*b];};
+  openRun("Спринт 60 секунд",`<p class="hint">Сколько примеров решишь за минуту? Используй приёмы: слева направо, через 10, через дополнение.</p><p class="muted" id="spT">60 с</p><div class="prob" id="spQ">Готова?</div><div class="ans"><input id="spIn" inputmode="numeric" autocomplete="off" aria-label="Ответ" disabled><button class="btn" type="button" id="spGo">Старт</button></div><p class="fb" id="spF"></p>`);
+  const nx=()=>{cur=gen();$("#spQ").textContent=cur[0];$("#spIn").value="";};
+  $("#spGo").onclick=()=>{$("#spGo").hidden=true;$("#spIn").disabled=false;$("#spIn").focus();end=performance.now()+60000;nx();
+    tm=setInterval(()=>{const l=(end-performance.now())/1000;$("#spT").textContent=Math.ceil(l)+" с · верно "+ok;if(l<=0){clearInterval(tm);save("sprint",ok,elapsed(),"ошибок: "+bad);finish(`Решено верно: <b>${ok}</b> · ошибок: ${bad}`,"Цель первого месяца — 20 верных за минуту. Потом 30.",sprint);}},200);};
+  $("#spIn").oninput=()=>{if(+$("#spIn").value===cur[1]){ok++;$("#spF").className="fb ok";$("#spF").textContent="✓";nx();}};
+  $("#spIn").onkeydown=e=>{if(e.key==="Enter"&&$("#spIn").value){bad++;$("#spF").className="fb bad";$("#spF").textContent="Было "+cur[1];nx();}};cleanup=()=>clearInterval(tm);}
+
+/* ---------- Дыхание ---------- */
+function breath(){let tm=null,ph=0,total=0;const P=[["Вдох",1],["Задержка",1],["Выдох",.6],["Задержка",.6]];
+  openRun("Дыхание «квадрат»",`<p class="hint">Дыши носом, плечи расслаблены. Круг растёт — вдох, стоит — задержка, уменьшается — выдох.</p><div class="breath" id="br">Начнём</div><p class="big" id="brT">3:00</p>`);
+  const step=()=>{const [n,s]=P[ph%4];$("#br").textContent=n;$("#br").style.transform=`scale(${s})`;ph++;total+=4;$("#brT").textContent=fmtS(180-total);if(total>=180){clearInterval(tm);save("breath",3,elapsed());finish("3 минуты дыхания — готово","Делай перед сном, когда телефон уже отложен.",breath);}};
+  step();tm=setInterval(step,4000);cleanup=()=>clearInterval(tm);}
+
+
+/* ---------- упражнения для уроков ---------- */
+const STOP=new Set("и в во не что он на я с со как а то все она так его но да ты к у же вы за бы по только ее мне было вот от меня еще нет о об из ему теперь когда даже ну ли если уже или ни быть был до вас вам ведь там потом себя ей может они тут где есть надо ней для мы тебя их чем была сам чтоб без чего раз тоже себе под будет тогда кто этот того потому этого какой ним здесь этом один почти тем чтобы сейчас были куда можно при два другой хоть после над больше тот через эти нас про всего них много три эту этой перед иногда лучше чуть том нельзя такой им более всегда между это эта каждый также поэтому который которые которая которых часто очень".split(" "));
+function timedRead(title,hint,bodyHTML,T,type,after,again){let t0=0;const N=words(T).length;
+  openRun(title,`<p class="hint">${hint}</p><div class="row"><button class="btn" type="button" id="trGo">Начать чтение</button></div><div class="reader" id="trT" hidden><h3 style="margin-bottom:8px">${esc(T.t)}</h3>${bodyHTML}</div><div class="row"><button class="btn teal" type="button" id="trEnd" hidden>Прочитала</button></div>`);
+  $("#trGo").onclick=()=>{t0=performance.now();$("#trT").hidden=false;$("#trEnd").hidden=false;$("#trGo").hidden=true;};
+  $("#trEnd").onclick=()=>{const sec=(performance.now()-t0)/1000,wpm=Math.round(N/sec*60);if(after)after(wpm,sec);else openQs(T,type,wpm,again);};}
+function keywords(){const T=nextText();const html=words(T).map(w=>STOP.has(nrm(w))?`<span class="dim">${esc(w)}</span>`:esc(w)).join(" ");
+  timedRead("Ключевые слова","Служебные слова — бледные. Цепляйся взглядом только за яркие: существительные, глаголы, числа, имена. Бледные проскакивай — смысл не потеряется.",html,T,"keys",null,keywords);}
+function antic(){const T=nextText();const html=words(T).map(w=>{const m=w.match(/^([^а-яёa-z]*)([а-яёa-z-]+)(.*)$/i);if(!m||m[2].length<6)return esc(w);return esc(m[1]+m[2].slice(0,Math.ceil(m[2].length*.6)))+`<span class="cut">…</span>`+esc(m[3]);}).join(" ");
+  timedRead("Антиципация","У длинных слов спрятан конец. Не останавливайся — мозг сам достроит слово по началу и смыслу фразы.",html,T,"antic",null,antic);}
+function skim(){const T=nextText(),N=words(T).length,lim=Math.max(15,Math.round(N/600*60));let tm=null;
+  openRun("Скимминг",`<p class="hint">У тебя ${lim} секунд — это около 600 слов в минуту. Не читай подряд: заголовок → первое предложение → имена, числа, яркие слова → последнее предложение. Задача — уловить общий смысл.</p><div class="row"><button class="btn" type="button" id="skGo">Начать</button><span class="clock" id="skC"></span></div><div class="reader" id="skT" hidden><h3 style="margin-bottom:8px">${esc(T.t)}</h3>${esc(T.x)}</div>`);
+  $("#skGo").onclick=()=>{$("#skGo").hidden=true;$("#skT").hidden=false;const end=performance.now()+lim*1000;
+    tm=setInterval(()=>{const l=(end-performance.now())/1000;$("#skC").textContent=Math.ceil(Math.max(0,l))+" с";if(l<=0){clearInterval(tm);
+      $("#runB").innerHTML=`<p class="hint">Время вышло. Что удалось уловить? Ответь на вопросы по тексту «${esc(T.t)}».</p>${qBlock(T)}<div class="row"><button class="btn" type="button" id="qOk">Проверить</button></div>`;
+      $("#qOk").onclick=()=>{const pc=qScore(T);save("skim",pc,elapsed(),lim+" с на текст");finish(`Общий смысл схвачен на <b>${pc}%</b>`,pc>=67?"Отлично: скимминг работает. Так просматривай статьи, письма и программы туров перед полным чтением.":"Норма для скимминга — 50–70%. Ищи глазами первые предложения и числа, не читай подряд.",skim);};}},200);};
+  cleanup=()=>clearInterval(tm);}
+function scan(){const T=nextText(),W=words(T);const targets=shuffle([...new Set(W.map(nrm).filter(w=>w.length>=6))]).slice(0,5);let ti=0,t0=0,err=0;
+  openRun("Сканирование",`<p class="hint">Не читай текст! Глаза бегут зигзагом и ищут слово по его виду. Нашла — нажми на него. 5 слов на время.</p><p class="big" id="scQ">Готова?</p><div class="row"><button class="btn" type="button" id="scGo">Старт</button></div><div class="reader" id="scT" hidden>${W.map((w,i)=>`<span class="w" data-i="${i}" style="cursor:pointer">${esc(w)}</span>`).join(" ")}</div>`);
+  const ask=()=>{$("#scQ").innerHTML=`Найди: <span style="color:var(--amber)">${esc(targets[ti])}</span> <small class="muted">(${ti+1} из ${targets.length})</small>`;};
+  $("#scGo").onclick=()=>{$("#scGo").hidden=true;$("#scT").hidden=false;t0=performance.now();ask();};
+  $("#scT").querySelectorAll("[data-i]").forEach(s=>s.onclick=()=>{if(!t0||ti>=targets.length)return;if(nrm(s.textContent)===targets[ti]){s.classList.add("found");ti++;if(ti>=targets.length){const sec=(performance.now()-t0)/1000;save("scan",+sec.toFixed(1),elapsed(),"ошибок: "+err);finish(`${targets.length} слов найдено за <b>${sec.toFixed(1)} с</b> · ошибок: ${err}`,"Хорошо — меньше 30 секунд. Так ищут нужное в договоре, билете или программе тура: глаза бегут зигзагом, а не по строкам.",scan);}else ask();}else{err++;s.classList.add("miss");setTimeout(()=>s.classList.remove("miss"),350);}});}
+function sq3r(){const T=nextText();const S=T.x.split(/(?<=[.!?]) +/);let myQ="",wpm=0;const st=(n,name)=>`<div class="eyebrow">Шаг ${n} из 5 · ${name}</div>`;
+  const s5=()=>{$("#runB").innerHTML=`${st(5,"Review — проверка")}<p class="hint">Финальная проверка: ответь на вопросы без подглядывания.</p>${qBlock(T)}<div class="row"><button class="btn" type="button" id="qOk">Проверить</button></div>`;$("#qOk").onclick=()=>{const pc=qScore(T);save("sq3r",pc,elapsed(),wpm+" сл/мин");finish(`Понимание <b>${pc}%</b> · скорость чтения ${wpm} слов в минуту`,"SQ3R медленнее обычного чтения, зато понимание и запоминание заметно выше. Используй для учёбы, курсов и обучения в бизнесе.",sq3r);};};
+  const s4=()=>{$("#runB").innerHTML=`${st(4,"Recite — пересказ")}<p class="hint">Не подглядывая, напиши или скажи вслух главное в 2–3 предложениях${myQ?" и ответ на свой вопрос":""}.</p><textarea class="inp" style="min-height:120px" placeholder="Главное в тексте…"></textarea><div class="row"><button class="btn" type="button" id="sqN">Дальше</button></div>`;$("#sqN").onclick=s5;};
+  const s3=()=>{const t0=performance.now();$("#runB").innerHTML=`${st(3,"Read — чтение")}${myQ?`<p class="hint">Твой вопрос: ${esc(myQ)}</p>`:""}<div class="reader"><h3 style="margin-bottom:8px">${esc(T.t)}</h3>${esc(T.x)}</div><div class="row"><button class="btn teal" type="button" id="sqN">Прочитала</button></div>`;$("#run").scrollTop=0;$("#sqN").onclick=()=>{wpm=Math.round(words(T).length/((performance.now()-t0)/1000)*60);s4();};};
+  const s2=()=>{$("#runB").innerHTML=`${st(2,"Question — вопрос")}<p class="hint">Что ты хочешь узнать из этого текста? Напиши 1–2 вопроса. С вопросом в голове мозг читает как охотник — ищет ответы.</p><textarea class="inp" id="sqQ" style="min-height:100px" placeholder="Например: почему…? как…?"></textarea><div class="row"><button class="btn" type="button" id="sqN">Дальше</button></div>`;$("#sqN").onclick=()=>{myQ=$("#sqQ").value.trim();s3();};};
+  openRun("Метод SQ3R",`${st(1,"Survey — обзор")}<p class="hint">20–30 секунд: посмотри только заголовок, начало и конец. Это карта текста.</p><div class="reader"><h3 style="margin-bottom:8px">${esc(T.t)}</h3><p>${esc(S.slice(0,2).join(" "))}</p><p class="muted" style="margin:6px 0">…</p><p>${esc(S[S.length-1])}</p></div><div class="row"><button class="btn" type="button" id="sqN">Дальше</button></div>`);$("#sqN").onclick=s2;}
+function retell(o={}){const T=nextText();
+  timedRead(o.map?"Ментальная карта":"Пересказ",o.map?"Прочитай текст в своём темпе. Потом без подглядывания соберёшь его ментальную карту: тема в центре и 4 главные ветки.":"Прочитай текст в своём темпе. Потом объяснишь его простыми словами — будто рассказываешь подруге, которая ничего об этом не знает.",esc(T.x),T,"retell",wpm=>{
+    $("#runB").innerHTML=(o.map?`<p class="hint">Тема в центре, вокруг — 4 ветки: по 1–2 ключевых слова. Не предложения, а слова-якоря.</p><input class="inp" placeholder="🎯 Центр: о чём текст?" style="font-weight:800;text-align:center"><div class="grid2">${[1,2,3,4].map(i=>`<input class="inp" placeholder="Ветка ${i}">`).join("")}</div>`:`<p class="hint">Объясни текст простыми словами в 3 предложениях. Где запнулась — там пробел в понимании.</p><textarea class="inp" style="min-height:130px" placeholder="1) … 2) … 3) …"></textarea>`)+`<div class="row"><button class="btn" type="button" id="rtN">Проверить себя</button></div>`;
+    $("#rtN").onclick=()=>{$("#runB").innerHTML=`<p class="hint">Теперь вопросы — без подглядывания.</p>${qBlock(T)}<div class="row"><button class="btn" type="button" id="qOk">Проверить</button></div>`;
+      $("#qOk").onclick=()=>{const pc=qScore(T);save("retell",pc,elapsed(),(o.map?"карта":"пересказ")+" · "+wpm+" сл/мин");finish(`Понимание <b>${pc}%</b> · скорость ${wpm} слов в минуту`,o.map?"Карта превращает текст в картинку — её легче вспомнить через неделю. Делай карту после каждой важной главы.":"Пересказ дался легко — значит, ты действительно поняла. Если нет — перечитай только то место, где запнулась.",()=>retell(o));};};});}
+
+/* ---------- КУРС СКОРОЧТЕНИЯ: 20 уроков ---------- */
+const LMOD=["Старт","Поле зрения","Внутренний голос","Стратегии чтения","Понимание и память"];
+const LESSONS=[
+{m:0,t:"Точка отсчёта",who:"Замер скорости — первый урок всех школ",th:["Прежде чем ускоряться, нужно знать, с чего начинаешь. Во всех школах скорочтения — от курсов Эвелин Вуд в США до школы Олега Андреева в СССР — первый урок одинаковый: замер.","Считают две вещи: <b>скорость</b> (слов в минуту) и <b>понимание</b> (процент верных ответов). Их произведение — <b>эффективная скорость</b>: 250 слов в минуту при 80% понимания = 200.","Средний взрослый читает 200–250 слов в минуту. Реальная цель курса — 400–500 слов с пониманием от 70%. Обещания «10 000 слов в минуту» — маркетинг: исследования такого не подтверждают."],how:["Читай как обычную книгу — не спеши специально.","Нажми «Прочитала» сразу, как дошла до конца.","Ответь на 3 вопроса, не подглядывая в текст.","Результат сохранится сам — в 20-м уроке сравним."],err:"гнаться за скоростью на замере. Нужен честный старт, иначе не будет видно роста.",pr:[["Тест скорости",()=>speedTest()]]},
+{m:0,t:"Как двигаются глаза",who:"Эмиль Жаваль, Франция, 1879",th:["Французский офтальмолог Эмиль Жаваль заметил: при чтении глаза не скользят по строке плавно, а прыгают. Прыжок называется <b>саккадой</b>, остановка — <b>фиксацией</b>. Текст мы видим только во время фиксаций — каждая длится примерно четверть секунды.","Медленный читатель останавливается почти на каждом слове и часто прыгает назад — это <b>регрессии</b>, возвраты. Быстрый делает меньше остановок, берёт больше слов за раз и почти не возвращается.","Отсюда три рычага скорости, на которых построен весь курс: <b>меньше возвратов</b>, <b>шире захват</b>, <b>тише внутренний голос</b>."],how:["Разминка Шульте 3×3 — почувствуй, как взгляд держится в центре.","Указка на скорости 200: замечай, когда тянет вернуться назад.","Посчитай, сколько раз хотелось сделать возврат — это твоя отправная точка."],err:"думать, что скорочтение — это «быстрее двигать глазами». Скорость растёт за счёт меньшего числа остановок, а не суеты.",pr:[["Шульте 3×3",()=>schulte(3)],["Указка 200",()=>pacer({wpm:200})]]},
+{m:0,t:"Указка",who:"Эвелин Вуд, США, 1959",th:["Американская учительница Эвелин Вуд заметила, что быстрые читатели часто ведут рукой по странице. В 1959 году она открыла курсы Reading Dynamics, и метод указки стал основой скорочтения во всём мире.","Глаз естественно следует за движущимся предметом. Указка — палец, ручка или подсветка на экране — задаёт ровный ритм и не даёт останавливаться и возвращаться.","Секрет в темпе: указка идёт <b>чуть быстрее</b>, чем тебе привычно. Немного некомфортно — значит, ты растёшь."],how:["Поставь скорость на 20–40 слов выше своего замера.","Глаза — строго за подсветкой, не забегай вперёд и не отставай.","Понимание 70% и выше — в следующий раз прибавь 20 слов.","В бумажной книге веди ручкой под строкой в том же ритме."],err:"ставить сразу огромную скорость. Скорость без понимания — это просто просмотр.",pr:[["Указка",()=>pacer()]]},
+{m:0,t:"Без возвратов: маска",who:"Карточка-маска — классика курсов скорочтения",th:["По разным оценкам, возвраты отнимают от 10 до 30% времени чтения. Чаще всего они не нужны: мы возвращаемся по привычке, а не потому что не поняли.","Классический приём — <b>карточка-маска</b>. Её ведут вниз по странице, закрывая уже прочитанное. Вернуться физически невозможно.","Первые минуты кажется, что смысл ускользает. Но мозг быстро понимает: второго шанса не будет — и начинает внимательнее читать с первого раза."],how:["В упражнении прочитанные слова исчезают.","Не останавливайся, даже если слово пропустила: смысл обычно проясняется дальше.","После текста — вопросы. Сравни понимание с обычной указкой.","Дома: положи лист бумаги на книгу и опускай его по мере чтения."],err:"замедляться перед каждым словом «на всякий случай». Двигайся ровно.",pr:[["Чтение с маской",()=>pacer({mask:1,type:"mask",title:"Чтение с маской",hint:"Прочитанное исчезает — вернуться нельзя. Читай с первого раза."})]]},
+{m:1,t:"Таблицы Шульте",who:"Вальтер Шульте, Германия",th:["Таблицы придумал немецкий психиатр Вальтер Шульте — для исследования внимания. В скорочтении их используют, чтобы расширить <b>поле зрения</b>.","Взгляд стоит в центре, а числа ты находишь боковым зрением. Чем шире «пятно», которое видит глаз, тем больше слов ты берёшь за одну фиксацию.","Ориентиры для 5×5: 35–45 секунд — норма, 25–35 — хорошо, меньше 25 — отлично."],how:["Сначала разминка 3×3.","Потом 2–3 таблицы 5×5 подряд — время падает уже на второй.","Глаза держи на красной точке, не бегай по клеткам.","Числа не проговаривай — просто находи."],err:"водить глазами по таблице. Так тренируется поиск, а не поле зрения.",pr:[["Шульте 5×5",()=>schulte(5)],["Шульте 3×3",()=>schulte(3)]]},
+{m:1,t:"Клиновидная таблица",who:"Школа рационального чтения О. А. Андреева, СССР",th:["В советской школе рационального чтения Олега Андреева поле зрения тренировали клиновидными таблицами: колонка знаков, которая расширяется книзу.","Ты смотришь только в центр и называешь знаки слева и справа. С каждой строкой они дальше — и периферия учится «дотягиваться».","Когда видишь оба края широкой строки, узкую колонку текста можно читать одним взглядом сверху вниз."],how:["Время показа сначала 1,6 с.","Смотри на точку, называй оба знака вслух.","Легко — уменьши время на 0,1 с.","Сделай 2 круга подряд."],err:"переводить взгляд на края. Глаз стоит — работает только боковое зрение.",pr:[["Клиновидная таблица",()=>wedge()]]},
+{m:1,t:"Чтение по вертикали",who:"О. А. Андреев, вертикальное движение глаз",th:["Узкую колонку — газету, новости, ленту в телефоне — можно читать не слева направо, а <b>сверху вниз</b>: взгляд идёт по центру, а края строк ловит боковое зрение.","Это продолжение таблиц Шульте и клина: натренированное поле зрения начинает работать на реальном тексте.","Сначала понимание немного проседает — это нормально. Через 3–4 тренировки мозг привыкает."],how:["Текст будет узкой колонкой.","Держи взгляд по центральной линии и опускайся за подсветкой.","Не дёргай глаза к краям строки.","В телефоне так же: веди взгляд по центру экрана."],err:"читать каждое слово отдельно. Смотри на подсвеченную группу целиком.",pr:[["Узкая колонка",()=>pacer({narrow:1,type:"column",title:"Узкая колонка",hint:"Взгляд — по центру колонки, сверху вниз. Края строки ловит боковое зрение."})]]},
+{m:1,t:"Группы слов",who:"Тони Бьюзен, «Книга о скорочтении»",th:["Мы понимаем не отдельные слова, а смысловые куски: «в порту Барселоны», «на следующей неделе», «тур на семь дней». Британец Тони Бьюзен, автор «Книги о скорочтении», учил читать именно такими группами.","Одна остановка взгляда на группу из 2–3 слов вместо трёх остановок — и скорость растёт без потери смысла.","Тренировка: слова появляются группами в одной точке. Мозг привыкает брать группу целиком."],how:["Начни с 2 слов за раз.","Когда понимание 70%+ — переходи на 3 слова.","В книге: мысленно дели строку на 3–4 куска и останавливайся только на них."],err:"читать группу слово за словом. Смотри в середину группы, а не на первое слово.",pr:[["2 слова за раз",()=>rsvp({ch:2})],["3 слова за раз",()=>rsvp({ch:3})]]},
+{m:2,t:"Внутренний голос",who:"Субвокализация — исследования психологов чтения",th:["Почти все проговаривают текст про себя — так нас учили читать в детстве. Это называется <b>субвокализация</b>. Темп речи — около 150–200 слов в минуту, и пока голос «озвучивает» каждое слово, чтение не обгонит речь.","Честно: полностью убрать внутренний голос нельзя и не нужно — исследования показывают, что он помогает понимать сложный текст. Задача — <b>приглушить</b> его на лёгком тексте.","Классические приёмы: тихий счёт «раз-два-три» про себя, постукивание пальцем в ритм, чтение быстрее, чем успеваешь проговорить."],how:["Вспышка слов на 300 слов в минуту — быстрее речи.","Во время показа считай про себя «раз-два-три-четыре».","Понимание ниже 50% — снизь скорость до 275.","Сложные тексты (договоры, учёбу) читай с голосом — это нормально."],err:"пытаться «выключить» голос силой. Он затихает сам, когда скорость выше речи.",pr:[["Вспышка слов 300",()=>rsvp({wpm:300,ch:1})]]},
+{m:2,t:"Вспышка слов (RSVP)",who:"RSVP — изучают с 1970-х, на нём работает Spritz",th:["RSVP — «быстрая последовательная подача»: слова появляются по одному в одной точке экрана. Психологи изучают этот метод с 1970-х, на нём построены приложения для скорочтения, например Spritz.","Глаза не двигаются совсем — не нужны ни прыжки, ни возвраты. Красная буква — точка, на которую лучше всего смотреть: так слово узнаётся быстрее.","Ограничение: вернуться нельзя, и глаза устают. Поэтому RSVP — тренажёр, а не способ читать книги каждый день."],how:["Смотри только на красную букву.","Начни со своей скорости, каждый раз +25.","После текста — вопросы.","Не дольше 5 минут подряд — потом дай глазам отдохнуть."],err:"моргать реже, чтобы «не пропустить». Моргай спокойно — пара слов не испортит смысл.",pr:[["Вспышка слов",()=>rsvp({ch:1})]]},
+{m:2,t:"Антиципация",who:"О. А. Андреев, школа рационального чтения",th:["<b>Антиципация</b> — предугадывание. Опытный читатель понимает конец слова и фразы раньше, чем видит их: «Шёлковый п…» — и мозг уже знает, что дальше «путь».","Этот навык развивали в школе Андреева: давали тексты с обрезанными словами. Глаз перестаёт дочитывать каждую букву и движется дальше.","Чем больше читаешь на тему, тем сильнее антиципация. Поэтому профессионал читает книги по своей теме в разы быстрее новичка."],how:["У длинных слов спрятан конец (красное «…»).","Не тормози на обрезанных словах — читай дальше в обычном темпе.","Нажми «Прочитала» и ответь на вопросы."],err:"останавливаться и гадать над каждым словом. Смысл фразы подскажет сам.",pr:[["Текст с обрезанными словами",()=>antic()]]},
+{m:2,t:"Концентрация",who:"Джон Ридли Струп, США, 1935",th:["Американский психолог Джон Ридли Струп в 1935 году показал: назвать цвет букв слова «красный», написанного синим, трудно. Мозг автоматически читает слово, и приходится подавлять эту привычку.","Тест тренирует <b>управление вниманием</b>. Без него быстрое чтение превращается в пробег глазами: строки пройдены, а мысли были о другом.","Хорошая подготовка к чтению — 30 секунд Струпа: мозг «включается» и держит фокус."],how:["Нажимай цвет букв, а не слово.","30 секунд без спешки — ошибки хуже медленного темпа.","Хорошо — 25+ верных почти без ошибок.","Перед важным чтением: Струп + телефон в беззвучный режим."],err:"читать слово. Смотри на цвет как на пятно.",pr:[["Струп-тест",()=>stroop()]]},
+{m:3,t:"Ключевые слова",who:"Чтение по опорным словам",th:["Почти половина любого текста — служебные слова: «и», «в», «на», «что», «который». Смысл несут существительные, глаголы, числа и имена.","Быстрый читатель цепляется взглядом за <b>ключевые слова</b>, а служебные проскакивает — мозг достраивает их сам.","В упражнении служебные слова бледные. Через несколько тренировок глаз начинает сам выделять главное и в обычном тексте."],how:["Читай только яркие слова.","Нажми «Прочитала» и ответь на вопросы.","Сравни скорость с обычным тестом.","В жизни: подчёркивай 3–5 ключевых слов в абзаце."],err:"читать бледные слова «на всякий случай». Доверься мозгу.",pr:[["Ключевые слова",()=>keywords()]]},
+{m:3,t:"Скимминг",who:"Skimming — просмотровое чтение, учат в вузах мира",th:["<b>Скимминг</b> — просмотровое чтение: за треть времени понять общий смысл. Так читают новости, письма, отзывы, статьи — чтобы решить, читать ли целиком.","Схема: заголовок → первое предложение → имена, числа, выделенное → последнее предложение. Обычно автор ставит главную мысль в начало и конец.","Норма понимания при скимминге — 50–70%. Это не провал, а цель: схватить суть, а не детали."],how:["Времени дано примерно на 600 слов в минуту.","Иди по схеме, не читай подряд.","Когда время выйдет — вопросы.","В работе: так просматривай программы туров и письма клиентов."],err:"пытаться прочитать всё, только быстро. Скимминг — это выбор, что читать.",pr:[["Скимминг",()=>skim()]]},
+{m:3,t:"Сканирование",who:"Scanning — поисковое чтение",th:["<b>Сканирование</b> — поиск конкретного: цены, даты, имени, слова. Текст не читается вообще: глаз бежит зигзагом и узнаёт нужное слово по «виду».","Так ищут номер рейса в билете, условие в договоре, время отправления в программе круиза.","Секрет: заранее держи в голове образ слова — его длину и первые буквы. Глаз реагирует на форму."],how:["Увидела слово — представь, как оно выглядит.","Веди глазами зигзагом по тексту, не читая.","Нашла — нажми.","Хорошо — 5 слов меньше чем за 30 секунд."],err:"читать текст подряд в поисках слова. Это в разы медленнее.",pr:[["Сканирование",()=>scan()]]},
+{m:3,t:"Метод SQ3R",who:"Фрэнсис Робинсон, США, 1946",th:["Метод SQ3R придумал американский психолог Фрэнсис Робинсон в 1946 году для студентов. Это самый известный в мире способ учебного чтения.","Пять шагов: <b>S</b>urvey — обзор, <b>Q</b>uestion — вопрос, <b>R</b>ead — чтение, <b>R</b>ecite — пересказ, <b>R</b>eview — повторение.","Он медленнее обычного чтения, но понимание и запоминание заметно выше. Для учёбы, курсов и бизнес-обучения — лучший выбор."],how:["Обзор: заголовок, начало, конец.","Вопрос: что я хочу узнать?","Чтение: ищи ответ.","Пересказ: 2–3 предложения без подглядывания.","Повторение: проверка вопросами."],err:"пропускать шаг «Вопрос». Именно он делает чтение целевым.",pr:[["Метод SQ3R",()=>sq3r()]]},
+{m:4,t:"Ментальная карта",who:"Тони Бьюзен, Великобритания, 1970-е",th:["Тони Бьюзен сделал популярными <b>ментальные карты</b> (mind maps): в центре листа — тема, от неё ветки с ключевыми словами, от веток — мелкие веточки.","Карта превращает текст в картинку. Образы и связи мозг помнит лучше, чем строки, поэтому карта вспоминается легче, чем конспект.","Скорочтение + карта = быстро прочитать и надолго запомнить."],how:["Прочитай текст в своём темпе.","Без подглядывания: тема в центр.","4 ветки — по 1–2 слова, не предложения.","На бумаге: цвета и маленькие рисунки усиливают память."],err:"писать в ветки целые предложения. Только слова-якоря.",pr:[["Ментальная карта",()=>retell({map:1})]]},
+{m:4,t:"Пересказ по Фейнману",who:"Техника Ричарда Фейнмана, физика",th:["Нобелевский лауреат по физике Ричард Фейнман славился тем, что объяснял сложное простыми словами. Его имя получила техника: <b>если не можешь объяснить просто — значит, не поняла</b>.","После чтения объясни текст так, будто рассказываешь подруге или ребёнку. Где запнулась — там пробел, к этому месту и вернись.","Это главный контроль скорочтения: скорость имеет смысл, только если ты можешь пересказать прочитанное."],how:["Прочитай текст.","Напиши 3 предложения простыми словами.","Ответь на вопросы.","Где запнулась — перечитай только это место."],err:"пересказывать словами автора. Своими словами — это и есть понимание.",pr:[["Пересказ",()=>retell()]]},
+{m:4,t:"Гибкая скорость",who:"Мортимер Адлер, «Как читать книги», 1940",th:["Американский философ Мортимер Адлер в книге «Как читать книги» описал уровни чтения: начальный, <b>просмотровый</b>, <b>аналитический</b> и сравнительный — по нескольким книгам на одну тему.","Главная мысль: хороший читатель не читает всё с одной скоростью. Новости — скимминг, роман — комфортный темп, учебник — SQ3R, договор — медленно и внимательно.","Цель скорочтения — не «всегда быстро», а умение выбрать нужную скорость под задачу."],how:["Сначала скимминг текста — понять, о чём он.","Потом указка — уже в рабочем темпе.","Перед любым текстом спрашивай себя: зачем я это читаю?","Деньги, договор, здоровье — всегда медленно."],err:"читать важный договор на скорости новостей.",pr:[["Скимминг",()=>skim()],["Указка",()=>pacer()]]},
+{m:4,t:"Итоговый тест",who:"Сравнение с первым уроком",cmp:1,th:["Ты прошла основные методики, которыми учат в школах скорочтения мира. Пора увидеть результат.","Сделай тот же тест, что в первом уроке, и сравни <b>эффективную скорость</b>. Рост на 30–50% за курс — хороший результат; дальше скорость растёт с практикой.","Чтобы закрепить: 2–3 тренировки в неделю по 15 минут и тест по воскресеньям."],how:["Разминка: Шульте 3×3 и Струп.","Пройди тест в обычном темпе — не гонись.","Сравни результат с первым замером.","Повтори уроки, где было труднее всего."],err:"ждать скачка за неделю. Навык растёт, как мышцы, — постепенно.",pr:[["Тест скорости",()=>speedTest()],["Разминка Шульте",()=>schulte(3)]]}];
+const lessonDone=n=>Object.values(R).some(r=>r.type==="lesson"&&r.score===n);
+const nextLesson=()=>{for(let i=0;i<LESSONS.length;i++)if(!lessonDone(i+1))return i+1;return null;};
+function markLesson(n){if(lessonDone(n))return;save("lesson",n,0,"Урок "+n+": "+LESSONS[n-1].t);toast("Урок "+n+" пройден ✓");}
+function openLesson(n){LCTX=null;const L=LESSONS[n-1];let cmp="";
+  if(L.cmp){const a=Object.values(R).filter(r=>r.type==="test").sort((x,y)=>x.ts-y.ts);if(a.length)cmp=`<div class="card"><h2>Было → стало</h2><div class="list"><div class="li"><span>Первый замер (${a[0].date.slice(8)}.${a[0].date.slice(5,7)})</span><span>${a[0].score} сл/мин</span></div><div class="li"><span>Лучший результат</span><span>${best("test").score} сл/мин</span></div></div></div>`;}
+  openRun("Урок "+n+" из "+LESSONS.length,`<div class="eyebrow">Модуль ${L.m+1} · ${LMOD[L.m]}</div><h1 style="font-size:22px">${n}. ${esc(L.t)}</h1><div class="chips"><span class="chip">🌍 ${esc(L.who)}</span>${lessonDone(n)?'<span class="chip" style="color:var(--ok)">✓ пройден</span>':""}</div>
+    <div class="card lth"><h2>Теория</h2>${L.th.map(p=>`<p>${p}</p>`).join("")}</div>
+    <div class="card"><h2>Как делать</h2><ol class="lsteps">${L.how.map(s=>`<li>${s}</li>`).join("")}</ol></div>
+    <p class="hint">⚠️ Частая ошибка: ${L.err}</p>${cmp}
+    <div class="card"><h2>Практика</h2><div class="row">${L.pr.map(([nm],i)=>`<button class="btn ${i?"ghost":"teal"}" type="button" data-pr="${i}">▶ ${esc(nm)}</button>`).join("")}</div><p class="muted" style="font-size:13px">Урок отметится пройденным, когда закончишь упражнение.</p></div>
+    <div class="row between"><button class="btn ghost sm" type="button" id="lsPrev" ${n===1?"disabled":""}>← Назад</button><button class="btn ghost sm" type="button" id="lsMark">${lessonDone(n)?"✓ Пройден":"Отметить пройденным"}</button><button class="btn ghost sm" type="button" id="lsNext" ${n===LESSONS.length?"disabled":""}>Дальше →</button></div>`);
+  $("#runB").querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{LCTX=n;L.pr[+b.dataset.pr][1]();});
+  $("#lsPrev").onclick=()=>openLesson(n-1);$("#lsNext").onclick=()=>openLesson(n+1);$("#lsMark").onclick=()=>{markLesson(n);setTimeout(()=>openLesson(n),50);};}
+function renderLessons(){const done=LESSONS.filter((_,i)=>lessonDone(i+1)).length,nx=nextLesson();
+  $("#lsTop").innerHTML=`<div class="row between"><h2>📚 Курс скорочтения</h2><span class="chip">${done} из ${LESSONS.length}</span></div><div class="lprog"><i style="width:${done/LESSONS.length*100}%"></i></div><p class="muted" style="font-size:14px">20 уроков по методикам, которыми учат во всём мире: указка Эвелин Вуд, таблицы Шульте, школа Андреева, RSVP, SQ3R, ментальные карты Бьюзена, техника Фейнмана. В каждом уроке — теория, пошаговая инструкция и практика. Лучше всего — 1 урок за занятие; открывать можно в любом порядке.</p>${nx?`<div class="row"><button class="btn teal" type="button" id="lsGo">▶ ${done?"Продолжить":"Начать"}: урок ${nx}. ${esc(LESSONS[nx-1].t)}</button></div>`:`<p><b>🎉 Курс пройден!</b> Повторяй любимые уроки и раз в неделю делай тест скорости.</p>`}`;
+  if(nx)$("#lsGo").onclick=()=>openLesson(nx);
+  $("#lsList").innerHTML=LMOD.map((mn,mi)=>`<div class="card"><div><div class="eyebrow">Модуль ${mi+1}</div><h2>${mn}</h2></div><div class="plan">${LESSONS.map((L,i)=>[L,i+1]).filter(([L])=>L.m===mi).map(([L,n])=>{const d=lessonDone(n);return `<div class="step ls ${d?"done":""} ${n===nx?"next":""}" style="--c:var(--teal)"><span class="n">${d?"✓":n}</span><div style="min-width:0"><b>${esc(L.t)}</b><small>${esc(L.who)}</small></div><button class="btn sm ${n===nx?"teal":"ghost"}" type="button" data-ls="${n}">${d?"Повторить":"Открыть"}</button></div>`;}).join("")}</div></div>`).join("");
+  $("#lsList").querySelectorAll("[data-ls]").forEach(b=>b.onclick=()=>openLesson(+b.dataset.ls));}
+
+/* ---------- Песни ---------- */
+const SONGS={};const SR_DAYS=[1,2,4,7,14,30];
+const DEMO={id:"demo",title:"Море зовёт (пример)",artist:"текст для пробы, написан Claude",text:"Утро встаёт над синей водой,\nЧайки кружат над лёгкой волной.\nВетер мне шепчет: «Смелее, иди»,\nВсё, что мечтала, ждёт впереди.\n\nПарус расправлю, расправлю крыло,\nСердце моё навсегда влюблено\nВ море, в дорогу, в огни городов —\nЯ отправляюсь без лишних слов."};
+const allSongs=()=>{const a=Object.values(SONGS);return a.length?a:[DEMO];};
+const songDue=x=>x.next&&x.next<=today();
+const nrm=w=>w.toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9À-ɏЀ-ӿ]+/gi,"");
+async function putSong(x){SONGS[x.id]=x;renderAll();if(db){try{await db.doc("songs/"+x.id).set(x);}catch(e){toast("Не сохранилось: нет связи");}}}
+function renderSongs(){const L=allSongs();
+  $("#songList").innerHTML=L.map(x=>`<button class="song" type="button" data-sg="${x.id}"><span style="min-width:0"><b>${esc(x.title)}</b><small>${esc(x.artist||"")}${x.next?` · повтор ${songDue(x)?"<b style='color:var(--amber)'>сегодня</b>":x.next.slice(8)+"."+x.next.slice(5,7)}`:""}</small></span><span class="pct">${x.best!=null?x.best+"%":"новая"}</span></button>`).join("")+
+    (Object.keys(SONGS).length?"":`<p class="muted" style="font-size:13.5px">Это пример для пробы. Добавь свою песню кнопкой «＋ Песня»: название и текст. Текст скопируй с сайта с текстами песен и вставь — он сохранится только у тебя.</p>`);
+  $("#songList").querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>learnSong(b.dataset.sg));
+  $("#songAdd").onclick=()=>editSong(null);}
+const ytQ=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+const lyrQ=q=>"https://www.google.com/search?q="+encodeURIComponent("текст песни "+q);
+const songLinks=q=>`<a class="btn sm" href="${ytQ(q)}" target="_blank" rel="noopener" style="text-decoration:none">▶ Песня</a><a class="btn sm teal" href="${ytQ(q+" караоке")}" target="_blank" rel="noopener" style="text-decoration:none">🎤 Караоке</a><a class="btn ghost sm" href="${lyrQ(q)}" target="_blank" rel="noopener" style="text-decoration:none">📄 Найти текст</a>`;
+function editSong(id){const x=id?{...SONGS[id]}:{id:Date.now().toString(36),title:"",artist:"",text:""};const q0=[x.artist,x.title].filter(Boolean).join(" — ");
+  openRun(id?"Изменить песню":"Новая песня",`<p class="hint">1) Напиши исполнителя и песню. 2) Нажми «Найти текст» — откроется поиск, скопируй текст. 3) Вставь его ниже и сохрани. «Песня» и «Караоке» открывают YouTube — в караоке слова идут прямо на экране.</p>
+    <input class="inp" id="sgQ" placeholder="Исполнитель — песня, например: Адель — Hello" value="${esc(q0)}">
+    <div class="row" id="sgL">${q0?songLinks(q0):'<span class="muted" style="font-size:13px">Кнопки поиска появятся, когда напишешь название.</span>'}</div>
+    <textarea class="inp" id="sgX" placeholder="Вставь сюда текст песни: строки с новой строки, куплеты через пустую строку">${esc(x.text)}</textarea>
+    <div class="row"><button class="btn" type="button" id="sgSave">Сохранить и учить</button>${id?`<button class="btn ghost" type="button" id="sgDel">Удалить</button>`:""}</div>`);
+  $("#sgQ").oninput=()=>{const q=$("#sgQ").value.trim();$("#sgL").innerHTML=q?songLinks(q):"";};
+  $("#sgSave").onclick=()=>{const q=$("#sgQ").value.trim(),tx=$("#sgX").value.trim();if(!q){toast("Напиши исполнителя и песню");return;}if(!tx){toast("Вставь текст песни — кнопка «Найти текст» поможет");return;}
+    const pr=q.split(/\s+[—–-]\s+/);const artist=pr.length>1?pr[0].trim():"",title=(pr.length>1?pr.slice(1).join(" — "):q).trim();
+    const nx={...x,title,artist,text:tx};putSong(nx);toast("Песня добавлена ✓");learnSong(nx.id);};
+  if($("#sgDel"))$("#sgDel").onclick=async()=>{const b=$("#sgDel");if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Точно удалить?";return;}delete SONGS[x.id];if(db){try{await db.doc("songs/"+x.id).delete();}catch(e){}}closeRun();};}
+function learnSong(id){const x=id==="demo"?DEMO:SONGS[id];if(!x)return;const blocks=x.text.split(/\n\s*\n/).map(b=>b.split("\n").filter(l=>l.trim()));let bi=-1,mode="kara",lvl=1,step=0;
+  const yt="https://www.youtube.com/results?search_query="+encodeURIComponent((x.artist&&x.id!=="demo"?x.artist+" ":"")+x.title);
+  openRun("🎵 "+x.title,`<div class="row between"><div class="modes" id="sgM"></div>${x.id!=="demo"?`<div class="row">${songLinks((x.artist?x.artist+" ":"")+x.title)}</div>`:""}</div>
+    <div class="row"><span class="muted">Куплет:</span><div class="modes" id="sgB"></div></div><div id="sgBody"></div>${x.id!=="demo"?`<div class="row"><button class="btn ghost sm" type="button" id="sgEdit">Изменить текст</button></div>`:""}`);
+  if($("#sgEdit"))$("#sgEdit").onclick=()=>editSong(id);
+  const MODES=[["kara","🎤 Караоке"],["read","Читать"],["lines","По строчкам"],["first","Первые буквы"],["gaps","Пропуски"],["check","Проверка"]];let kt=null;cleanup=()=>clearTimeout(kt);
+  const draw=()=>{$("#sgM").innerHTML=MODES.map(([k,n])=>`<button type="button" data-md="${k}" aria-pressed="${k===mode}">${n}</button>`).join("");
+    $("#sgB").innerHTML=blocks.map((_,i)=>`<button type="button" data-bl="${i}" aria-pressed="${i===bi}">${i+1}</button>`).join("")+`<button type="button" data-bl="-1" aria-pressed="${bi===-1}">Вся</button>`;
+    $("#sgM").querySelectorAll("[data-md]").forEach(b=>b.onclick=()=>{mode=b.dataset.md;step=0;draw();});
+    $("#sgB").querySelectorAll("[data-bl]").forEach(b=>b.onclick=()=>{bi=+b.dataset.bl;step=0;draw();});
+    const lines=bi===-1?blocks.flat():blocks[bi];const B=$("#sgBody");
+    clearTimeout(kt);
+    if(mode==="kara"){const L=blocks.flat();let i=-1,t0=0,rec=[];const T=Array.isArray(x.times)&&x.times.length===L.length?x.times:null;
+      B.innerHTML=`<p class="hint">${T?"Тайминг сохранён: включи песню или караоке и одновременно нажми «Старт» — строки пойдут сами. Отстаёт или спешит — подвинь сдвиг.":"Первый раз: включи песню, нажми «Старт» и касайся экрана каждый раз, когда начинается новая строка. Приложение запомнит ритм — в следующий раз текст пойдёт сам."}</p>
+        <div class="kara" id="kr"><div class="pv" id="kp"></div><div class="cu" id="kc">Нажми «Старт» вместе с музыкой</div><div class="nx" id="kn">${esc(L[0]||"")}</div><div class="kbar"><i id="kb"></i></div></div>
+        ${T?`<div class="slider"><label for="kOff">Сдвиг: <b id="kOv">0.0</b> с</label><input type="range" id="kOff" min="-3" max="3" step="0.1" value="0"></div>`:""}
+        <div class="row"><button class="btn" type="button" id="kGo">Старт</button>${T?`<button class="btn ghost sm" type="button" id="kRe">Записать ритм заново</button>`:""}</div>`;
+      let off=0;if($("#kOff"))$("#kOff").oninput=e=>{off=+e.target.value;$("#kOv").textContent=off.toFixed(1);};
+      const showI=n=>{i=n;$("#kp").textContent=L[i-1]||"";$("#kc").textContent=L[i]||"🎉 Конец песни";$("#kn").textContent=L[i+1]||"";$("#kb").style.width=Math.round((i+1)/L.length*100)+"%";};
+      const finishRec=()=>{if(x.id!=="demo"&&rec.length===L.length){putSong({...x,times:rec});toast("Ритм песни сохранён ✓ — теперь текст пойдёт сам");}};
+      const auto=()=>{const now=(performance.now()-t0)/1000-off;let n=-1;for(let k=0;k<T.length;k++)if(T[k]<=now)n=k;if(n!==i)showI(n);if(n<L.length-1||now<T[T.length-1]+5)kt=setTimeout(auto,100);};
+      $("#kGo").onclick=()=>{t0=performance.now();rec=[];$("#kGo").textContent="Заново";if(T){showI(-1);$("#kc").textContent="♪";auto();}else{showI(0);rec=[0];}};
+      $("#kr").onclick=()=>{if(T||!t0)return;if(i<L.length-1){rec.push((performance.now()-t0)/1000);showI(i+1);if(rec.length===L.length)finishRec();}else showI(L.length);};
+      if($("#kRe"))$("#kRe").onclick=()=>{putSong({...x,times:null});x.times=null;draw();};
+      return;}
+    if(mode==="read"){B.innerHTML=`<p class="hint">Включи песню и следи за текстом 2–3 раза. Подпевай тихо.</p><div class="lyr">${lines.map(l=>`<span class="ln">${esc(l)}</span>`).join("")}</div>`;}
+    else if(mode==="lines"){const vis=Math.min(lines.length,step+2);B.innerHTML=`<p class="hint">Прочитай открытые строки, закрой глаза и пропой. Потом нажми «Дальше» — откроются следующие. Нажми на серую строку, чтобы подсмотреть.</p>
+      <div class="lyr">${lines.map((l,i)=>`<span class="ln ${i>=vis?"hide":""} ${i>=vis-2&&i<vis?"cur":""}">${esc(l)}</span>`).join("")}</div><div class="row"><button class="btn" type="button" id="lnNext">${vis>=lines.length?"Сначала":"Дальше"}</button></div>`;
+      B.querySelectorAll(".ln.hide").forEach(e=>e.onclick=()=>e.classList.remove("hide"));$("#lnNext").onclick=()=>{step=vis>=lines.length?0:step+2;draw();};}
+    else if(mode==="first"){B.innerHTML=`<p class="hint">От каждого слова осталась первая буква. Пропой строку целиком по памяти. Нажми на строку — она откроется.</p>
+      <div class="lyr">${lines.map(l=>`<span class="ln" data-full="${esc(l)}" style="cursor:pointer">${esc(l.split(/\s+/).map(w=>{const m=w.match(/^([^a-zа-яё0-9]*)([a-zа-яё0-9])/i);return m?m[1]+m[2]+"·".repeat(Math.max(0,nrm(w).length-1)):w;}).join(" "))}</span>`).join("")}</div>`;
+      B.querySelectorAll("[data-full]").forEach(e=>e.onclick=()=>{e.textContent=e.dataset.full;});}
+    else if(mode==="gaps"){const every=[5,3,2][lvl-1];let n=0;B.innerHTML=`<div class="row"><span class="muted">Уровень:</span><div class="modes">${[1,2,3].map(v=>`<button type="button" data-lv="${v}" aria-pressed="${v===lvl}">${v}</button>`).join("")}</div></div><p class="hint">Вспомни спрятанные слова и пропой. Нажми на пропуск — слово откроется.</p>
+      <div class="lyr">${lines.map(l=>`<span class="ln">${l.split(/\s+/).map(w=>{n++;return nrm(w).length>2&&n%every===0?`<span class="gap">${esc(w)}</span>`:esc(w);}).join(" ")}</span>`).join("")}</div>`;
+      B.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{lvl=+b.dataset.lv;draw();});B.querySelectorAll(".gap").forEach(g=>g.onclick=()=>g.classList.add("open"));}
+    else{B.innerHTML=`<p class="hint">Напиши или продиктуй ${bi===-1?"всю песню":"этот куплет"} по памяти. Не подглядывай! Пунктуация не важна.</p><textarea class="inp" id="ckIn" placeholder="Пиши по памяти…"></textarea><div class="row"><button class="btn" type="button" id="ckGo">Проверить</button></div><div id="ckRes"></div>`;
+      $("#ckGo").onclick=()=>{const want=lines.join(" ").split(/\s+/).map(nrm).filter(Boolean),got=$("#ckIn").value.split(/\s+/).map(nrm).filter(Boolean);
+        const m=want.length,n2=got.length,dp=[...Array(m+1)].map(()=>new Array(n2+1).fill(0));for(let i=m-1;i>=0;i--)for(let j=n2-1;j>=0;j--)dp[i][j]=want[i]===got[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+        const hit=new Array(m).fill(false);let i=0,j=0;while(i<m&&j<n2){if(want[i]===got[j]){hit[i]=true;i++;j++;}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++;}
+        const pc=m?Math.round(dp[0][0]/m*100):0;const words=lines.join(" \n ").split(/\s+/);let k=0;
+        const html=words.map(w=>{if(w==="\n")return "<br>";if(!nrm(w))return esc(w);const c=hit[k++]?"ok":"miss";return `<span class="${c}">${esc(w)}</span>`;}).join(" ");
+        $("#ckRes").innerHTML=`<div class="res" style="padding:6px 0"><div class="num">${pc}%</div><p>${pc>=90?"Отлично — знаешь наизусть!":pc>=70?"Почти! Повтори пропущенные слова.":"Повтори режимы «По строчкам» и «Первые буквы»."}</p></div><div class="lyr diff">${html}</div><p class="muted" style="font-size:13px">Зелёным — вспомнила, красным подчёркнуто — пропустила.</p>`;
+        if(x.id!=="demo"){const st=pc>=80?Math.min((x.stage||0)+1,SR_DAYS.length-1):0;const nx=addD(today(),SR_DAYS[st]);putSong({...x,stage:st,next:nx,best:Math.max(x.best||0,pc),last:today()});save("song",pc,elapsed(),x.title);toast(`Следующий повтор: ${nx.slice(8)}.${nx.slice(5,7)}`);}};}};
+  draw();}
+
+/* ---------- экраны ---------- */
+const READ_TOOLS=[["schulte5","Таблица Шульте 5×5","Поле зрения и внимание: числа 1–25 боковым зрением.",()=>schulte(5)],["schulte3","Шульте 3×3","Разминка на 10 секунд перед чтением.",()=>schulte(3)],
+ ["wedge","Клиновидная таблица","Расширяет поле зрения: видишь 2–3 слова за взгляд.",wedge],["pacer","Указка","Чтение за подсветкой без возвратов, с вопросами.",pacer],
+ ["rsvp","Вспышка слов","Слова в одной точке — убирает проговаривание.",rsvp],["stroop","Струп-тест","Концентрация: цвет против смысла, 30 секунд.",stroop],["test","Тест скорости","Скорость, понимание и эффективная скорость.",speedTest]];
+const MATH_TOOLS=[["abacus","Абакус","Откладывай числа на соробане: основа ментальной арифметики.",abacus],["anzan","Флеш-анзан","Числа вспыхивают — складываешь в уме на воображаемых счётах.",anzan],["sprint","Спринт 60 секунд","Сложение, вычитание, умножение на скорость.",sprint]];
+const READ_TECH=[["Указка","Веди пальцем или ручкой под строкой чуть быстрее привычного темпа. Глаза следуют за указкой и перестают прыгать назад. Это самый быстрый способ прибавить в скорости."],
+ ["Без возвратов","Возвраты к прочитанному отнимают до трети времени. Правило: не возвращайся, даже если что-то упустила, — смысл обычно проясняется дальше."],
+ ["Поле зрения","Тренируй периферийное зрение таблицами Шульте и клиновидной таблицей. Цель — видеть 2–3 слова за одну остановку взгляда."],
+ ["Группы слов","Читай смысловыми кусками: «в порту Барселоны» — одна остановка, а не три. Во «Вспышке слов» включай 2–3 слова за раз."],
+ ["Без проговаривания","Внутренний голос ограничивает скорость темпом речи. Помогает «Вспышка слов» на скорости выше 300 и тихий счёт «раз-два-три» про себя во время чтения."],
+ ["Предпросмотр","За 30 секунд до чтения пробеги заголовки, первые предложения абзацев и выделенное. Мозг получает карту текста и понимает быстрее."],
+ ["Вопрос до чтения","Спроси себя: «Что я хочу узнать из этого текста?» Чтение с целью ускоряет и улучшает запоминание."],
+ ["Пересказ","После чтения перескажи главное за 3 предложения. Это закрепляет понимание и проверяет, что скорость не съела смысл."]];
+
+function renderHome(){const d=new Date(),wd=d.getDay();$("#hDate").textContent=WD[wd]+", "+d.getDate()+" "+MON[d.getMonth()];
+  const R_DAYS=[1,4,5,0],M_DAYS=[1,5];const rd=R_DAYS.includes(wd),md=M_DAYS.includes(wd);
+  $("#hChips").innerHTML=`<span class="chip">📖 Скорочтение: ${rd?"сегодня, 15 мин":"Пн, Чт, Пт, Вс"}</span><span class="chip">🧮 Арифметика: ${md?"сегодня, 10 мин":"Пн, Пт"}</span>`;
+  const T=techDay();const steps=[];
+  if(rd){const nl=nextLesson();if(nl)steps.push(["lesson","📚 Урок "+nl+": "+LESSONS[nl-1].t,"5–10 мин · теория + практика",()=>openLesson(nl),"var(--teal)"]);steps.push(["schulte3","Разминка: Шульте 3×3","1 мин",()=>schulte(3),"var(--teal)"],["schulte5","Таблица Шульте 5×5 — 2 раза","3 мин",()=>schulte(5),"var(--teal)"],["wedge","Клиновидная таблица","2 мин",wedge,"var(--teal)"],["pacer","Указка + вопросы","4 мин",pacer,"var(--teal)"]);
+    steps.push(wd===0?["test","Тест скорости (раз в неделю)","4 мин",speedTest,"var(--teal)"]:["rsvp","Вспышка слов + вопросы","4 мин",rsvp,"var(--teal)"]);steps.push(["stroop","Струп-тест","1 мин",stroop,"var(--teal)"]);}
+  Object.values(SONGS).filter(songDue).forEach(x=>steps.push(["song","🎵 Повтор песни: "+x.title,"5 мин · проверка по памяти",()=>learnSong(x.id),"var(--rose)"]));
+  if(md){steps.push(["abacus","Абакус: отложи 10 чисел","3 мин",abacus,"var(--amber)"],["tech","Приём дня: "+T.n,"4 мин",()=>tech(T.k),"var(--amber)"],["anzan","Флеш-анзан","3 мин",anzan,"var(--amber)"]);}
+  $("#planMin").textContent=(rd?15:0)+(md?10:0)?((rd?15:0)+(md?10:0))+" мин":"день отдыха";
+  $("#plan").innerHTML=steps.length?steps.map(([k,n,m,f,c],i)=>{const dn=doneToday(k);return `<div class="step ${dn?"done":""}" style="--c:${c}"><span class="n">${dn?"✓":i+1}</span><div style="min-width:0"><b>${esc(n)}</b><small>${m}</small></div><button class="btn sm ${dn?"ghost":""}" type="button" data-st="${i}">${dn?"Ещё":"Начать"}</button></div>`;}).join("")
+    :`<p class="muted">Сегодня по графику отдых от скорочтения и арифметики. Можно сделать «Спринт 60 секунд» или дыхание — по желанию.</p>`;
+  $("#plan").querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>steps[+b.dataset.st][3]());
+  const F=[["test","Скорость чтения"],["schulte5","Шульте 5×5"],["anzan","Флеш-анзан"],["sprint","Спринт"]];
+  $("#form").innerHTML=F.map(([k,n])=>{const b=best(k);return `<div class="tool" style="cursor:default"><small>${n} · рекорд</small><b style="font-family:var(--mono);font-size:22px;color:var(--amber)">${b?b.score+" "+EX[k].u:"—"}</b><small>${b?esc(b.detail||"")+" · "+b.date.slice(8)+"."+b.date.slice(5,7):"ещё нет результата"}</small></div>`;}).join("");}
+function toolCards(list){return list.map(([k,n,d],i)=>{const b=best(k);return `<button class="tool" type="button" data-tl="${i}"><b>${n}</b><small>${d}</small><span class="rec">${b?"рекорд: "+b.score+" "+EX[k].u:"ещё не пробовала"}</span></button>`;}).join("");}
+function renderRead(){renderLessons();$("#readTools").innerHTML=toolCards(READ_TOOLS);$("#readTools").querySelectorAll("[data-tl]").forEach(b=>b.onclick=()=>READ_TOOLS[+b.dataset.tl][3]());
+  $("#readTech").innerHTML=READ_TECH.map(([t,x],i)=>`<details ${i===0?"open":""}><summary>${i+1}. ${t}</summary><p>${x}</p></details>`).join("");}
+function renderMath(){$("#mathTools").innerHTML=toolCards(MATH_TOOLS);$("#mathTools").querySelectorAll("[data-tl]").forEach(b=>b.onclick=()=>MATH_TOOLS[+b.dataset.tl][3]());
+  const T=techDay();$("#techTools").innerHTML=TECH.map((t,i)=>{const done=Object.values(R).filter(r=>r.type==="tech"&&r.detail===t.n);const bst=done.reduce((a,r)=>Math.max(a,r.score),-1);
+    return `<button class="tool" type="button" data-tc="${t.k}"><b>${i+1}. ${t.n}${t.k===T.k?' <span class="chip" style="font-size:11px">приём дня</span>':""}</b><span class="rec">${bst>=0?"лучший: "+bst+" из 10"+(bst>=8?" · освоен ✓":""):"ещё не пробовала"}</span></button>`;}).join("");
+  $("#techTools").querySelectorAll("[data-tc]").forEach(b=>b.onclick=()=>tech(b.dataset.tc));
+  $("#friends").innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<tr><td>+${n}</td><td>${n<5?`+5 − ${5-n}`:"—"}</td><td>+10 − ${10-n}</td></tr>`).join("")+[1,2,3,4,5,6,7,8,9].map(n=>`<tr><td>−${n}</td><td>${n<5?`−5 + ${5-n}`:"—"}</td><td>−10 + ${10-n}</td></tr>`).join("");}
+function renderProg(){const wk=monday(today());const days=[...Array(7)].map((_,i)=>addD(wk,i));
+  const m=days.map(d=>{let r=0,mm=0;Object.values(R).forEach(x=>{if(x.date!==d)return;const a=(EX[x.type]||{}).area||(x.type.startsWith("schulte")?"read":"");if(a==="read")r+=x.sec;else if(a==="math")mm+=x.sec;});return [r/60,mm/60];});
+  const mx=Math.max(15,...m.map(([a,b])=>a+b));
+  $("#bars").innerHTML=m.map(([a,b],i)=>`<div><div style="display:grid;width:100%;gap:2px;align-self:end"><i class="m" style="height:${b/mx*90}px" title="Счёт ${Math.round(b)} мин"></i><i style="height:${a/mx*90}px" title="Чтение ${Math.round(a)} мин"></i></div><small>${WDS[(i+1)%7]}</small></div>`).join("");
+  const ra=Math.round(m.reduce((s,[a])=>s+a,0)),ma=Math.round(m.reduce((s,[,b])=>s+b,0));
+  $("#weekTxt").textContent=`Скорочтение: ${ra} из 60 мин · арифметика: ${ma} из 20 мин в эту неделю.`;
+  const types=Object.keys(EX).filter(k=>k!=="breath"&&k!=="lesson");
+  $("#recs").innerHTML=types.map(k=>{const b=best(k);return `<div class="li"><span>${EX[k].n}</span><span>${b?b.score+" "+EX[k].u:"—"}</span></div>`;}).join("");
+  const L=Object.values(R).sort((a,b)=>b.ts-a.ts).slice(0,12);
+  $("#last").innerHTML=L.length?L.map(r=>`<div class="li"><span>${r.date.slice(8)}.${r.date.slice(5,7)} · ${esc((EX[r.type]||{n:r.type}).n)}${r.detail?` <small class="muted">· ${esc(r.detail)}</small>`:""}</span><span>${r.type==="lesson"?"✓":r.score+" "+(EX[r.type]||{u:""}).u}</span></div>`).join(""):`<p class="muted">Здесь появятся результаты после первой тренировки. Начни с «Тренировки на сегодня».</p>`;}
+let TAB="home";
+function renderAll(){renderHome();if(TAB==="read")renderRead();if(TAB==="math")renderMath();if(TAB==="songs")renderSongs();if(TAB==="prog")renderProg();}
+function show(t){TAB=t;document.querySelectorAll("[data-tab]").forEach(s=>s.hidden=s.dataset.tab!==t);document.querySelectorAll("#tabbar button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));scrollTo(0,0);try{localStorage.setItem("umTab",t);}catch(e){}renderAll();}
+document.querySelectorAll("#tabbar button").forEach(b=>b.onclick=()=>show(b.dataset.t));
+try{const t=localStorage.getItem("umTab");if(t&&document.querySelector(`[data-tab="${t}"]`))TAB=t;}catch(e){}
+show(TAB);
+(async()=>{try{db=window.claude?await window.claude.use("db"):null;}catch(e){db=null;}
+  if(db){db.collection("results").onSnapshot(s=>{for(const k in R)delete R[k];s.docs.forEach(d=>R[d.id]={...d.data(),id:d.id});renderAll();});
+    db.collection("songs").onSnapshot(s=>{for(const k in SONGS)delete SONGS[k];s.docs.forEach(d=>SONGS[d.id]={...d.data(),id:d.id});renderAll();});
+    db.collection("settings").onSnapshot(s=>{s.docs.forEach(d=>{if(d.id==="main")Object.assign(SET,d.data());});});}})();
+</script>
+
+</body></html>

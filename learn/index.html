@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Учёба</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Учёба">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1240e0">
+<script src="../shim.js" data-app="hub"></script>
+<style>
+:root{color-scheme:light dark;--c:#1240e0;--bg:light-dark(#fff,#0c0f1a);--ink:light-dark(#0b0f1a,#eef1fb);--mut:light-dark(#5b6477,#98a2bb);--zone:light-dark(#f1f3f9,#161b2c);--line:light-dark(#e2e6f0,#242b42)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+#app{display:grid;height:100dvh;grid-template-rows:minmax(0,1fr) auto}
+#stage{position:relative;background:var(--bg)}
+#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:var(--bg)}
+#stage iframe.on{display:block}
+nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+.brand{display:none}
+#items{display:flex;flex:1;overflow-x:auto}
+.it{flex:1 0 58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;min-height:60px;padding:6px 2px;color:var(--mut);font-size:13px;font-weight:600}
+.it b{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--zone);color:var(--ink);font-size:14px;font-weight:700}
+.it[aria-current=page]{color:var(--c)}
+.it[aria-current=page] b{background:var(--c);color:#fff}
+.it .l{display:none}
+#gear b{background:none;font-size:20px}
+@media(min-width:820px){
+ #app{grid-template-columns:230px minmax(0,1fr);grid-template-rows:none}
+ nav{grid-column:1;grid-row:1;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:16px 10px}
+ #stage{grid-column:2;grid-row:1}
+ .brand{display:block;font-size:22px;font-weight:700;color:var(--c);padding:4px 10px 16px}
+ #items{flex-direction:column;flex:1;overflow:visible}
+ .it{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:6px 10px;border-radius:12px;font-size:16px}
+ .it .s{display:none}.it .l{display:inline}
+ .it[aria-current=page]{background:var(--zone)}
+}
+#gate{position:fixed;inset:0;z-index:20;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px}
+#gate[hidden]{display:none}
+#gate form{width:100%;max-width:380px}
+#gate h1{font-size:34px;line-height:1.05;margin:0 0 8px}
+#gate p{margin:0 0 18px;opacity:.9}
+.in{width:100%;height:50px;border-radius:12px;border:0;padding:0 14px;margin:6px 0;font-size:16px;background:#fff;color:#0b0f1a}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns button{flex:1 1 140px;height:50px;border-radius:12px;border:0;font-weight:700;font-size:16px}
+.w{background:#fff;color:var(--c)}.g{background:rgba(255,255,255,.18);color:#fff}
+#gmsg{min-height:1.4em;margin-top:10px;font-size:15px}
+.sheet{position:fixed;inset:0;z-index:15;background:rgba(5,8,20,.55);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.card{background:var(--bg);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+@media(min-width:820px){.sheet{align-items:center}.card{border-radius:20px}}
+.card h2{margin:0 0 12px;font-size:22px}
+.row{background:var(--zone);border-radius:14px;padding:14px;margin:10px 0}
+.row small{display:block;color:var(--mut);font-size:14px;margin-top:4px}
+.cb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cb button,.cb a{flex:1 1 150px;height:46px;border-radius:12px;border:0;background:var(--c);color:#fff;font-weight:700;display:grid;place-items:center;text-decoration:none;font-size:15px}
+.cb .o{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.bar{height:8px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--c)}
+#toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:#0b0f1a;color:#fff;padding:8px 14px;border-radius:10px;font-size:14px;z-index:30;display:none;max-width:90vw}
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="stage"></main>
+  <nav><div class="brand">Учёба</div><div id="items"></div><button class="it" id="gear" aria-label="Настройки"><b>⚙</b><span class="s">Ещё</span><span class="l">Настройки</span></button></nav>
+</div>
+<div id="gate" hidden><form id="gf">
+  <h1>Учёба</h1>
+  <p>Войди один раз на каждом устройстве — прогресс будет одинаковый на телефоне и ноутбуке, а без интернета всё сохранится и отправится позже.</p>
+  <input class="in" id="ge" type="email" autocomplete="username" placeholder="Почта" required>
+  <input class="in" id="gp" type="password" autocomplete="current-password" placeholder="Пароль (минимум 6 символов)" required>
+  <div class="btns"><button class="w" id="gin" type="submit">Войти</button><button class="g" id="gnew" type="button">Создать аккаунт</button></div>
+  <div class="btns"><button class="g" id="grst" type="button">Забыла пароль</button><button class="g" id="gskip" type="button">Без входа</button></div>
+  <div id="gmsg" role="status"></div>
+</form></div>
+<div class="sheet" id="sheet"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+<script>
+{
+const ITEMS=[{"k": "tr", "g": "Tü", "s": "Türkçe", "n": "Турецкий"}, {"k": "en", "g": "En", "s": "English", "n": "Английский"}, {"k": "zh", "g": "中", "s": "中文", "n": "Китайский"}, {"k": "ko", "g": "한", "s": "한국어", "n": "Корейский"}, {"k": "exam", "g": "Э", "s": "Экзамен", "n": "Экзамен Дианы"}, {"k": "turbo", "g": "Т", "s": "Мозг", "n": "Турбо-мозг"}];
+const OTHER={"n": "Жизнь", "d": "Легенда, финансы, здоровье, контент и Турбо-мозг", "u": "../life/"};
+const KEY='hub-learn';
+const $=s=>document.querySelector(s);
+const ERR={'auth/invalid-credential':'Неверная почта или пароль','auth/wrong-password':'Неверный пароль','auth/user-not-found':'Такого аккаунта нет — нажми «Создать аккаунт»','auth/email-already-in-use':'Аккаунт уже есть — нажми «Войти»','auth/weak-password':'Пароль минимум 6 символов','auth/invalid-email':'Проверь почту','auth/network-request-failed':'Нет интернета','auth/too-many-requests':'Слишком много попыток, подожди пару минут'};
+const frames={};let cur=null,user=null,fb=null;
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+$('#items').innerHTML=ITEMS.map(i=>`<button class="it" data-k="${i.k}"><b style="${i.c?'color:'+i.c:''}">${i.g}</b><span class="s">${i.s}</span><span class="l">${i.n}</span></button>`).join('');
+function open(k){
+  if(!ITEMS.some(i=>i.k===k))k=ITEMS[0].k;
+  cur=k;try{localStorage.setItem(KEY,k)}catch(e){}
+  if(!frames[k]){const f=document.createElement('iframe');f.title=ITEMS.find(i=>i.k===k).n;f.src='../apps/'+k+'/index.html';f.setAttribute('allow','autoplay; microphone; clipboard-write');$('#stage').appendChild(f);frames[k]=f}
+  for(const x in frames)frames[x].classList.toggle('on',x===k);
+  document.querySelectorAll('#items .it').forEach(b=>b.dataset.k===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(location.hash!=='#'+k)history.replaceState(null,'','#'+k);
+}
+$('#items').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)open(b.dataset.k)});
+addEventListener('hashchange',()=>open(location.hash.slice(1)));
+function start(){let k=location.hash.slice(1);if(!k){try{k=localStorage.getItem(KEY)}catch(e){}}open(k)}
+
+/* вход */
+const gm=t=>$('#gmsg').textContent=t,ge=()=>$('#ge').value.trim(),gp=()=>$('#gp').value;
+function auth(fn){if(!fb){gm('Нет связи с облаком — проверь интернет');return}gm('Подожди…');fb.A[fn](fb.auth,ge(),gp()).then(()=>{gm('Готово');location.reload()},x=>gm(ERR[x.code]||x.message))}
+$('#gf').addEventListener('submit',e=>{e.preventDefault();auth('signInWithEmailAndPassword')});
+$('#gnew').onclick=()=>{if(!ge()||gp().length<6)return gm('Впиши почту и пароль от 6 символов');auth('createUserWithEmailAndPassword')};
+$('#grst').onclick=()=>{if(!ge())return gm('Сначала впиши почту');fb&&fb.A.sendPasswordResetEmail(fb.auth,ge()).then(()=>gm('Письмо для нового пароля отправлено'),x=>gm(ERR[x.code]||x.message))};
+$('#gskip').onclick=()=>{try{sessionStorage.setItem('hub-skip','1')}catch(e){}$('#gate').hidden=true;start()};
+
+/* настройки */
+const sheet=$('#sheet'),card=$('#card');
+sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape')sheet.classList.remove('on')});
+$('#gear').onclick=()=>{
+  card.innerHTML=`<h2>Настройки</h2>
+  <div class="row"><b>${user?'Вход: '+esc(user.email):'Вход не выполнен'}</b><small>${user?'Прогресс синхронизируется между телефоном и ноутбуком. Без интернета всё сохраняется и отправится, когда связь появится.':'Прогресс хранится только на этом устройстве.'}</small>
+  <div class="cb">${user?'<button class="o" id="sout">Выйти</button>':'<button id="sin">Войти</button>'}</div></div>
+  <div class="row"><b>Работа без интернета</b><small>Скачай всё один раз по Wi‑Fi — уроки, озвучка и книги будут открываться без интернета.</small>
+  <div class="cb"><button id="dl">Скачать всё для офлайна</button></div><div class="bar"><i id="dlb"></i></div><small id="dlm"></small></div>
+  <div class="row"><b>${esc(OTHER.n)}</b><small>${esc(OTHER.d)}</small><div class="cb"><a href="${OTHER.u}" target="_top">Открыть «${esc(OTHER.n)}»</a></div></div>
+  <div class="row"><b>Значок на телефоне</b><small>iPhone: Safari → «Поделиться» → «На экран „Домой“». Android: Chrome → ⋮ → «Добавить на главный экран».</small></div>
+  <div class="cb"><button class="o" id="scl">Закрыть</button></div>`;
+  sheet.classList.add('on');
+  card.querySelector('#scl').onclick=()=>sheet.classList.remove('on');
+  const so=card.querySelector('#sout');if(so)so.onclick=()=>fb.A.signOut(fb.auth).then(()=>{try{sessionStorage.removeItem('hub-skip')}catch(e){}location.reload()});
+  const si=card.querySelector('#sin');if(si)si.onclick=()=>{sheet.classList.remove('on');$('#gate').hidden=false};
+  card.querySelector('#dl').onclick=downloadAll;
+};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function downloadAll(){
+  const m=card.querySelector('#dlm'),b=card.querySelector('#dlb'),btn=card.querySelector('#dl');btn.disabled=true;
+  try{
+    const list=await (await fetch('../files.json',{cache:'no-store'})).json();
+    const files=list.filter(f=>f.g.includes('learn'));
+    const total=files.reduce((a,f)=>a+f.b,0);let done=0,fail=0;
+    for(const f of files){try{const r=await fetch('../'+f.p);if(!r.ok)fail++;await r.arrayBuffer()}catch(e){fail++}done+=f.b;b.style.width=Math.round(done/total*100)+'%';m.textContent=`Скачано ${(done/1048576).toFixed(1)} из ${(total/1048576).toFixed(1)} МБ`}
+    m.textContent=fail?`Готово, но ${fail} файлов не скачалось — повтори по Wi‑Fi`:'Готово — всё работает без интернета';
+  }catch(e){m.textContent='Нет интернета — попробуй позже'}
+  btn.disabled=false;
+}
+
+/* старт */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+FBX.ready.then(x=>{fb=x;return FBX.user()}).then(u=>{
+  user=u;
+  let skip=false;try{skip=sessionStorage.getItem('hub-skip')==='1'}catch(e){}
+  if(!u&&fb&&navigator.onLine&&!skip){$('#gate').hidden=false;try{$('#ge').value=localStorage.getItem('fd-email')||''}catch(e){}return}
+  start();
+});
+}
+</script>
+</body>
+</html>
