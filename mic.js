@@ -1,4 +1,7 @@
 /* Голосовой ввод в любом поле: при фокусе на поле появляется кнопка 🎤 — говоришь, текст пишется сам. */
+/* приложения открываются только внутри «Учёбы»/«Жизни» — там вход по коду и Face ID */
+(function(){try{if(window.top!==window)return;var m=location.pathname.match(/^(.*\/)apps\/([^\/]+)\//);if(!m)return;
+  var life={legend:1,finance:1,health:1,content:1,diary:1,plan:1};location.replace(m[1]+(life[m[2]]?"life":"learn")+"/#"+m[2]);}catch(e){}})();
 (function(){
 if(window.__mic)return;window.__mic=1;
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;

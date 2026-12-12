@@ -63,6 +63,16 @@ nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-b
 .cb button,.cb a{flex:1 1 150px;height:46px;border-radius:12px;border:0;background:var(--c);color:#fff;font-weight:700;display:grid;place-items:center;text-decoration:none;font-size:15px}
 .cb .o{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .bar{height:8px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--c)}
+#lock{position:fixed;inset:0;z-index:40;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;flex-direction:column;gap:14px;text-align:center}
+#lock[hidden]{display:none}
+#lock h1{margin:0;font-size:26px}#lock p{margin:0;opacity:.9;max-width:340px}
+.dots{display:flex;gap:14px;justify-content:center;height:18px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}.dots i.f{background:#fff}
+.kp{display:grid;grid-template-columns:repeat(3,76px);gap:14px;justify-content:center}
+.kp button{width:76px;height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:28px;font-weight:600}
+.kp button.n{background:none;font-size:15px}
+.lk{border:0;border-radius:14px;padding:12px 18px;background:#fff;color:var(--c);font-weight:800;font-size:16px}
+.lk.g{background:rgba(255,255,255,.18);color:#fff}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 #toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:#0b0f1a;color:#fff;padding:8px 14px;border-radius:10px;font-size:14px;z-index:30;display:none;max-width:90vw}
 </style>
 </head>
@@ -80,6 +90,7 @@ nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-b
   <div class="btns"><button class="g" id="grst" type="button">Забыла пароль</button><button class="g" id="gskip" type="button">Без входа</button></div>
   <div id="gmsg" role="status"></div>
 </form></div>
+<div id="lock" hidden></div>
 <div class="sheet" id="sheet"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 <script>
@@ -110,7 +121,7 @@ function auth(fn){if(!fb){gm('Нет связи с облаком — прове
 $('#gf').addEventListener('submit',e=>{e.preventDefault();auth('signInWithEmailAndPassword')});
 $('#gnew').onclick=()=>{if(!ge()||gp().length<6)return gm('Впиши почту и пароль от 6 символов');auth('createUserWithEmailAndPassword')};
 $('#grst').onclick=()=>{if(!ge())return gm('Сначала впиши почту');fb&&fb.A.sendPasswordResetEmail(fb.auth,ge()).then(()=>gm('Письмо для нового пароля отправлено'),x=>gm(ERR[x.code]||x.message))};
-$('#gskip').onclick=()=>{try{sessionStorage.setItem('hub-skip','1')}catch(e){}$('#gate').hidden=true;start()};
+$('#gskip').onclick=()=>{try{sessionStorage.setItem('hub-skip','1')}catch(e){}$('#gate').hidden=true;LK.gate().then(start)};
 
 /* настройки */
 const sheet=$('#sheet'),card=$('#card');
@@ -120,6 +131,8 @@ $('#gear').onclick=()=>{
   card.innerHTML=`<h2>Настройки</h2>
   <div class="row"><b>${user?'Вход: '+esc(user.email):'Вход не выполнен'}</b><small>${user?'Прогресс синхронизируется между телефоном и ноутбуком. Без интернета всё сохраняется и отправится, когда связь появится.':'Прогресс хранится только на этом устройстве.'}</small>
   <div class="cb">${user?'<button class="o" id="sout">Выйти</button>':'<button id="sin">Войти</button>'}</div></div>
+  <div class="row"><b>🔒 Защита входа</b><small>${LK.get()?('Код включён'+(LK.get().cred?' · Face ID включён':'')+'. Блокировка через '+LK.delayTxt()+' вне приложения.'):'Не включена'}</small>
+  <div class="cb"><button class="o" id="lkc">Сменить код</button>${LK.canBio?`<button class="o" id="lkb">${LK.get()&&LK.get().cred?'Отключить Face ID':'Включить Face ID'}</button>`:''}<button class="o" id="lkd">Блокировать: ${LK.delayTxt()}</button></div></div>
   <div class="row"><b>Работа без интернета</b><small>Скачай всё один раз по Wi‑Fi — уроки, озвучка и книги будут открываться без интернета.</small>
   <div class="cb"><button id="dl">Скачать всё для офлайна</button></div><div class="bar"><i id="dlb"></i></div><small id="dlm"></small></div>
   <div class="row"><b>${esc(OTHER.n)}</b><small>${esc(OTHER.d)}</small><div class="cb"><a href="${OTHER.u}" target="_top">Открыть «${esc(OTHER.n)}»</a></div></div>
@@ -130,6 +143,9 @@ $('#gear').onclick=()=>{
   const so=card.querySelector('#sout');if(so)so.onclick=()=>fb.A.signOut(fb.auth).then(()=>{try{sessionStorage.removeItem('hub-skip')}catch(e){}location.reload()});
   const si=card.querySelector('#sin');if(si)si.onclick=()=>{sheet.classList.remove('on');$('#gate').hidden=false};
   card.querySelector('#dl').onclick=downloadAll;
+  card.querySelector('#lkc').onclick=()=>{sheet.classList.remove('on');LK.setup(true)};
+  const lb=card.querySelector('#lkb');if(lb)lb.onclick=async()=>{const c=LK.get();if(c.cred){c.cred=null;LK.save(c);toast('Face ID отключён')}else{await LK.bioReg()?toast('Face ID включён'):toast('Face ID не включился')}$('#gear').onclick()};
+  card.querySelector('#lkd').onclick=()=>{const c=LK.get();const o=[0,60,300,900];c.delay=o[(o.indexOf(c.delay??60)+1)%o.length];LK.save(c);$('#gear').onclick()};
 };
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function downloadAll(){
@@ -144,13 +160,66 @@ async function downloadAll(){
   btn.disabled=false;
 }
 
+
+/* ---------- защита входа: код + Face ID (WebAuthn) ---------- */
+const LK={
+  get(){try{return JSON.parse(localStorage.getItem('app-lock')||'null')}catch(e){return null}},
+  save(c){try{localStorage.setItem('app-lock',JSON.stringify(c))}catch(e){}},
+  canBio:!!(window.PublicKeyCredential&&navigator.credentials),
+  delayTxt(){const d=(this.get()||{}).delay??60;return d===0?'сразу':d<3600?Math.round(d/60)+' мин':'1 ч'},
+  async hash(pin,salt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')},
+  b64(a){return btoa(String.fromCharCode(...new Uint8Array(a)))},
+  unb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))},
+  async bioReg(){try{const c=this.get();if(!c)return false;
+    const cr=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Диана'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'diana',displayName:'Диана'},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
+    if(!cr)return false;c.cred=this.b64(cr.rawId);this.save(c);return true}catch(e){return false}},
+  async bio(){try{const c=this.get();if(!c||!c.cred)return false;
+    const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:this.unb64(c.cred)}],userVerification:'required',timeout:60000}});
+    return !!a}catch(e){return false}},
+  el(){return $('#lock')},
+  keypad(title,sub,onDone,extra){const L=this.el();let v='';L.hidden=false;
+    const draw=()=>{L.innerHTML=`<h1>${title}</h1><p>${sub}</p><div class="dots" id="lkdots">${[0,1,2,3].map(i=>`<i class="${i<v.length?'f':''}"></i>`).join('')}</div>
+      <div class="kp">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button class="n" id="lkx">${extra&&extra.left||''}</button><button data-n="0">0</button><button class="n" id="lkbs">⌫</button></div>
+      ${extra&&extra.below||''}`;
+      L.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{if(v.length>=4)return;v+=b.dataset.n;draw();if(v.length===4){const x=v;setTimeout(async()=>{const ok=await onDone(x);if(ok===false){v='';draw();const d=$('#lkdots');d.classList.add('shake')}},120)}});
+      $('#lkbs').onclick=()=>{v=v.slice(0,-1);draw()};
+      if(extra&&extra.onLeft)$('#lkx').onclick=extra.onLeft;
+      if(extra&&extra.bind)extra.bind(L)};
+    draw()},
+  setup(change){return new Promise(res=>{const self=this;
+    self.keypad(change?'Новый код':'Защита входа','Придумай код из 4 цифр. Он будет нужен каждый раз, когда открываешь приложения.',async a=>{
+      self.keypad('Повтори код','Введи тот же код ещё раз.',async b=>{if(a!==b){toast('Коды не совпали — попробуй ещё раз');self.setup(change).then(res);return}
+        const salt=self.b64(crypto.getRandomValues(new Uint8Array(12)));const old=self.get()||{};self.save({salt,h:await self.hash(a,salt),cred:old.cred||null,delay:old.delay??60});
+        if(self.canBio&&!old.cred){const L=self.el();L.innerHTML=`<h1>Face ID</h1><p>Открывать приложения по лицу (или отпечатку на ноутбуке)? Код останется запасным.</p><button class="lk" id="lby">Включить Face ID</button><button class="lk g" id="lbn">Только код</button>`;
+          $('#lby').onclick=async()=>{const ok=await self.bioReg();toast(ok?'Face ID включён':'Face ID не включился — можно позже в ⚙');L.hidden=true;res()};
+          $('#lbn').onclick=()=>{L.hidden=true;res()}}
+        else{self.el().hidden=true;toast('Код сохранён');res()}})})})},
+  unlock(){return new Promise(res=>{const self=this,c=self.get();let busy=false;
+    const done=()=>{self.el().hidden=true;sessionStorage.setItem('lk-ok',Date.now());res()};
+    const tryBio=async()=>{if(busy||!c.cred)return;busy=true;const ok=await self.bio();busy=false;if(ok)done()};
+    self.keypad('🔒 Учёба',c.cred?'Face ID или код':'Введи код',async v=>{if(await self.hash(v,c.salt)===c.h){done();return true}return false},
+      {left:c.cred?'Face ID':'',onLeft:tryBio,below:`<button class="lk g" id="lkf" style="margin-top:6px">Забыла код</button>`,bind:L=>{L.querySelector('#lkf').onclick=()=>self.forgot().then(()=>res())}});
+    if(c.cred)setTimeout(tryBio,300)})},
+  forgot(){return new Promise(res=>{const L=this.el(),self=this;
+    if(!user){L.innerHTML=`<h1>Сброс кода</h1><p>Войди в аккаунт — после этого можно задать новый код.</p><button class="lk" id="lkl">Войти</button>`;$('#lkl').onclick=()=>{localStorage.removeItem('app-lock');location.reload()};return}
+    L.innerHTML=`<h1>Сброс кода</h1><p>Введи пароль от аккаунта ${esc(user.email)}.</p><input class="in" id="lkp" type="password" placeholder="Пароль" style="max-width:320px"><button class="lk" id="lko">Сбросить код</button><button class="lk g" id="lkn">Назад</button><div id="lkm"></div>`;
+    $('#lkn').onclick=()=>self.unlock().then(res);
+    $('#lko').onclick=()=>{fb.A.signInWithEmailAndPassword(fb.auth,user.email,$('#lkp').value).then(()=>{localStorage.removeItem('app-lock');self.setup().then(res)},()=>{$('#lkm').textContent='Неверный пароль'})}})},
+  gate(){const c=this.get();if(!c)return this.setup();const t=+sessionStorage.getItem('lk-ok')||0;if(t&&Date.now()-t<(c.delay??60)*1000)return Promise.resolve();return this.unlock()}
+};
+let hidAt=0;
+document.addEventListener('visibilitychange',()=>{const c=LK.get();if(!c)return;
+  if(document.hidden){hidAt=Date.now();sessionStorage.setItem('lk-ok',Date.now())}
+  else if(hidAt&&Date.now()-hidAt>=(c.delay??60)*1000&&LK.el().hidden){sessionStorage.removeItem('lk-ok');LK.unlock()}});
+
 /* старт */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 FBX.ready.then(x=>{fb=x;return FBX.user()}).then(u=>{
   user=u;
   let skip=false;try{skip=sessionStorage.getItem('hub-skip')==='1'}catch(e){}
   if(!u&&fb&&navigator.onLine&&!skip){$('#gate').hidden=false;try{$('#ge').value=localStorage.getItem('fd-email')||''}catch(e){}return}
-  start();
+  LK.gate().then(start);
 });
 }
 </script>
