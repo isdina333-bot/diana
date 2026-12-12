@@ -259,7 +259,7 @@ textarea.typein{min-height:120px;resize:vertical;line-height:1.5}
 
 /* меню */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
-.tabbar .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);row-gap:2px}
+.tabbar .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);row-gap:2px}
 .tabbar button{border:0;background:none;display:grid;justify-items:center;gap:0;font-size:10.5px;letter-spacing:-.2px;font-weight:700;color:var(--muted);padding:3px 0;border-radius:12px;position:relative;min-width:0}
 .tabbar button span{font-size:20px;line-height:1.15}
 .tabbar button[aria-selected="true"]{color:var(--blue);background:var(--blue-s)}
@@ -442,6 +442,7 @@ textarea.typein{min-height:120px;resize:vertical;line-height:1.5}
 <div class="app" id="app">
   <!-- ПУТЬ -->
   <section class="screen" data-p="today" hidden><div id="tdRoot" style="display:grid;gap:12px"></div></section>
+<section class="screen" data-p="abc" hidden><div id="abRoot" style="display:grid;gap:12px"></div></section>
 <section class="screen" data-p="cards" hidden><div id="fcRoot" style="display:grid;gap:12px"></div></section>
 <section class="screen" data-p="my" hidden><div id="myRoot" style="display:grid;gap:12px"></div></section>
 <section class="screen" data-p="path">
@@ -530,6 +531,7 @@ textarea.typein{min-height:120px;resize:vertical;line-height:1.5}
 <div class="modal" id="modal" hidden><div class="p" id="modalP"></div></div>
 <div class="tip" id="tip" hidden></div>
 <nav class="tabbar"><div class="in" id="tabbar">
+  <button data-t="abc" aria-selected="false" type="button"><span>🔤</span>Азбука</button>
   <button data-t="today" aria-selected="false" type="button"><span>📋</span>Сегодня<i class="dot" id="tdDot" hidden></i></button>
   <button data-t="path" aria-selected="true" type="button"><span>🧭</span>Путь</button>
   <button data-t="review" aria-selected="false" type="button"><span>🔁</span>Повтор<i class="dot" id="dueDot" hidden></i></button>
@@ -1615,4 +1617,5 @@ try{const t=localStorage.getItem("tr-tab");if(t&&t!=="path")showTab(t);}catch(e)
 })();
 </script>
 
+<script src="abc-data.js"></script><script src="abc.js"></script>
 </body></html>
