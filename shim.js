@@ -26,7 +26,8 @@ function boot(){
 var FBX=null;
 try{if(window.parent!==window&&window.parent.FBX)FBX=window.parent.FBX}catch(e){}
 if(!FBX&&window.FBX)FBX=window.FBX;
-if(!FBX)FBX=window.FBX=boot();
+if(!FBX)FBX=boot();
+window.FBX=FBX;
 
 function mkdb(x,uid,app){
   var F=x.F,db=x.db,root=["users",uid,"apps",app];
