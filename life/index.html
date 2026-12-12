@@ -46,6 +46,32 @@ nav{grid-row:1;display:flex;align-items:stretch;border-bottom:1px solid var(--li
  .it .s{display:none}.it .l{display:inline}
  .it[aria-current=page]{background:var(--zone)}
 }
+
+/* телефон: кнопка «Меню» слева и боковая панель, как на ноутбуке */
+#mbtn,#cur{display:none}
+#scrim{display:none}
+@media(max-width:819px){
+ nav{align-items:center;min-height:56px;padding:env(safe-area-inset-top) 8px 0;gap:8px}
+ #mbtn{display:flex;align-items:center;gap:8px;border:0;background:var(--c);color:#fff;border-radius:12px;height:40px;padding:0 14px;font-weight:800;font-size:15px;flex:none}
+ #mbtn i{font-style:normal;font-size:18px;line-height:1}
+ #cur{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #cur b{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--zone);font-size:14px;flex:none}
+ #gear{flex:none;width:44px;min-height:44px;padding:0}#gear .s{display:none}
+ #items{position:fixed;top:0;left:0;bottom:0;width:min(84vw,310px);z-index:12;background:var(--bg);flex-direction:column;gap:4px;padding:calc(env(safe-area-inset-top) + 14px) 12px calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-105%);transition:transform .22s ease;box-shadow:4px 0 24px rgba(0,0,0,.18);overflow-y:auto}
+ body.menu #items{transform:none}
+ body.menu nav{z-index:13}
+ #scrim{position:fixed;inset:0;z-index:11;background:rgba(5,8,20,.45)}
+ body.menu #scrim{display:block}
+ #items .it{flex:none;flex-direction:row;justify-content:flex-start;gap:14px;min-height:54px;padding:8px 12px;font-size:17px;color:var(--ink);border-radius:14px;white-space:normal}
+ #items .it b{width:36px;height:36px;font-size:16px;border-radius:11px}
+ #items .it .s{display:none}#items .it .l{display:inline}
+ #items .it[aria-current=page]{background:var(--zone);color:var(--c)}
+ .dh{font-size:24px;font-weight:800;color:var(--c);padding:2px 12px 10px;display:flex;justify-content:space-between;align-items:center}
+ .dh button{border:0;background:var(--zone);border-radius:10px;width:36px;height:36px;font-size:18px}
+ .dother{margin-top:auto;border-top:1px solid var(--line);padding-top:10px}
+ .dother a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:14px;background:var(--zone);font-weight:700}
+}
+@media(min-width:820px){.dh,.dother{display:none}}
 #gate{position:fixed;inset:0;z-index:20;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px}
 #gate[hidden]{display:none}
 #gate form{width:100%;max-width:380px}
@@ -83,7 +109,7 @@ nav{grid-row:1;display:flex;align-items:stretch;border-bottom:1px solid var(--li
 <body>
 <div id="app">
   <main id="stage"></main>
-  <nav><div class="brand">Жизнь</div><div id="items"></div><button class="it" id="gear" aria-label="Настройки"><b>⚙</b><span class="s">Ещё</span><span class="l">Настройки</span></button></nav>
+  <nav><button id="mbtn" type="button" aria-label="Открыть меню"><i>☰</i>Меню</button><div id="cur"></div><div class="brand">Жизнь</div><div id="items"></div><button class="it" id="gear" aria-label="Настройки"><b>⚙</b><span class="s">Ещё</span><span class="l">Настройки</span></button></nav>
 </div>
 <div id="gate" hidden><form id="gf">
   <h1>Жизнь</h1>
@@ -94,6 +120,7 @@ nav{grid-row:1;display:flex;align-items:stretch;border-bottom:1px solid var(--li
   <div class="btns"><button class="g" id="grst" type="button">Забыла пароль</button><button class="g" id="gskip" type="button">Без входа</button></div>
   <div id="gmsg" role="status"></div>
 </form></div>
+<div id="scrim"></div>
 <div id="lock" hidden></div>
 <div class="sheet" id="sheet"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
@@ -106,13 +133,16 @@ const $=s=>document.querySelector(s);
 const ERR={'auth/invalid-credential':'Неверная почта или пароль','auth/wrong-password':'Неверный пароль','auth/user-not-found':'Такого аккаунта нет — нажми «Создать аккаунт»','auth/email-already-in-use':'Аккаунт уже есть — нажми «Войти»','auth/weak-password':'Пароль минимум 6 символов','auth/invalid-email':'Проверь почту','auth/network-request-failed':'Нет интернета','auth/too-many-requests':'Слишком много попыток, подожди пару минут'};
 const frames={};let cur=null,user=null,fb=null;
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
-$('#items').innerHTML=ITEMS.map(i=>`<button class="it" data-k="${i.k}"><b style="${i.c?'color:'+i.c:''}">${i.g}</b><span class="s">${i.s}</span><span class="l">${i.n}</span></button>`).join('');
+$('#items').innerHTML=`<div class="dh">Жизнь<button type="button" id="mclose" aria-label="Закрыть меню">✕</button></div>`+ITEMS.map(i=>`<button class="it" data-k="${i.k}"><b style="${i.c?'color:'+i.c:''}">${i.g}</b><span class="s">${i.s}</span><span class="l">${i.n}</span></button>`).join('')+`<div class="dother"><a href="${OTHER.u}" target="_top"><span>↗</span>Перейти в «${OTHER.n}»</a></div>`;
+const menu=on=>document.body.classList.toggle('menu',on);
+$('#mbtn').onclick=()=>menu(true);$('#scrim').onclick=()=>menu(false);$('#mclose').onclick=()=>menu(false);
 function open(k){
   if(!ITEMS.some(i=>i.k===k))k=ITEMS[0].k;
   cur=k;try{localStorage.setItem(KEY,k)}catch(e){}
   if(!frames[k]){const f=document.createElement('iframe');f.title=ITEMS.find(i=>i.k===k).n;f.src='../apps/'+k+'/index.html';f.setAttribute('allow','autoplay; microphone; clipboard-write');$('#stage').appendChild(f);frames[k]=f}
   for(const x in frames)frames[x].classList.toggle('on',x===k);
   document.querySelectorAll('#items .it').forEach(b=>b.dataset.k===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  {const I=ITEMS.find(i=>i.k===k);$('#cur').innerHTML=`<b>${I.g}</b><span>${I.n}</span>`;menu(false)}
   if(location.hash!=='#'+k)history.replaceState(null,'','#'+k);
 }
 $('#items').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)open(b.dataset.k)});
@@ -136,8 +166,8 @@ $('#gear').onclick=()=>{
   card.innerHTML=`<h2>Настройки</h2>
   <div class="row"><b>${user?'Вход: '+esc(user.email):'Вход не выполнен'}</b><small>${user?'Прогресс синхронизируется между телефоном и ноутбуком. Без интернета всё сохраняется и отправится, когда связь появится.':'Прогресс хранится только на этом устройстве.'}</small>
   <div class="cb">${user?'<button class="o" id="sout">Выйти</button>':'<button id="sin">Войти</button>'}</div></div>
-  <div class="row"><b>🔒 Защита входа</b><small>${LK.get()?('Код включён'+(LK.get().cred?' · Face ID включён':'')+'. Блокировка через '+LK.delayTxt()+' вне приложения.'):'Не включена'}</small>
-  <div class="cb"><button class="o" id="lkc">Сменить код</button>${LK.canBio?`<button class="o" id="lkb">${LK.get()&&LK.get().cred?'Отключить Face ID':'Включить Face ID'}</button>`:''}<button class="o" id="lkd">Блокировать: ${LK.delayTxt()}</button></div></div>
+  ${MOBILE?`<div class="row"><b>🔒 Защита входа</b><small>${LK.get()?('Код включён'+(LK.get().cred?' · Face ID включён':'')+'. Блокировка через '+LK.delayTxt()+' вне приложения.'):'Не включена'}</small>
+  <div class="cb"><button class="o" id="lkc">Сменить код</button>${LK.canBio?`<button class="o" id="lkb">${LK.get()&&LK.get().cred?'Отключить Face ID':'Включить Face ID'}</button>`:''}<button class="o" id="lkd">Блокировать: ${LK.delayTxt()}</button></div></div>`:''}
   <div class="row"><b>Работа без интернета</b><small>Скачай всё один раз по Wi‑Fi — уроки, озвучка и книги будут открываться без интернета.</small>
   <div class="cb"><button id="dl">Скачать всё для офлайна</button></div><div class="bar"><i id="dlb"></i></div><small id="dlm"></small></div>
   <div class="row"><b>${esc(OTHER.n)}</b><small>${esc(OTHER.d)}</small><div class="cb"><a href="${OTHER.u}" target="_top">Открыть «${esc(OTHER.n)}»</a></div></div>
@@ -148,9 +178,9 @@ $('#gear').onclick=()=>{
   const so=card.querySelector('#sout');if(so)so.onclick=()=>fb.A.signOut(fb.auth).then(()=>{try{sessionStorage.removeItem('hub-skip')}catch(e){}location.reload()});
   const si=card.querySelector('#sin');if(si)si.onclick=()=>{sheet.classList.remove('on');$('#gate').hidden=false};
   card.querySelector('#dl').onclick=downloadAll;
-  card.querySelector('#lkc').onclick=()=>{sheet.classList.remove('on');LK.setup(true)};
+  const lc=card.querySelector('#lkc');if(lc)lc.onclick=()=>{sheet.classList.remove('on');LK.setup(true)};
   const lb=card.querySelector('#lkb');if(lb)lb.onclick=async()=>{const c=LK.get();if(c.cred){c.cred=null;LK.save(c);toast('Face ID отключён')}else{await LK.bioReg()?toast('Face ID включён'):toast('Face ID не включился')}$('#gear').onclick()};
-  card.querySelector('#lkd').onclick=()=>{const c=LK.get();const o=[0,60,300,900];c.delay=o[(o.indexOf(c.delay??60)+1)%o.length];LK.save(c);$('#gear').onclick()};
+  const ld=card.querySelector('#lkd');if(ld)ld.onclick=()=>{const c=LK.get();const o=[0,60,300,900];c.delay=o[(o.indexOf(c.delay??60)+1)%o.length];LK.save(c);$('#gear').onclick()};
 };
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function downloadAll(){
@@ -167,6 +197,7 @@ async function downloadAll(){
 
 
 /* ---------- защита входа: код + Face ID (WebAuthn) ---------- */
+const MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const LK={
   get(){try{return JSON.parse(localStorage.getItem('app-lock')||'null')}catch(e){return null}},
   save(c){try{localStorage.setItem('app-lock',JSON.stringify(c))}catch(e){}},
@@ -193,33 +224,38 @@ const LK={
       if(extra&&extra.bind)extra.bind(L)};
     draw()},
   setup(change){return new Promise(res=>{const self=this;
-    self.keypad(change?'Новый код':'Защита входа','Придумай код из 4 цифр. Он будет нужен каждый раз, когда открываешь приложения.',async a=>{
-      self.keypad('Повтори код','Введи тот же код ещё раз.',async b=>{if(a!==b){toast('Коды не совпали — попробуй ещё раз');self.setup(change).then(res);return}
-        const salt=self.b64(crypto.getRandomValues(new Uint8Array(12)));const old=self.get()||{};self.save({salt,h:await self.hash(a,salt),cred:old.cred||null,delay:old.delay??60});
-        if(self.canBio&&!old.cred){const L=self.el();L.innerHTML=`<h1>Face ID</h1><p>Открывать приложения по лицу (или отпечатку на ноутбуке)? Код останется запасным.</p><button class="lk" id="lby">Включить Face ID</button><button class="lk g" id="lbn">Только код</button>`;
-          $('#lby').onclick=async()=>{const ok=await self.bioReg();toast(ok?'Face ID включён':'Face ID не включился — можно позже в ⚙');L.hidden=true;res()};
-          $('#lbn').onclick=()=>{L.hidden=true;res()}}
-        else{self.el().hidden=true;toast('Код сохранён');res()}})})})},
-  unlock(){return new Promise(res=>{const self=this,c=self.get();let busy=false;
+    self.keypad(change?'Новый запасной код':'Запасной код','Придумай 4 цифры. Код нужен, только если Face ID не сработает 2 раза.',async a=>{
+      const salt=self.b64(crypto.getRandomValues(new Uint8Array(12)));const old=self.get()||{};self.save({salt,h:await self.hash(a,salt),cred:old.cred||null,delay:old.delay??60});
+      if(self.canBio&&!old.cred){const L=self.el();L.innerHTML=`<h1>Face ID</h1><p>Приложения будут открываться по твоему лицу. Код ${'•'.repeat(4)} — запасной.</p><button class="lk" id="lby">Включить Face ID</button><button class="lk g" id="lbn">Пока без Face ID</button>`;
+        $('#lby').onclick=async()=>{const ok=await self.bioReg();toast(ok?'Face ID включён':'Face ID не включился — можно позже в ⚙');L.hidden=true;sessionStorage.setItem('lk-ok',Date.now());res()};
+        $('#lbn').onclick=()=>{L.hidden=true;sessionStorage.setItem('lk-ok',Date.now());res()}}
+      else{self.el().hidden=true;sessionStorage.setItem('lk-ok',Date.now());toast('Код сохранён');res()}})})},
+  unlock(){return new Promise(res=>{const self=this,c=self.get();let busy=false,fails=0;
     const done=()=>{self.el().hidden=true;sessionStorage.setItem('lk-ok',Date.now());res()};
-    const tryBio=async()=>{if(busy||!c.cred)return;busy=true;const ok=await self.bio();busy=false;if(ok)done()};
-    self.keypad('🔒 Жизнь',c.cred?'Face ID или код':'Введи код',async v=>{if(await self.hash(v,c.salt)===c.h){done();return true}return false},
-      {left:c.cred?'Face ID':'',onLeft:tryBio,below:`<button class="lk g" id="lkf" style="margin-top:6px">Забыла код</button>`,bind:L=>{L.querySelector('#lkf').onclick=()=>self.forgot().then(()=>res())}});
-    if(c.cred)setTimeout(tryBio,300)})},
+    const pinPad=msg=>self.keypad('🔒 Жизнь',msg||'Введи запасной код',async v=>{if(await self.hash(v,c.salt)===c.h){done();return true}return false},
+      {left:c.cred?'Face ID':'',onLeft:()=>{fails=0;bioScreen(true)},below:`<button class="lk g" id="lkf" style="margin-top:6px">Забыла код</button>`,bind:L=>{L.querySelector('#lkf').onclick=()=>self.forgot().then(()=>res())}});
+    const bioScreen=auto=>{const L=self.el();L.hidden=false;
+      L.innerHTML=`<h1>🔒 Жизнь</h1><p id="lkt">Посмотри на телефон</p><button class="lk" id="lkgo" style="font-size:18px;padding:16px 26px">🙂 Войти по Face ID</button><button class="lk g" id="lkpin">Ввести код</button>`;
+      $('#lkgo').onclick=()=>tryBio();$('#lkpin').onclick=()=>pinPad();if(auto)setTimeout(()=>tryBio(true),250)};
+    const tryBio=async auto=>{if(busy)return;busy=true;const t0=Date.now();const ok=await self.bio();busy=false;if(ok){done();return}
+      /* мгновенный отказ без жеста — это не ошибка Face ID, просто ждём нажатия */
+      if(auto&&Date.now()-t0<600)return;
+      fails++;if(fails>=2){pinPad('Face ID не сработал — введи код')}else{const t=$('#lkt');if(t)t.textContent='Не получилось. Нажми ещё раз'}};
+    if(c.cred)bioScreen(true);else pinPad();})},
   forgot(){return new Promise(res=>{const L=this.el(),self=this;
     if(!user){L.innerHTML=`<h1>Сброс кода</h1><p>Войди в аккаунт — после этого можно задать новый код.</p><button class="lk" id="lkl">Войти</button>`;$('#lkl').onclick=()=>{localStorage.removeItem('app-lock');location.reload()};return}
     L.innerHTML=`<h1>Сброс кода</h1><p>Введи пароль от аккаунта ${esc(user.email)}.</p><input class="in" id="lkp" type="password" placeholder="Пароль" style="max-width:320px"><button class="lk" id="lko">Сбросить код</button><button class="lk g" id="lkn">Назад</button><div id="lkm"></div>`;
     $('#lkn').onclick=()=>self.unlock().then(res);
     $('#lko').onclick=()=>{fb.A.signInWithEmailAndPassword(fb.auth,user.email,$('#lkp').value).then(()=>{localStorage.removeItem('app-lock');self.setup().then(res)},()=>{$('#lkm').textContent='Неверный пароль'})}})},
-  gate(){const c=this.get();if(!c)return this.setup();const t=+sessionStorage.getItem('lk-ok')||0;if(t&&Date.now()-t<(c.delay??60)*1000)return Promise.resolve();return this.unlock()}
+  gate(){if(!MOBILE)return Promise.resolve();const c=this.get();if(!c)return this.setup();const t=+sessionStorage.getItem('lk-ok')||0;if(t&&Date.now()-t<(c.delay??60)*1000)return Promise.resolve();return this.unlock()}
 };
 let hidAt=0;
-document.addEventListener('visibilitychange',()=>{const c=LK.get();if(!c)return;
+document.addEventListener('visibilitychange',()=>{const c=LK.get();if(!c||!MOBILE)return;
   if(document.hidden){hidAt=Date.now();sessionStorage.setItem('lk-ok',Date.now())}
   else if(hidAt&&Date.now()-hidAt>=(c.delay??60)*1000&&LK.el().hidden){sessionStorage.removeItem('lk-ok');LK.unlock()}});
 
 /* старт */
-if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 FBX.ready.then(x=>{fb=x;return FBX.user()}).then(u=>{
   user=u;
   let skip=false;try{skip=sessionStorage.getItem('hub-skip')==='1'}catch(e){}
