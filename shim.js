@@ -14,7 +14,7 @@ function boot(){
       A.onAuthStateChanged(auth,function(u){
         st.user=u||null;
         st.subs.forEach(function(f){try{f(st.user)}catch(e){}});
-        if(first){first=false;res({A:A,F:F,auth:auth,db:db})}
+        if(first){first=false;res({A:A,F:F,auth:auth,db:db,P:function(o){return JSON.parse(JSON.stringify(o))}})}
       });
     });
   }).catch(function(e){console.warn("firebase offline",e);return null});
@@ -31,8 +31,10 @@ window.FBX=FBX;
 
 function mkdb(x,uid,app){
   var F=x.F,db=x.db,root=["users",uid,"apps",app];
+  /* объекты создаём в окне, где живёт Firebase (вкладки-iframe иначе отклоняются) */
+  var P=x.P||function(o){return o};
   var seg=function(p){return String(p).split("/").filter(Boolean)};
-  var enc=function(o){var r={_j:JSON.stringify(o===undefined?null:o)};if(o&&typeof o==="object")for(var k in o){var v=o[k];if(k!=="_j"&&(v===null||typeof v==="string"||typeof v==="boolean"||(typeof v==="number"&&isFinite(v))))r[k]=v}return r};
+  var enc=function(o){var r={_j:JSON.stringify(o===undefined?null:o)};if(o&&typeof o==="object")for(var k in o){var v=o[k];if(k!=="_j"&&(v===null||(typeof v==="string"&&v.length<1500)||typeof v==="boolean"||(typeof v==="number"&&isFinite(v))))r[k]=v}return r};
   var dec=function(s){var d=s.data();if(!d)return undefined;if(typeof d._j==="string"){try{return JSON.parse(d._j)}catch(e){}}var r={};for(var k in d)if(k!=="_j")r[k]=d[k];return r};
   var dsnap=function(s){var ex=s.exists();return{id:s.id,exists:ex,metadata:s.metadata,data:function(){return ex?dec(s):undefined},ref:{id:s.id}}};
   var qsnap=function(s){var docs=s.docs.map(dsnap);return{docs:docs,size:docs.length,empty:!docs.length,metadata:s.metadata,forEach:function(f){docs.forEach(f)}}};
@@ -43,8 +45,8 @@ function mkdb(x,uid,app){
   function D(p){
     return{id:seg(p).pop(),path:p,
       get:function(){return getDoc(dref(p)).then(dsnap)},
-      set:function(o,opt){if(opt&&opt.merge)return this.update(o);return fire(F.setDoc(dref(p),enc(o)))},
-      update:function(o){var r=dref(p);return getDoc(r).then(function(s){var cur=s.exists()?dec(s)||{}:{};return fire(F.setDoc(r,enc(Object.assign({},cur,o))))})},
+      set:function(o,opt){if(opt&&opt.merge)return this.update(o);return fire(F.setDoc(dref(p),P(enc(o))))},
+      update:function(o){var r=dref(p);return getDoc(r).then(function(s){var cur=s.exists()?dec(s)||{}:{};return fire(F.setDoc(r,P(enc(Object.assign({},cur,o)))))})},
       delete:function(){return fire(F.deleteDoc(dref(p)))},
       onSnapshot:function(cb,err){return F.onSnapshot(dref(p),function(s){cb(dsnap(s))},err||function(){})},
       collection:function(c){return Q(p+"/"+c,[])}};
@@ -53,7 +55,7 @@ function mkdb(x,uid,app){
     var mk=function(){return cons.length?F.query.apply(null,[cref(p)].concat(cons)):cref(p)};
     return{id:seg(p).pop(),path:p,
       doc:function(id){return D(p+"/"+(id||F.doc(cref(p)).id))},
-      add:function(o){var r=F.doc(cref(p));fire(F.setDoc(r,enc(o)));return Promise.resolve({id:r.id})},
+      add:function(o){var r=F.doc(cref(p));fire(F.setDoc(r,P(enc(o))));return Promise.resolve({id:r.id})},
       where:function(f,op,v){return Q(p,cons.concat(F.where(f,op,v)))},
       orderBy:function(f,dir){return Q(p,cons.concat(F.orderBy(f,dir||"asc")))},
       limit:function(n){return Q(p,cons.concat(F.limit(n)))},
@@ -68,5 +70,7 @@ window.claude={use:function(name){
   if(name!=="db")return Promise.resolve(null);
   if(!dbP)dbP=FBX.ready.then(function(x){if(!x)return null;return FBX.user().then(function(u){return u?mkdb(x,u.uid,APP):null})});
   return dbP;
-}};
+},
+/* данные другого приложения (только чтение/запись своего аккаунта) */
+dbFor:function(app){return FBX.ready.then(function(x){if(!x)return null;return FBX.user().then(function(u){return u?mkdb(x,u.uid,app):null})})}};
 })();
