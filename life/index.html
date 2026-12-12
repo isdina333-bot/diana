@@ -19,26 +19,30 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--c);outline-offset:2px}
-#app{display:grid;height:100dvh;grid-template-rows:minmax(0,1fr) auto}
+#app{display:grid;height:100dvh;grid-template-rows:auto minmax(0,1fr)}
 #stage{position:relative;background:var(--bg)}
 #stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:var(--bg)}
 #stage iframe.on{display:block}
-nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+nav{grid-row:1;display:flex;align-items:stretch;border-bottom:1px solid var(--line);background:var(--bg);padding:env(safe-area-inset-top) 2px 0;box-shadow:0 2px 8px rgba(0,0,0,.06);z-index:2}
+#stage{grid-row:2}
 .brand{display:none}
-#items{display:flex;flex:1;overflow-x:auto}
-.it{flex:1 0 58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;min-height:60px;padding:6px 2px;color:var(--mut);font-size:13px;font-weight:600}
+#items{display:flex;flex:1 1 auto;min-width:0}
+.it{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;min-height:58px;padding:6px 1px;color:var(--mut);font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:12px}
+.it .s{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.it[aria-current=page]{background:var(--zone)}
 .it b{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--zone);color:var(--ink);font-size:14px;font-weight:700}
 .it[aria-current=page]{color:var(--c)}
 .it[aria-current=page] b{background:var(--c);color:#fff}
 .it .l{display:none}
-#gear b{background:none;font-size:20px}
+#gear{flex:0 0 46px}#gear b{background:none;font-size:20px}
 @media(min-width:820px){
  #app{grid-template-columns:230px minmax(0,1fr);grid-template-rows:none}
- nav{grid-column:1;grid-row:1;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:16px 10px}
+ nav{grid-column:1;grid-row:1;flex-direction:column;border-top:0;border-bottom:0;box-shadow:none;border-right:1px solid var(--line);padding:16px 10px}
  #stage{grid-column:2;grid-row:1}
  .brand{display:block;font-size:22px;font-weight:700;color:var(--c);padding:4px 10px 16px}
  #items{flex-direction:column;flex:1;overflow:visible}
  .it{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:6px 10px;border-radius:12px;font-size:16px}
+ #gear{flex:none}
  .it .s{display:none}.it .l{display:inline}
  .it[aria-current=page]{background:var(--zone)}
 }
@@ -95,7 +99,7 @@ nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-b
 <div id="toast" role="status"></div>
 <script>
 {
-const ITEMS=[{"k": "legend", "g": "Л", "s": "Легенда", "n": "Легенда Дианы"}, {"k": "finance", "g": "с", "s": "Финансы", "n": "Мои финансы"}, {"k": "health", "g": "З", "s": "Здоровье", "n": "Здоровье Дианы"}, {"k": "content", "g": "К", "s": "Контент", "n": "Контент Дианы"}, {"k": "diary", "g": "Д", "s": "Дневник", "n": "Дневник"}, {"k": "plan", "g": "П", "s": "План 2027", "n": "План 2027"}];
+const ITEMS=[{"k": "legend", "g": "Л", "s": "Легенда", "n": "Легенда Дианы"}, {"k": "finance", "g": "с", "s": "Финансы", "n": "Мои финансы"}, {"k": "health", "g": "З", "s": "Здоровье", "n": "Здоровье Дианы"}, {"k": "content", "g": "К", "s": "Контент", "n": "Контент Дианы"}, {"k": "diary", "g": "Д", "s": "Дневник", "n": "Дневник"}, {"k": "plan", "g": "П", "s": "План", "n": "План 2027"}];
 const OTHER={"n": "Учёба", "d": "Английский, турецкий, китайский, корейский, экзамен, Турбо-мозг", "u": "../learn/"};
 const KEY='hub-life';
 const $=s=>document.querySelector(s);
