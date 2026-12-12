@@ -84,8 +84,8 @@ nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-b
 <div id="gate" hidden><form id="gf">
   <h1>Жизнь</h1>
   <p>Войди один раз на каждом устройстве — прогресс будет одинаковый на телефоне и ноутбуке, а без интернета всё сохранится и отправится позже.</p>
-  <input class="in" id="ge" type="email" autocomplete="username" placeholder="Почта" required>
-  <input class="in" id="gp" type="password" autocomplete="current-password" placeholder="Пароль (минимум 6 символов)" required>
+  <input class="in" id="ge" type="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Почта" required data-nomic>
+  <div style="position:relative"><input class="in" id="gp" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" placeholder="Пароль (минимум 6 символов)" required style="padding-right:56px"><button type="button" id="gshow" aria-label="Показать пароль" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:22px;color:#0b0f1a;width:44px;height:44px">👁</button></div>
   <div class="btns"><button class="w" id="gin" type="submit">Войти</button><button class="g" id="gnew" type="button">Создать аккаунт</button></div>
   <div class="btns"><button class="g" id="grst" type="button">Забыла пароль</button><button class="g" id="gskip" type="button">Без входа</button></div>
   <div id="gmsg" role="status"></div>
@@ -116,7 +116,8 @@ addEventListener('hashchange',()=>open(location.hash.slice(1)));
 function start(){let k=location.hash.slice(1);if(!k){try{k=localStorage.getItem(KEY)}catch(e){}}open(k)}
 
 /* вход */
-const gm=t=>$('#gmsg').textContent=t,ge=()=>$('#ge').value.trim(),gp=()=>$('#gp').value;
+const gm=t=>$('#gmsg').textContent=t,ge=()=>$('#ge').value.trim().toLowerCase(),gp=()=>$('#gp').value.trim();
+$('#gshow').onclick=()=>{const p=$('#gp');p.type=p.type==='password'?'text':'password'};
 function auth(fn){if(!fb){gm('Нет связи с облаком — проверь интернет');return}gm('Подожди…');fb.A[fn](fb.auth,ge(),gp()).then(()=>{gm('Готово');location.reload()},x=>gm(ERR[x.code]||x.message))}
 $('#gf').addEventListener('submit',e=>{e.preventDefault();auth('signInWithEmailAndPassword')});
 $('#gnew').onclick=()=>{if(!ge()||gp().length<6)return gm('Впиши почту и пароль от 6 символов');auth('createUserWithEmailAndPassword')};
