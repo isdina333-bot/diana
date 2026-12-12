@@ -290,7 +290,7 @@ body.nowhy .why{display:none}
 
 /* меню */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
-.tabbar .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);row-gap:2px}
+.tabbar .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);row-gap:2px}
 .tabbar button{border:0;background:none;display:grid;justify-items:center;gap:0;font-size:10.5px;letter-spacing:-.2px;font-weight:700;color:var(--muted);padding:3px 0;border-radius:12px;position:relative;min-width:0}
 .tabbar button span{font-size:20px;line-height:1.15}
 .tabbar button[aria-selected="true"]{color:var(--blue);background:var(--blue-s)}
@@ -474,6 +474,7 @@ body.nowhy .why{display:none}
   <!-- ПУТЬ -->
   <section class="screen" data-p="today" hidden><div id="tdRoot" style="display:grid;gap:12px"></div></section>
 <section class="screen" data-p="cards" hidden><div id="fcRoot" style="display:grid;gap:12px"></div></section>
+<section class="screen" data-p="keys" hidden><div id="kyRoot" style="display:grid;gap:12px"></div></section>
 <section class="screen" data-p="my" hidden><div id="myRoot" style="display:grid;gap:12px"></div></section>
 <section class="screen" data-p="path">
     <div class="hdr"><h1>中文 🏮</h1><div class="stats"><span class="pill" id="sStreak">🔥 0</span><span class="pill" id="sXp">⭐ 0</span></div></div>
@@ -566,6 +567,7 @@ body.nowhy .why{display:none}
   <button data-t="path" aria-selected="true" type="button"><span>🧭</span>Путь</button>
   <button data-t="review" aria-selected="false" type="button"><span>🔁</span>Повтор<i class="dot" id="dueDot" hidden></i></button>
   <button data-t="cards" aria-selected="false" type="button"><span>🃏</span>Карты</button>
+  <button data-t="keys" aria-selected="false" type="button"><span>🔑</span>Ключи</button>
   <button data-t="my" aria-selected="false" type="button"><span>📌</span>Мои слова<i class="dot" id="myDot" hidden></i></button>
   <button data-t="book" aria-selected="false" type="button"><span>📖</span>Книга</button>
   <button data-t="read" aria-selected="false" type="button"><span>📚</span>Чтение</button>
@@ -1774,4 +1776,5 @@ try{const t=localStorage.getItem("zh-tab");if(t&&t!=="path")showTab(t);}catch(e)
 })();
 </script>
 
+<script src="keys-data.js"></script><script src="keys.js"></script>
 </body></html>

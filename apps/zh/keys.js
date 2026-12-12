@@ -1,0 +1,120 @@
+/* Вкладка «Ключи»: 214 ключей Канси карточками. Лицо — картинка, оборот — ключ, пиньинь, смысл, черты. */
+(function(){
+const K=window.KEYS214||[];if(!K.length)return;
+const SIMP="见车门长贝页风飞马鱼鸟麦黄齐齿龙龟韦卤黾";
+const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $k=s=>document.querySelector(s);
+const byN={};K.forEach(k=>byN[k[0]]=k);
+const main=k=>{const v=k[2].split(" ").filter(Boolean);const s=v.find(c=>SIMP.includes(c));return s||k[1];};
+const others=k=>[k[1]].concat(k[2].split(" ").filter(Boolean)).filter(c=>c!==main(k));
+const GROUPS=[["all","Все 214",()=>true],["1-2","1–2 черты",k=>k[6]<=2],["3","3 черты",k=>k[6]===3],["4","4 черты",k=>k[6]===4],["5","5 черт",k=>k[6]===5],["6","6 черт",k=>k[6]===6],["7-8","7–8 черт",k=>k[6]===7||k[6]===8],["9+","9–17 черт",k=>k[6]>=9]];
+const MODES={pic:["🖼","Картинка → ключ","видишь рисунок — вспомни иероглиф"],test:["✅","Тест","выбери ключ из четырёх"],back:["字","Ключ → смысл","видишь иероглиф — вспомни значение"]};
+const IV=[0,1,3,7,14,30];
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
+let ST={c:{},g:"1-2",m:"pic"};
+try{const s=JSON.parse(localStorage.getItem("zh-keys")||"null");if(s&&s.c)ST=Object.assign(ST,s);}catch(e){}
+let DB=null;
+function save(){try{localStorage.setItem("zh-keys",JSON.stringify(ST));}catch(e){}if(DB)try{DB.doc("keys/state").set({c:ST.c,g:ST.g,m:ST.m,ts:Date.now()});}catch(e){}}
+(async()=>{try{if(!window.claude||!claude.use)return;DB=await claude.use("db");if(!DB)return;
+  const s=await DB.doc("keys/state").get();const d=s&&s.exists?s.data():null;
+  if(d&&d.c){let ch=0;for(const n in d.c){const a=ST.c[n],b=d.c[n];if(!a||(b.t||0)>(a.t||0)){ST.c[n]=b;ch=1;}}if(ch){try{localStorage.setItem("zh-keys",JSON.stringify(ST));}catch(e){}if(V.st==="home")home();}}
+  save();}catch(e){}})();
+const st=n=>ST.c[n];
+const isNew=n=>!st(n);
+const isDue=n=>{const c=st(n);return c&&c.d<=today();};
+const known=n=>{const c=st(n);return c&&c.b>=3;};
+function grade(n,ok){const c=st(n)||{b:0,d:0};c.b=ok?Math.min(5,c.b+1):0;c.d=today()+(ok?IV[c.b]:0);c.t=Date.now();ST.c[n]=c;save();}
+let HZD=null,hzP=null;
+function hz(){if(HZD)return Promise.resolve(HZD);if(!hzP)hzP=fetch("keys-hz.json").then(r=>r.json()).then(j=>HZD=j).catch(()=>{hzP=null;return null;});return hzP;}
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="zh-CN";u.rate=.8;const v=speechSynthesis.getVoices().filter(x=>/^zh[-_]CN/i.test(x.lang));if(v.length)u.voice=v.find(x=>/google|natural|online/i.test(x.name))||v[0];speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const V={st:"home",q:[],i:0,ok:0};
+const css=document.createElement("style");css.textContent=`
+.ky-hz{font-size:84px;font-weight:600;line-height:1.05;font-family:"Noto Serif SC","Songti SC","STSong",serif}
+.ky-var{font-size:15px;color:var(--muted)}.ky-var b{font-size:22px;color:var(--ink);font-weight:600;margin:0 3px}
+.ky-py{font-size:22px;color:var(--turq);font-weight:800}
+.ky-pad{width:170px;height:170px;margin:0 auto;border:1px dashed var(--line);border-radius:16px;background:var(--card)}
+.ky-ex{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.ky-ex span{background:var(--bg);border-radius:10px;padding:6px 10px;font-size:15px}.ky-ex b{font-size:22px;font-weight:600;margin-right:4px}
+.ky-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.ky-t{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 2px;display:grid;justify-items:center;gap:0;color:var(--ink)}
+.ky-t b{font-size:26px;font-weight:600;line-height:1.2}.ky-t small{font-size:11px;color:var(--muted)}.ky-t.ok{border-color:var(--turq);background:var(--turq-s)}.ky-t.lr{border-color:var(--gold)}
+.ky-chips{display:flex;flex-wrap:wrap;gap:6px}.ky-chips button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px}.ky-chips button.on{border-color:var(--blue);background:var(--blue-s);color:var(--blue)}
+.ky-bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.ky-bar i{display:block;height:100%;background:var(--turq)}
+.ky-hint{font-size:15px;color:var(--muted)}
+.ky-opt{font-size:40px!important;font-weight:600;padding:12px!important}
+`;document.head.appendChild(css);
+function R(){return $k("#kyRoot");}
+function counts(f){const ks=K.filter(f);return {all:ks.length,nw:ks.filter(k=>isNew(k[0])).length,due:ks.filter(k=>isDue(k[0])).length,kn:ks.filter(k=>known(k[0])).length};}
+function home(){const r=R();if(!r)return;V.st="home";const g=GROUPS.find(x=>x[0]===ST.g)||GROUPS[1];const c=counts(g[2]),tot=counts(()=>true);
+  const n=Math.min(10,c.due+c.nw)||10;
+  r.innerHTML=`<div class="card"><h2 style="margin:0 0 4px">🔑 214 ключей</h2><p class="muted" style="margin:0 0 10px;font-size:14px">Ключ — это картинка, из которой собраны иероглифы: 氵 вода, 木 дерево, 口 рот. Знаешь ключи — понимаешь смысл нового иероглифа ещё до словаря. Каждый день 10 карточек: сначала те, что пора повторить, потом новые.</p>
+   <div class="ky-bar"><i style="width:${tot.kn/2.14}%"></i></div><div class="muted" style="font-size:13px;margin-top:4px">Знаю хорошо: <b>${tot.kn}</b> из 214 · начато: ${214-tot.nw}${tot.due?` · пора повторить: ${tot.due}`:""}</div></div>
+   <div class="fc-sec">1. Какие ключи</div><div class="ky-chips">${GROUPS.map(x=>{const q=counts(x[2]);return `<button type="button" data-g="${x[0]}" class="${x[0]===g[0]?"on":""}">${x[1]} <small style="opacity:.7">${q.kn}/${q.all}</small></button>`;}).join("")}</div>
+   <div class="fc-sec">2. Как учим</div><div class="fc-modes" style="grid-template-columns:repeat(3,1fr)">${Object.entries(MODES).map(([m,[e,t,s]])=>`<button type="button" class="fc-md ${m===ST.m?"on":""}" data-m="${m}"><span>${e}</span><b>${t}</b><small>${s}</small></button>`).join("")}</div>
+   <button class="btn wide" type="button" id="kyGo">Начать: ${n} карточек ▸</button>
+   <div class="muted" style="text-align:center;font-size:13px">в этой группе: к повтору ${c.due} · новых ${c.nw} · знаю ${c.kn}</div>
+   <div class="fc-sec">Все ключи · нажми, чтобы открыть</div>
+   <div class="ky-grid">${K.filter(g[2]).map(k=>`<button type="button" class="ky-t ${known(k[0])?"ok":st(k[0])?"lr":""}" data-n="${k[0]}"><b>${E(main(k))}</b><small>${k[5]} ${E(k[4].split(",")[0])}</small></button>`).join("")}</div>`;
+  r.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ST.g=b.dataset.g;save();home();});
+  r.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ST.m=b.dataset.m;save();home();});
+  r.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>detail(+b.dataset.n));
+  $k("#kyGo").onclick=()=>begin(g[2]);}
+function begin(f){const ks=K.filter(f);let q=ks.filter(k=>isDue(k[0])).concat(ks.filter(k=>isNew(k[0])));q=q.slice(0,10);if(!q.length)q=shuf(ks).slice(0,10);
+  V.q=q;V.i=0;V.ok=0;card();}
+function backHTML(k){const o=others(k);return `<div class="ky-hz">${E(main(k))}</div>
+  ${o.length?`<div class="ky-var">${main(k)===k[1]?"другие формы":"полная форма и варианты"}: ${o.map(c=>`<b>${E(c)}</b>`).join("")}</div>`:""}
+  <div class="row" style="justify-content:center;gap:10px"><span class="ky-py">${E(k[3])}</span><button class="say sm" type="button" data-say="${E(main(k))}">🔊</button></div>
+  <div class="fc-ru">${k[5]} ${E(k[4])}</div>
+  <div class="fc-hint">🔑 ${E(k[7])}</div>
+  <div class="ky-ex">${k[8].split("|").map(s=>{const i=s.indexOf(" ");return `<span><b>${E(s.slice(0,i))}</b>${E(s.slice(i+1))}</span>`;}).join("")}</div>
+  <div class="muted" style="font-size:13px">ключ № ${k[0]} · черт: ${k[6]}</div>
+  <div class="ky-pad" id="kyPad"></div>
+  <div class="row" style="justify-content:center;gap:8px"><button class="btn ghost sm" type="button" id="kyAnim">👀 Порядок черт</button><button class="btn ghost sm" type="button" id="kyQuiz">✍️ Напиши сам</button></div>
+  <div class="muted" id="kyMsg" style="font-size:13px;min-height:1em"></div>`;}
+function bindBack(k){const r=R();r.querySelectorAll("[data-say]").forEach(b=>b.onclick=e=>{e.stopPropagation();say(b.dataset.say);});
+  const c=main(k);let W=null;
+  const mk=(o)=>hz().then(d=>{const pad=$k("#kyPad");if(!pad)return null;if(!d||!d[c]||typeof HanziWriter==="undefined"){pad.innerHTML=`<div class="ky-hz" style="display:grid;place-items:center;height:100%">${E(c)}</div>`;return null;}
+    pad.innerHTML="";return HanziWriter.create(pad,c,Object.assign({width:170,height:170,padding:12,strokeColor:"#1e4fa3",outlineColor:"rgba(150,150,150,.28)",drawingColor:"#e4573d",drawingWidth:16,charDataLoader:(ch,done)=>done(d[ch])},o));});
+  const anim=()=>mk({showCharacter:false,strokeAnimationSpeed:1.2,delayBetweenStrokes:200,strokeColor:"#e4573d"}).then(w=>{W=w;if(w)w.animateCharacter();});
+  const quiz=()=>mk({showCharacter:false,showOutline:true,showHintAfterMisses:2,highlightOnComplete:true}).then(w=>{W=w;if(w){$k("#kyMsg").textContent="Пиши пальцем по контуру, черта за чертой";w.quiz({onComplete:r=>{$k("#kyMsg").textContent=r.totalMistakes?"Готово! Ошибок: "+r.totalMistakes:"Без ошибок!";}});}});
+  const a=$k("#kyAnim"),q=$k("#kyQuiz");if(a)a.onclick=e=>{e.stopPropagation();anim();};if(q)q.onclick=e=>{e.stopPropagation();quiz();};
+  const pad=$k("#kyPad");if(pad)pad.onclick=e=>e.stopPropagation();
+  anim();}
+function frontHTML(k){const m=ST.m;
+  if(m==="back")return `<div class="ky-hz">${E(main(k))}</div><div class="muted">Что значит этот ключ и как читается?</div>`;
+  const pic=`<div class="fc-pic">${k[5]}</div><button type="button" class="linkb ky-hint" id="kyH">подсказка</button><div class="ky-hint" id="kyHt" hidden>${E(k[4])}</div>`;
+  if(m==="test"){const pool=shuf(K.filter(x=>x[0]!==k[0])).slice(0,3);const opts=shuf([k].concat(pool));
+    return pic+`<div class="muted">Какой это ключ?</div><div class="fc-opts">${opts.map(o=>`<button type="button" class="opt ky-opt" data-o="${o[0]}">${E(main(o))}</button>`).join("")}</div>`;}
+  return pic+`<div class="muted">Какой иероглиф-ключ это рисует? Вспомни и нарисуй в воздухе, потом переверни.</div>`;}
+function card(){const r=R(),k=V.q[V.i];if(!k){end();return;}V.st="front";
+  r.innerHTML=`<div class="fc-top"><button class="x" type="button" id="kyX" aria-label="Закрыть">✕</button><div class="prog"><i style="width:${V.i/V.q.length*100}%"></i></div><span class="muted">${V.i+1}/${V.q.length}</span></div>
+   <div class="fc-card" id="kyC"><div class="fc-face">${frontHTML(k)}</div></div><div class="fc-foot" id="kyF">${ST.m==="test"?"":`<button class="btn wide" type="button" id="kyFlip">Перевернуть ↻</button>`}</div>`;
+  $k("#kyX").onclick=home;
+  const h=$k("#kyH");if(h)h.onclick=e=>{e.stopPropagation();$k("#kyHt").hidden=false;h.hidden=true;};
+  if(ST.m==="test"){r.querySelectorAll("[data-o]").forEach(b=>b.onclick=e=>{e.stopPropagation();const ok=+b.dataset.o===k[0];
+      r.querySelectorAll("[data-o]").forEach(z=>{if(+z.dataset.o===k[0])z.classList.add("ok");else if(z===b)z.classList.add("bad");});
+      if(typeof chime==="function")try{chime(ok)}catch(_){}
+      setTimeout(()=>flip(ok),650);});}
+  else{$k("#kyFlip").onclick=()=>flip(null);$k("#kyC").onclick=()=>flip(null);}
+  if(ST.m==="back")say(main(k));}
+function flip(res){const k=V.q[V.i];V.st="back";
+  $k("#kyC").onclick=null;$k("#kyC").querySelector(".fc-face").innerHTML=backHTML(k);bindBack(k);say(main(k));
+  const F=$k("#kyF");
+  if(res===null){F.innerHTML=`<div class="fc-two"><button class="btn coral" type="button" id="kyNo">Не вспомнила</button><button class="btn" type="button" id="kyYes">Вспомнила ✓</button></div>`;
+    $k("#kyNo").onclick=()=>next(k,false);$k("#kyYes").onclick=()=>next(k,true);}
+  else{F.innerHTML=`<div class="fc-res" style="text-align:center;color:var(${res?"--turq":"--coral"})">${res?"Верно!":"Запомни этот ключ — он вернётся сегодня ещё раз"}</div><button class="btn wide" type="button" id="kyNext">Дальше ▸</button>`;
+    $k("#kyNext").onclick=()=>next(k,res);}}
+function next(k,ok){grade(k[0],ok);if(ok)V.ok++;else if(V.q.filter(x=>x===k).length<2)V.q.push(k);V.i++;card();}
+function end(){const r=R();V.st="end";r.innerHTML=`<div class="card" style="text-align:center;display:grid;gap:10px"><div style="font-size:64px">🎉</div><h2 style="margin:0">Готово!</h2><p class="muted" style="margin:0">Вспомнила с первого раза: ${V.ok} из ${V.q.length}. Ключи, которые не вспомнились, вернутся завтра.</p><button class="btn wide" type="button" id="kyHome">К ключам</button></div>`;
+  $k("#kyHome").onclick=home;if(typeof confetti==="function")try{confetti()}catch(e){}}
+function detail(n){const k=byN[n],r=R();V.st="detail";
+  r.innerHTML=`<div class="fc-top"><button class="x" type="button" id="kyX" aria-label="Назад">←</button><b>Ключ № ${n}</b><span></span></div>
+   <div class="fc-card" style="cursor:default"><div class="fc-face"><div class="fc-pic sm">${k[5]}</div>${backHTML(k)}</div></div>
+   <div class="fc-two"><button class="btn ghost" type="button" id="kyP">‹ Предыдущий</button><button class="btn ghost" type="button" id="kyN">Следующий ›</button></div>`;
+  $k("#kyX").onclick=home;$k("#kyP").onclick=()=>detail(n>1?n-1:214);$k("#kyN").onclick=()=>detail(n<214?n+1:1);bindBack(k);scrollTo(0,0);}
+function onShow(){if(V.st==="home"||!R().innerHTML)home();}
+document.querySelectorAll('#tabbar button[data-t="keys"]').forEach(b=>b.addEventListener("click",()=>setTimeout(onShow,0)));
+home();
+})();
+/* подсказки-переводы не показывать внутри «Ключей», чтобы не подсказывали ответ */
+(function(){const o=window.glTipAt;if(typeof o!=="function")return;window.glTipAt=function(h){if(h&&h.el&&h.el.closest&&h.el.closest("#kyRoot"))return;return o.apply(this,arguments);};})();
