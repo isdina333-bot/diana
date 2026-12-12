@@ -72,6 +72,20 @@ nav{grid-row:1;display:flex;align-items:stretch;border-bottom:1px solid var(--li
  .dother a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:14px;background:var(--zone);font-weight:700}
 }
 @media(min-width:820px){.dh,.dother{display:none}}
+
+/* меню: всегда светлое, у каждого раздела своя цветная подложка */
+#items .it{background:var(--ib);color:#1c2433;border:2px solid transparent}
+#items .it b{background:var(--ic);color:#fff}
+#items .it[aria-current=page]{background:var(--ib);color:#1c2433;border-color:var(--ic);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+@media(min-width:820px){#items{gap:6px}}
+@media(max-width:819px){
+ #items{background:#ffffff;color:#1c2433;gap:8px}
+ nav{background:#ffffff;color:#1c2433;border-bottom-color:#e6e9f2}
+ #cur{color:#1c2433}#gear,#gear b{color:#1c2433}
+ .dh{color:#1c2433}.dh button{background:#f1f3f9;color:#1c2433}
+ .dother{border-top-color:#e6e9f2}.dother a{background:#f1f3f9;color:#1c2433}
+ #items .it{min-height:58px}
+}
 #gate{position:fixed;inset:0;z-index:20;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px}
 #gate[hidden]{display:none}
 #gate form{width:100%;max-width:380px}
@@ -126,14 +140,14 @@ nav{grid-row:1;display:flex;align-items:stretch;border-bottom:1px solid var(--li
 <div id="toast" role="status"></div>
 <script>
 {
-const ITEMS=[{"k": "legend", "g": "Л", "s": "Легенда", "n": "Легенда Дианы"}, {"k": "finance", "g": "с", "s": "Финансы", "n": "Мои финансы"}, {"k": "health", "g": "З", "s": "Здоровье", "n": "Здоровье Дианы"}, {"k": "content", "g": "К", "s": "Контент", "n": "Контент Дианы"}, {"k": "diary", "g": "Д", "s": "Дневник", "n": "Дневник"}, {"k": "plan", "g": "П", "s": "План", "n": "План 2027"}];
+const ITEMS=[{"k": "legend", "g": "Л", "s": "Легенда", "n": "Легенда Дианы", "ic": "#b4236b", "ib": "#f8e3ee"}, {"k": "finance", "g": "с", "s": "Финансы", "n": "Мои финансы", "ic": "#1f9d55", "ib": "#dcf5e6"}, {"k": "health", "g": "З", "s": "Здоровье", "n": "Здоровье Дианы", "ic": "#e4573d", "ib": "#fde4de"}, {"k": "content", "g": "К", "s": "Контент", "n": "Контент Дианы", "ic": "#e07a1f", "ib": "#fdebd8"}, {"k": "diary", "g": "Д", "s": "Дневник", "n": "Дневник", "ic": "#7a3fb4", "ib": "#efe4f8"}, {"k": "plan", "g": "П", "s": "План", "n": "План 2027", "ic": "#1e5bd8", "ib": "#e3ecfd"}];
 const OTHER={"n": "Учёба", "d": "Английский, турецкий, китайский, корейский, экзамен, Турбо-мозг", "u": "../learn/"};
 const KEY='hub-life';
 const $=s=>document.querySelector(s);
 const ERR={'auth/invalid-credential':'Неверная почта или пароль','auth/wrong-password':'Неверный пароль','auth/user-not-found':'Такого аккаунта нет — нажми «Создать аккаунт»','auth/email-already-in-use':'Аккаунт уже есть — нажми «Войти»','auth/weak-password':'Пароль минимум 6 символов','auth/invalid-email':'Проверь почту','auth/network-request-failed':'Нет интернета','auth/too-many-requests':'Слишком много попыток, подожди пару минут'};
 const frames={};let cur=null,user=null,fb=null;
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
-$('#items').innerHTML=`<div class="dh">Жизнь<button type="button" id="mclose" aria-label="Закрыть меню">✕</button></div>`+ITEMS.map(i=>`<button class="it" data-k="${i.k}"><b style="${i.c?'color:'+i.c:''}">${i.g}</b><span class="s">${i.s}</span><span class="l">${i.n}</span></button>`).join('')+`<div class="dother"><a href="${OTHER.u}" target="_top"><span>↗</span>Перейти в «${OTHER.n}»</a></div>`;
+$('#items').innerHTML=`<div class="dh">Жизнь<button type="button" id="mclose" aria-label="Закрыть меню">✕</button></div>`+ITEMS.map(i=>`<button class="it" data-k="${i.k}" style="--ic:${i.ic};--ib:${i.ib}"><b>${i.g}</b><span class="s">${i.s}</span><span class="l">${i.n}</span></button>`).join('')+`<div class="dother"><a href="${OTHER.u}" target="_top"><span>↗</span>Перейти в «${OTHER.n}»</a></div>`;
 const menu=on=>document.body.classList.toggle('menu',on);
 $('#mbtn').onclick=()=>menu(true);$('#scrim').onclick=()=>menu(false);$('#mclose').onclick=()=>menu(false);
 function open(k){
@@ -142,7 +156,7 @@ function open(k){
   if(!frames[k]){const f=document.createElement('iframe');f.title=ITEMS.find(i=>i.k===k).n;f.src='../apps/'+k+'/index.html';f.setAttribute('allow','autoplay; microphone; clipboard-write');$('#stage').appendChild(f);frames[k]=f}
   for(const x in frames)frames[x].classList.toggle('on',x===k);
   document.querySelectorAll('#items .it').forEach(b=>b.dataset.k===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  {const I=ITEMS.find(i=>i.k===k);$('#cur').innerHTML=`<b>${I.g}</b><span>${I.n}</span>`;menu(false)}
+  {const I=ITEMS.find(i=>i.k===k);$('#cur').innerHTML=`<b style="background:${I.ic};color:#fff">${I.g}</b><span>${I.n}</span>`;menu(false)}
   if(location.hash!=='#'+k)history.replaceState(null,'','#'+k);
 }
 $('#items').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)open(b.dataset.k)});
