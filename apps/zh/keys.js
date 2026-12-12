@@ -52,13 +52,14 @@ function home(){const r=R();if(!r)return;V.st="home";const g=GROUPS.find(x=>x[0]
    <div class="fc-sec">1. Какие ключи</div><div class="ky-chips">${GROUPS.map(x=>{const q=counts(x[2]);return `<button type="button" data-g="${x[0]}" class="${x[0]===g[0]?"on":""}">${x[1]} <small style="opacity:.7">${q.kn}/${q.all}</small></button>`;}).join("")}</div>
    <div class="fc-sec">2. Как учим</div><div class="fc-modes" style="grid-template-columns:repeat(3,1fr)">${Object.entries(MODES).map(([m,[e,t,s]])=>`<button type="button" class="fc-md ${m===ST.m?"on":""}" data-m="${m}"><span>${e}</span><b>${t}</b><small>${s}</small></button>`).join("")}</div>
    <button class="btn wide" type="button" id="kyGo">Начать: ${n} карточек ▸</button>
+   <button class="btn blue wide" type="button" id="kyTab">📋 Таблица: все 214 на одном экране</button>
    <div class="muted" style="text-align:center;font-size:13px">в этой группе: к повтору ${c.due} · новых ${c.nw} · знаю ${c.kn}</div>
    <div class="fc-sec">Все ключи · нажми, чтобы открыть</div>
    <div class="ky-grid">${K.filter(g[2]).map(k=>`<button type="button" class="ky-t ${known(k[0])?"ok":st(k[0])?"lr":""}" data-n="${k[0]}"><b>${E(main(k))}</b><small>${k[5]} ${E(k[4].split(",")[0])}</small></button>`).join("")}</div>`;
   r.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ST.g=b.dataset.g;save();home();});
   r.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ST.m=b.dataset.m;save();home();});
-  r.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>detail(+b.dataset.n));
-  $k("#kyGo").onclick=()=>begin(g[2]);}
+  r.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>detail(+b.dataset.n,false));
+  $k("#kyGo").onclick=()=>begin(g[2]);$k("#kyTab").onclick=table;}
 function begin(f){const ks=K.filter(f);let q=ks.filter(k=>isDue(k[0])).concat(ks.filter(k=>isNew(k[0])));q=q.slice(0,10);if(!q.length)q=shuf(ks).slice(0,10);
   V.q=q;V.i=0;V.ok=0;card();}
 function backHTML(k){const o=others(k);return `<div class="ky-hz">${E(main(k))}</div>
@@ -107,11 +108,48 @@ function flip(res){const k=V.q[V.i];V.st="back";
 function next(k,ok){grade(k[0],ok);if(ok)V.ok++;else if(V.q.filter(x=>x===k).length<2)V.q.push(k);V.i++;card();}
 function end(){const r=R();V.st="end";r.innerHTML=`<div class="card" style="text-align:center;display:grid;gap:10px"><div style="font-size:64px">🎉</div><h2 style="margin:0">Готово!</h2><p class="muted" style="margin:0">Вспомнила с первого раза: ${V.ok} из ${V.q.length}. Ключи, которые не вспомнились, вернутся завтра.</p><button class="btn wide" type="button" id="kyHome">К ключам</button></div>`;
   $k("#kyHome").onclick=home;if(typeof confetti==="function")try{confetti()}catch(e){}}
-function detail(n){const k=byN[n],r=R();V.st="detail";
+function detail(n,fromT){const k=byN[n],r=R();V.st="detail";if(fromT!==undefined)V.fromT=fromT;
   r.innerHTML=`<div class="fc-top"><button class="x" type="button" id="kyX" aria-label="Назад">←</button><b>Ключ № ${n}</b><span></span></div>
    <div class="fc-card" style="cursor:default"><div class="fc-face"><div class="fc-pic sm">${k[5]}</div>${backHTML(k)}</div></div>
    <div class="fc-two"><button class="btn ghost" type="button" id="kyP">‹ Предыдущий</button><button class="btn ghost" type="button" id="kyN">Следующий ›</button></div>`;
-  $k("#kyX").onclick=home;$k("#kyP").onclick=()=>detail(n>1?n-1:214);$k("#kyN").onclick=()=>detail(n<214?n+1:1);bindBack(k);scrollTo(0,0);}
+  $k("#kyX").onclick=()=>{if(V.fromT){home();table();}else home();};$k("#kyP").onclick=()=>detail(n>1?n-1:214);$k("#kyN").onclick=()=>detail(n<214?n+1:1);bindBack(k);scrollTo(0,0);}
+/* Таблица: все 214 ключей на одном экране, как лист А4 */
+const tcss=document.createElement("style");tcss.textContent=`
+.kt{position:fixed;inset:0;z-index:60;background:var(--bg,#faf6ee);display:flex;flex-direction:column;padding:max(6px,env(safe-area-inset-top,0px)) 6px max(6px,env(safe-area-inset-bottom,0px))}
+.kt-h{display:flex;align-items:center;gap:6px;padding:2px 2px 6px}.kt-h b{flex:1;font-size:15px}
+.kt-h button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:5px 9px;font-weight:700;font-size:13px}
+.kt-h button.on{border-color:var(--blue);background:var(--blue-s);color:var(--blue)}
+.kt-g{flex:1;display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;align-content:stretch}
+.kt-c{background:var(--card);border:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;color:var(--ink);min-width:0;min-height:0;overflow:hidden}
+.kt-c i{position:absolute;top:1px;left:2px;font-style:normal;color:var(--muted);line-height:1}
+.kt-c b{font-weight:600;line-height:1;font-family:"Noto Serif SC","Songti SC","STSong",serif}
+.kt-c small{color:var(--muted);line-height:1.05;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 1px}
+.kt-c.s1{background:var(--card)}.kt-c.s2{background:var(--blue-s)}
+.kt-c.ok b{color:var(--turq)}
+.kt-leg{font-size:11px;color:var(--muted);padding-top:4px;text-align:center}
+@media print{@page{size:A4;margin:8mm}body>*:not(.kt){display:none!important}.kt{position:static;padding:0;background:#fff}.kt-h button{display:none}.kt-g{height:270mm;flex:none}.kt-c{background:#fff!important}.kt-c.s2{background:#eef2fa!important}.kt-c b,.kt-c small,.kt-c i{color:#000!important}}
+`;document.head.appendChild(tcss);
+let TM=(()=>{try{return localStorage.getItem("zh-keys-tm")||"char"}catch(e){return "char"}})();
+function table(){let el=$k("#kyT");if(!el){el=document.createElement("div");el.id="kyT";el.className="kt nogl";document.body.appendChild(el);}
+  document.body.style.overflow="hidden";
+  el.innerHTML=`<div class="kt-h"><button type="button" id="ktX">✕</button><b>214 ключей</b><button type="button" data-tm="char" class="${TM==="char"?"on":""}">字</button><button type="button" data-tm="py" class="${TM==="py"?"on":""}">+ пиньинь</button><button type="button" data-tm="ru" class="${TM==="ru"?"on":""}">+ смысл</button><button type="button" id="ktP">🖨</button></div>
+   <div class="kt-g" id="ktG"></div><div class="kt-leg">Цвет полосы — число черт (1, 2, 3 … 17). Зелёные — уже знаешь. Нажми на ключ, чтобы открыть карточку.</div>`;
+  const g=$k("#ktG");let band=0,prev=0;
+  g.innerHTML=K.map(k=>{if(k[6]!==prev){prev=k[6];band^=1;}const ru=k[4].split(",")[0];
+    return `<button type="button" class="kt-c s${band+1} ${known(k[0])?"ok":""}" data-n="${k[0]}" title="${E(k[3]+" — "+k[4])}"><i>${k[0]}</i><b>${E(main(k))}</b>${TM==="py"?`<small>${E(k[3])}</small>`:TM==="ru"?`<small>${E(ru)}</small>`:""}</button>`;}).join("");
+  const fit=()=>{const W=g.clientWidth,H=g.clientHeight;if(!W||!H)return;const extra=TM==="char"?0:1;let best=null;
+    for(let c=6;c<=40;c++){const r=Math.ceil(214/c),cw=W/c,ch=H/r;const fs=Math.min(cw*.72,ch*(extra?.5:.72));if(!best||fs>best.fs)best={c,r,fs,cw,ch};}
+    g.style.gridTemplateColumns=`repeat(${best.c},1fr)`;g.style.gridTemplateRows=`repeat(${best.r},1fr)`;
+    const sm=Math.max(7,Math.min(best.cw/ (TM==="ru"?6.2:5),best.ch*.22));
+    g.querySelectorAll(".kt-c").forEach(b=>{b.querySelector("b").style.fontSize=best.fs+"px";const s=b.querySelector("small");if(s)s.style.fontSize=sm+"px";b.querySelector("i").style.fontSize=Math.max(6,Math.min(10,best.ch*.16))+"px";});};
+  fit();requestAnimationFrame(fit);
+  const close=()=>{el.remove();document.body.style.overflow="";removeEventListener("resize",fit);};
+  addEventListener("resize",fit);
+  $k("#ktX").onclick=close;
+  el.querySelectorAll("[data-tm]").forEach(b=>b.onclick=()=>{TM=b.dataset.tm;try{localStorage.setItem("zh-keys-tm",TM)}catch(e){}removeEventListener("resize",fit);table();});
+  $k("#ktP").onclick=()=>{const m=TM;if(m==="char"){TM="ru";table();}setTimeout(()=>{window.print();if(m==="char"){TM=m;table();}},300);};
+  g.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{close();detail(+b.dataset.n,true);});}
+
 function onShow(){if(V.st==="home"||!R().innerHTML)home();}
 document.querySelectorAll('#tabbar button[data-t="keys"]').forEach(b=>b.addEventListener("click",()=>setTimeout(onShow,0)));
 home();
