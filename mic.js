@@ -99,12 +99,19 @@ function start(o){if(cur)return null;var lang=code(o.lang),S={o:o,stop:null,busy
   S.end=function(r){if(cur!==S)return;cur=null;ui.hide();o.onState&&o.onState("idle",r||"stopped");};
   if(SR&&navigator.onLine&&!srBad())srStart(S,lang);else whStart(S,lang);
   return S;}
+/* текст на нужном языке? (iPhone иногда в конце «переделывает» английскую фразу в русскую — такую замену не принимаем) */
+function scriptOK(t,lang){t=String(t||"");var cy=(t.match(/[а-яё]/gi)||[]).length,la=(t.match(/[a-zğüşöçıİ]/gi)||[]).length,han=(t.match(/[\u3400-\u9fff]/g)||[]).length,ko=(t.match(/[\uac00-\ud7af\u1100-\u11ff]/g)||[]).length,n=cy+la+han+ko;
+  if(!n)return true;if(lang==="ru")return cy>=n*.5;if(lang==="zh")return han>=n*.5;if(lang==="ko")return ko>=n*.5;return la>=n*.4;}
+function pickAlt(r,lang){for(var a=0;a<r.length;a++)if(scriptOK(r[a].transcript,lang))return r[a].transcript;return null;}
 function srStart(S,lang){var o=S.o,got=false,user=false,rec,end=S.end;
   try{rec=new SR();}catch(e){whStart(S,lang);return;}
-  rec.lang=BCP[lang]||lang;rec.continuous=!o.vad;rec.interimResults=true;rec.maxAlternatives=1;
-  var sent=0,t0=Date.now(),started=false,pend="";
+  rec.lang=BCP[lang]||lang;rec.continuous=!o.vad;rec.interimResults=true;rec.maxAlternatives=3;
+  var sent=0,t0=Date.now(),started=false,pend="",good="";
   rec.onstart=function(){if(!started){started=true;o.onState&&o.onState("listening");}ui.show(lang,"Говори…",false);};
-  rec.onresult=function(e){got=true;var tmp="";for(var i=sent;i<e.results.length;i++){var r=e.results[i];if(r.isFinal&&i===sent){o.onFinal&&o.onFinal(r[0].transcript);sent++;pend="";}else tmp+=r[0].transcript;}
+  rec.onresult=function(e){got=true;var tmp="";for(var i=sent;i<e.results.length;i++){var r=e.results[i];
+      if(r.isFinal&&i===sent){var f=pickAlt(r,lang);if(f==null)f=good||r[0].transcript;/* итог не на том языке — оставляем то, что уже было написано */
+        o.onFinal&&o.onFinal(f);sent++;pend="";good="";}else tmp+=(pickAlt(r,lang)||r[0].transcript);}
+    if(tmp&&scriptOK(tmp,lang))good=tmp;else if(tmp&&good)tmp=good;/* не даём тексту «перескочить» на другой язык */
     pend=tmp;o.onPartial&&o.onPartial(tmp);if(tmp)ui.text(tmp);};
   rec.onerror=function(e){var er=e.error;
     if(er==="not-allowed"){msg("Разреши доступ к микрофону: Настройки iPhone → Safari → Микрофон.");user=true;end("not_granted");return;}
