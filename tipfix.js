@@ -18,7 +18,7 @@ function init(){var t=document.getElementById("tip");if(!t||t.__fix)return;t.__f
   addEventListener("pointerup",function(){clearTimeout(ht);down=false;if(hold&&!t.hidden)arm(1500);hold=false;},true);
   addEventListener("pointercancel",function(){clearTimeout(ht);down=false;if(hold&&!t.hidden)arm(1500);hold=false;},true);
   /* после долгого нажатия слово не выбирается как ответ */
-  addEventListener("click",function(e){if(eatClick){eatClick=false;if(!t.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();}}},true);
+  addEventListener("click",function(e){if(window.__dgSynth)return;if(eatClick){eatClick=false;if(!t.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();}}},true);
   addEventListener("contextmenu",function(e){if(e.target.closest&&e.target.closest("button"))e.preventDefault();},true);
   new MutationObserver(function(){if(!t.hidden)arm(down&&hold?600000:1600);}).observe(t,{attributes:true,attributeFilter:["hidden"],childList:true,subtree:true,characterData:true});
 }
