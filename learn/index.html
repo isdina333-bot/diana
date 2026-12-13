@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Учёба">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#1240e0">
-<script src="../shim.js" data-app="hub"></script>
+<script src="../shim.js" data-app="hub"></script><script src="../mic.js"></script>
 <style>
 :root{color-scheme:light dark;--c:#1240e0;--bg:light-dark(#fff,#0c0f1a);--ink:light-dark(#0b0f1a,#eef1fb);--mut:light-dark(#5b6477,#98a2bb);--zone:light-dark(#f1f3f9,#161b2c);--line:light-dark(#e2e6f0,#242b42)}
 *{box-sizing:border-box;min-width:0}
@@ -184,6 +184,10 @@ $('#gear').onclick=()=>{
   <div class="cb"><button class="o" id="lkc">Сменить код</button>${LK.canBio?`<button class="o" id="lkb">${LK.get()&&LK.get().cred?'Отключить Face ID':'Включить Face ID'}</button>`:''}<button class="o" id="lkd">Блокировать: ${LK.delayTxt()}</button></div></div>`:''}
   <div class="row"><b>Работа без интернета</b><small>Скачай всё один раз по Wi‑Fi — уроки, озвучка и книги будут открываться без интернета.</small>
   <div class="cb"><button id="dl">Скачать всё для офлайна</button></div><div class="bar"><i id="dlb"></i></div><small id="dlm"></small></div>
+  ${user?`<div class="row"><b>🤖 ИИ-учитель</b><small id="aim">Проверяет твои предложения, письмо и разговор в уроках.</small>
+  <div class="cb" style="flex-wrap:wrap"><input class="in" id="aik" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставь ключ (AIza… или sk-ant-…)" data-nomic style="flex:1;min-width:200px;margin:0"><button id="ais">Сохранить</button></div></div>`:''}
+  <div class="row"><b>🎤 Голос без интернета</b><small>${window.__voiceReady&&__voiceReady()?'Готово ✓ Голосовой ввод работает и без интернета: русский, английский, турецкий, китайский, корейский.':'Скачай распознавание речи в телефон (≈140 МБ, один раз, по Wi‑Fi) — тогда 🎤 работает и без интернета.'}</small>
+  <div class="cb"><button id="vdl">${window.__voiceReady&&__voiceReady()?'Проверить ещё раз':'Скачать голос'}</button></div><div class="bar"><i id="vdb"></i></div><small id="vdm"></small></div>
   <div class="row"><b>${esc(OTHER.n)}</b><small>${esc(OTHER.d)}</small><div class="cb"><a href="${OTHER.u}" target="_top">Открыть «${esc(OTHER.n)}»</a></div></div>
   <div class="row"><b>Значок на телефоне</b><small>iPhone: Safari → «Поделиться» → «На экран „Домой“». Android: Chrome → ⋮ → «Добавить на главный экран».</small></div>
   <div class="cb"><button class="o" id="scl">Закрыть</button></div>`;
@@ -192,6 +196,13 @@ $('#gear').onclick=()=>{
   const so=card.querySelector('#sout');if(so)so.onclick=()=>fb.A.signOut(fb.auth).then(()=>{try{sessionStorage.removeItem('hub-skip')}catch(e){}location.reload()});
   const si=card.querySelector('#sin');if(si)si.onclick=()=>{sheet.classList.remove('on');$('#gate').hidden=false};
   card.querySelector('#dl').onclick=downloadAll;
+  const aim=card.querySelector('#aim');if(aim&&window.__AI)__AI.key().then(k=>{if(k)aim.textContent='Подключён ✓ Проверяет твои предложения, письмо и разговор в уроках.'});
+  const ais=card.querySelector('#ais');if(ais)ais.onclick=async()=>{const k=card.querySelector('#aik').value.trim();if(!/^(AIza|sk-ant-)/.test(k)){toast('Ключ должен начинаться с AIza… или sk-ant-…');return}
+    ais.disabled=true;try{const d=await claude.dbFor('_cfg');await d.doc('ai/key').set({k,ts:Date.now()});__AI.reset();const r=await __AI.json('Ответь JSON {"ok":true}');toast(r&&r.ok?'ИИ-учитель подключён ✓':'Ключ сохранён');
+      Object.values(frames).forEach(f=>{try{f.contentWindow.location.reload()}catch(e){}});$('#gear').onclick()}catch(e){toast(e&&e.status===400||e&&e.status===401||e&&e.status===403?'Ключ не подходит — проверь, что скопирован целиком':'Не получилось — проверь интернет')}ais.disabled=false};
+  card.querySelector('#vdl').onclick=()=>{const m=card.querySelector('#vdm'),b=card.querySelector('#vdb'),bt=card.querySelector('#vdl');if(!window.__voiceLoad){m.textContent='Обнови страницу и попробуй ещё раз';return}
+    bt.disabled=true;m.textContent='Скачиваю…';__voiceLoad((a,t)=>{if(t){b.style.width=Math.round(a/t*100)+'%';m.textContent=`Скачано ${(a/1048576).toFixed(0)} из ${(t/1048576).toFixed(0)} МБ`}})
+    .then(()=>{b.style.width='100%';m.textContent='Готово ✓ Голос работает без интернета';bt.disabled=false},()=>{m.textContent='Не получилось — проверь интернет';bt.disabled=false})};
   const lc=card.querySelector('#lkc');if(lc)lc.onclick=()=>{sheet.classList.remove('on');LK.setup(true)};
   const lb=card.querySelector('#lkb');if(lb)lb.onclick=async()=>{const c=LK.get();if(c.cred){c.cred=null;LK.save(c);toast('Face ID отключён')}else{await LK.bioReg()?toast('Face ID включён'):toast('Face ID не включился')}$('#gear').onclick()};
   const ld=card.querySelector('#lkd');if(ld)ld.onclick=()=>{const c=LK.get();const o=[0,60,300,900];c.delay=o[(o.indexOf(c.delay??60)+1)%o.length];LK.save(c);$('#gear').onclick()};

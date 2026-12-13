@@ -66,7 +66,28 @@ function mkdb(x,uid,app){
 }
 
 var dbP=null;
+/* ИИ-учитель: ключ хранится в облаке аккаунта (users/<uid>/apps/_cfg/ai/key), виден только владельцу.
+   Ключ Google AI Studio (AIza…) → Gemini, ключ Anthropic (sk-ant-…) → Claude. */
+var aiKeyP=null;
+function aiKey(){if(aiKeyP)return aiKeyP;
+  aiKeyP=FBX.ready.then(function(x){if(!x)return "";return FBX.user().then(function(u){if(!u)return "";return mkdb(x,u.uid,"_cfg").doc("ai/key").get().then(function(s){var d=s.data();return (d&&d.k)||""})})}).catch(function(){return ""});
+  aiKeyP.then(function(k){if(!k)aiKeyP=null});return aiKeyP}
+function parseJ(t){t=String(t||"").replace(/```(?:json)?/gi,"").trim();var a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf("}"),t.lastIndexOf("]"));if(a<0||b<a)throw{code:"err"};return JSON.parse(t.slice(a,b+1))}
+function aiJSON(prompt,opts){return aiKey().then(function(k){if(!k)throw{code:"nokey"};if(!navigator.onLine)throw{code:"offline"};
+  var p=prompt+"\n\nОтвет — только JSON, без пояснений и без ```.";
+  if(/^sk-ant-/.test(k))return fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:"claude-haiku-5-5",max_tokens:1500,temperature:.3,messages:[{role:"user",content:p}]})})
+    .then(function(r){if(r.status===429)throw{code:"rate_limited"};if(!r.ok)throw{code:"err",status:r.status};return r.json()}).then(function(j){return parseJ((j.content||[]).map(function(c){return c.text||""}).join(""))});
+  var models=["gemini-flash-latest","gemini-2.5-flash"];
+  function go(i){return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+models[i]+":generateContent?key="+encodeURIComponent(k),{method:"POST",headers:{"content-type":"application/json"},
+      body:JSON.stringify({contents:[{role:"user",parts:[{text:p}]}],generationConfig:{responseMimeType:"application/json",temperature:.3}})})
+    .then(function(r){if(r.status===429)throw{code:"rate_limited"};if(r.status===404&&i+1<models.length)return go(i+1);if(!r.ok)throw{code:"err",status:r.status};return r.json()})
+    .then(function(j){if(j&&j.candidates)return parseJ(((j.candidates[0]||{}).content||{parts:[]}).parts.map(function(x){return x.text||""}).join(""));return j})}
+  return go(0)})}
+window.__AI={json:aiJSON,key:aiKey,reset:function(){aiKeyP=null}};
 window.claude={use:function(name){
+  if(name==="dictation")return Promise.resolve(window.__dictation||null);
+  if(name==="sample")return aiKey().then(function(k){return k?{json:aiJSON}:null});
   if(name!=="db")return Promise.resolve(null);
   if(!dbP)dbP=FBX.ready.then(function(x){if(!x)return null;return FBX.user().then(function(u){return u?mkdb(x,u.uid,APP):null})});
   return dbP;

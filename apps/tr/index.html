@@ -681,7 +681,7 @@ function grade(k,ok){const c=S.srs[k]||{e:2.5,i:0,r:0,l:0,d:today()};
 function introduce(k){if(!S.srs[k]){S.srs[k]={e:2.5,i:1,r:1,l:0,d:addDays(today(),1)};bump("wd");}}
 
 /* ---------- ПУТЬ ---------- */
-function lessonOpen(idx){return idx===0||S.done[LESSONS[idx-1].id];}
+function lessonOpen(idx){const pv=LESSONS[idx-1];return idx===0||S.done[pv.id]||!!(S.tdSeen&&S.tdSeen[pv.id]);}
 function chOpen(ci){return ci===0||(S.book[ci-1]&&S.book[ci-1].done);}
 function todayPlan(){const l=L(),dn=due().length,curIdx=LESSONS.findIndex((x,i)=>!S.done[x.id]&&lessonOpen(i)),ch=BOOK.findIndex((b,ci)=>chOpen(ci)&&!(S.book[ci]&&S.book[ci].done));
   return [
@@ -1271,7 +1271,9 @@ const TD_DAYS=["воскресенье","понедельник","вторник
 MIC_F.tdW={long:1,add:1};
 function tdNum(){return Math.floor(Date.now()/864e5);}
 function tdS(){const d=today();if(!S.td||S.td.d!==d){
-   const li=LESSONS.findIndex((x,i)=>!S.done[x.id]&&lessonOpen(i));
+   /* новый день — новая тема: урок, который вчера уже начинали, не повторяем в плане (он остаётся в «Пути») */
+   const pv=S.td;if(pv&&pv.li>=0&&pv.d&&pv.d!==d){const pl=LESSONS[pv.li];const act=(S.log&&S.log[pv.d]&&S.log[pv.d].sec)||(pv.f&&Object.keys(pv.f).length);if(pl&&!S.done[pl.id]&&act){S.tdSeen=S.tdSeen||{};S.tdSeen[pl.id]=pv.d;}}
+   let li=LESSONS.findIndex(x=>!S.done[x.id]&&!(S.tdSeen&&S.tdSeen[x.id]));if(li<0)li=LESSONS.findIndex(x=>!S.done[x.id]);
    const ids=Object.keys(RULES);let rule=ids.find(id=>!(S.gram[id]>0));if(!rule)rule=ids.slice().sort((a,b)=>(S.gram[a]||0)-(S.gram[b]||0))[tdNum()%Math.min(3,ids.length)];
    const lrn=Object.keys(S.srs).filter(k=>byKey[k]);
    const lw=lrn.length>=4?shuffle(lrn).slice(0,8):(li>=0?LESSONS[li].keys.slice(0,6):CORE.slice(0,6).map(x=>x.k));
@@ -1617,5 +1619,5 @@ try{const t=localStorage.getItem("tr-tab");if(t&&t!=="path")showTab(t);}catch(e)
 })();
 </script>
 
-<script src="abc-data.js"></script><script src="abc.js"></script>
+<script src="abc-data.js"></script><script src="abc.js"></script><script src="../../tipfix.js"></script><script src="../../rulechat.js"></script>
 </body></html>
