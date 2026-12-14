@@ -87,13 +87,13 @@ function aiOnline(){if(navigator.onLine)return Promise.resolve();aiNote("Нет 
 function aiJSON(prompt,opts){var p=prompt+"\n\nОтвет — только JSON, без пояснений и без ```.";var ck=aiHash(p),hit=aiCache(ck);
   if(hit!==undefined)return Promise.resolve(hit);
   return aiKey().then(function(k){if(!k)throw{code:"nokey"};
-  var ant=/^sk-ant-/.test(k),models=ant?["claude-haiku-5-5"]:["gemini-flash-lite-latest","gemini-flash-latest"],noThink={},t0=Date.now(),round=0,last=0;
+  var ant=/^sk-ant-/.test(k),models=ant?["claude-haiku-5-5"]:(opts&&opts.smart?["gemini-flash-latest","gemini-flash-lite-latest"]:["gemini-flash-lite-latest","gemini-flash-latest"]),noThink={},t0=Date.now(),round=0,last=0;
   function call(m){
     if(ant)return fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
       body:JSON.stringify({model:m,max_tokens:1500,temperature:.3,messages:[{role:"user",content:p}]})}).then(function(r){last=r.status;if(!r.ok)throw{st:r.status};return r.json()})
       .then(function(j){return parseJ((j.content||[]).map(function(c){return c.text||""}).join(""))});
     var gc={responseMimeType:"application/json",temperature:.3};if(!noThink[m])gc.thinkingConfig={thinkingLevel:"low"};
-    var ac=typeof AbortController!=="undefined"?new AbortController():null,tm=ac&&setTimeout(function(){ac.abort()},/lite/.test(m)?25000:35000);
+    var ac=typeof AbortController!=="undefined"?new AbortController():null,tm=ac&&setTimeout(function(){ac.abort()},/lite/.test(m)?25000:(opts&&opts.smart?90000:35000));
     return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent?key="+encodeURIComponent(k),{method:"POST",headers:{"content-type":"application/json"},signal:ac?ac.signal:undefined,
       body:JSON.stringify({contents:[{role:"user",parts:[{text:p}]}],generationConfig:gc})})
       .then(function(r){clearTimeout(tm);last=r.status;if(r.status===400&&!noThink[m])return r.text().then(function(t){if(/api.?key/i.test(t))throw{st:400,key:1};noThink[m]=1;return call(m).then(function(v){return {__done:v}})});if(!r.ok)throw{st:r.status};return r.json()},function(e){clearTimeout(tm);last=last||408;throw{st:408}})

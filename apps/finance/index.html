@@ -16,6 +16,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#eef1fb);--mut:light-dark(#5b6477,#98a2bb);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#dbe2f5,#232b45);--co:#1240e0;--co2:light-dark(#1240e0,#7d9bff);--in:light-dark(#0f8a46,#3ddc84);--out:light-dark(#d12f4a,#ff6b81);--warn:light-dark(#b45309,#fbbf24)}
+ @supports not (color:light-dark(#000,#fff)){:root{--bg:#ffffff;--ink:#0b0f1a;--mut:#5b6477;--zone:#eef2ff;--line:#dbe2f5;--co2:#1240e0;--in:#0f8a46;--out:#d12f4a;--warn:#b45309}}
+.sheet .card{background:#fff!important;color:#0b0f1a!important;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+.sheet .card input,.sheet .card select,.sheet .card textarea{background:#f4f6fb!important;color:#0b0f1a!important;border-color:#cfd7ea!important}
+.sheet .card button:not([style*=background]){color:inherit}
+.trio button{all:unset;box-sizing:border-box;display:block;background:rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;cursor:pointer;position:relative}
+.trio button:active{background:rgba(255,255,255,.28)}
+.trio button i{position:absolute;right:10px;top:8px;font-style:normal;font-size:20px;font-weight:700;opacity:.9}
+.stats button{all:unset;box-sizing:border-box;display:block;cursor:pointer}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -165,7 +173,7 @@ function head(){
   const bk=Object.keys(bal);
   const balTxt=bk.length?bk.map(c=>(bal[c]<0?'−':'')+fmt(Math.abs(bal[c]),c)).join(' · '):'0 '+ls.get('fd-cur','сом');
   $('#head').innerHTML=`<div class="big"><small>Остаток за ${esc(MN[M].toLowerCase())}</small><div class="num">${esc(balTxt)}</div></div>
-  <div class="trio"><div><small>Заработала</small><b>${esc(multi(inc))}</b></div><div><small>Потратила</small><b>${esc(multi(out))}</b></div></div>`;
+  <div class="trio"><button type="button" data-add="in" aria-label="Добавить доход"><i>＋</i><small>Заработала</small><b>${esc(multi(inc))}</b></button><button type="button" data-add="out" aria-label="Добавить расход"><i>＋</i><small>Потратила</small><b>${esc(multi(out))}</b></button></div>`;
 }
 
 /* ---------- вкладка Деньги ---------- */
@@ -251,7 +259,7 @@ function rep(){
   const ti=mi.reduce((a,b)=>a+b,0),to=mo.reduce((a,b)=>a+b,0),act=mo.filter(x=>x).length||1,mx=Math.max(1,...mi,...mo);
   let h=`<h2>${Y} год</h2>`;
   if(used.length>1)h+=`<div class="seg" role="group" aria-label="Валюта">${used.map(c=>`<button data-rc="${esc(c)}" aria-pressed="${c===rc}">${esc(c)}</button>`).join('')}</div><p></p>`;
-  h+=`<div class="stats"><div><small>Заработала</small><b class="pos">${esc(fmt(ti,rc))}</b></div><div><small>Потратила</small><b class="neg">${esc(fmt(to,rc))}</b></div>
+  h+=`<div class="stats"><button type="button" data-add="in"><small>Заработала ＋</small><b class="pos">${esc(fmt(ti,rc))}</b></button><button type="button" data-add="out"><small>Потратила ＋</small><b class="neg">${esc(fmt(to,rc))}</b></button>
   <div><small>Осталось</small><b>${ti-to<0?'−':''}${esc(fmt(Math.abs(ti-to),rc))}</b></div><div><small>Средний расход в месяц</small><b>${esc(fmt(Math.round(to/act),rc))}</b></div></div>
   <h2>По месяцам</h2><div class="zone"><div class="leg"><span><i style="background:var(--in)"></i>доход</span><span><i style="background:var(--out)"></i>расход</span></div><div class="months">
   ${MS.map((n,i)=>`<div class="mrow" title="${MN[i]}: +${fmt(mi[i],rc)} / −${fmt(mo[i],rc)}"><span>${n}</span><div class="bb"><i class="a" style="width:${mi[i]/mx*100}%"></i><i class="b" style="width:${mo[i]/mx*100}%"></i></div></div>`).join('')}</div></div>`;
@@ -300,8 +308,8 @@ card.addEventListener('click',e=>{const b=e.target.closest('.chips button');if(!
 const pick=g=>{const b=card.querySelector(`[data-g="${g}"] [aria-pressed=true]`);return b?b.dataset.v:''};
 const num=v=>parseFloat(String(v).replace(/\s/g,'').replace(',','.'));
 
-function opForm(o){
-  const ed=!!o;o=o||{type:'out',cur:ls.get('fd-cur','сом'),cat:'',date:today()};
+function opForm(o,pt){
+  const ed=!!o;o=o||{type:pt||'out',cur:ls.get('fd-cur','сом'),cat:'',date:today()};
   let type=o.type==='in'?'Доход':'Расход';
   const draw=()=>{
     const cats=type==='Доход'?CIN:COUT;const cat=cats.includes(o.cat)?o.cat:cats[0];
@@ -392,6 +400,7 @@ $('#prev').onclick=()=>{M--;if(M<0){M=11;Y--}render()};
 $('#next').onclick=()=>{M++;if(M>11){M=0;Y++}render()};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;ls.set('fd-tab',tab);q='';render();scrollTo(0,0)});
 $('#fab').onclick=()=>{if(!store){status('Ещё подключаюсь, подожди пару секунд…');return}tab==='plans'?planForm():opForm()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;if(!store){status('Ещё подключаюсь, подожди пару секунд…');return}opForm(null,b.dataset.add);setTimeout(()=>{const f=card.querySelector('#fsum');if(f)f.focus()},80)});
 
 render();
 

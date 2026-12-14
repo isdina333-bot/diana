@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<script src="../../shim.js" data-app="facts"></script><script src="../../mic.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Интересные факты</title>
+<style>
+/* 30 фактов в день: страны, история, география, писатели, музыка, психология, мозг, тело, растения, космос. */
+:root{--bg:#f3f6fb;--card:#fff;--ink:#141a2b;--muted:#5d677d;--line:#e1e7f2;--acc:#0f7d8c;--acc-s:#dff4f6;--gold:#c98a14;--gold-s:#fbf0d6;--ok:#1f9d55}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+main{max-width:680px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px 80px;display:grid;gap:12px}
+.cover{background:linear-gradient(150deg,#0f7d8c,#173a7a 75%);color:#fff;border-radius:22px;padding:20px;display:grid;gap:6px}
+.cover h1{margin:0;font-size:26px}.cover .sm{color:#d5ecf3;font-size:14px}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden}.bar i{display:block;height:100%;background:#ffd36a;border-radius:9px;transition:width .4s}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:0;z-index:5}
+.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:9px 4px;font-weight:800;font-size:13.5px;color:var(--muted)}
+.tabs button.on{background:var(--acc);color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.chips button{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 11px;font-size:13.5px;font-weight:700}
+.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px}
+.f{display:grid;gap:6px;position:relative}.f.rd{opacity:.72}
+.f .h{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:800;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.f .n{margin-left:auto;color:var(--muted);font-weight:700}
+.f b.t{font-size:18px;line-height:1.3}.f p{margin:0;font-size:16px;color:#2a3246}
+.f .act{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.f .act button{border:0;border-radius:10px;padding:7px 11px;font-weight:700;font-size:13.5px;background:var(--acc-s);color:var(--acc)}
+.f .act button.on{background:var(--gold-s);color:#8a5a00}
+.f .q{background:#f4f6fb;border-radius:12px;padding:8px 11px;font-size:14.5px}
+.btn{border:0;border-radius:14px;padding:12px 16px;font-weight:800;background:var(--acc);color:#fff}
+.btn.g{background:var(--card);color:var(--ink);border:2px solid var(--line)}.btn:disabled{opacity:.55}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row .btn{flex:1}
+.muted{color:var(--muted)}.sm{font-size:14px}
+.qz{display:grid;gap:10px}.qz .opt{display:grid;gap:8px}.qz .opt button{text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:11px 13px;font-weight:600}
+.qz .opt button.ok{border-color:var(--ok);background:#e9f8ee}.qz .opt button.no{border-color:#d9534f;background:#fdecec}
+.wait{display:flex;gap:10px;align-items:center}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--acc-s);border-top-color:var(--acc);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+</style></head><body><main>
+<div class="cover"><div class="sm">каждый день — 30 новых</div><h1>Интересные факты</h1><div class="sm" id="cvTxt">Страны, история, писатели, музыка, мозг, тело, растения и космос</div><div class="bar"><i id="cvBar" style="width:0"></i></div></div>
+<div class="tabs" id="tabs"><button data-v="today" class="on" type="button">🌍 Сегодня</button><button data-v="quiz" type="button">🧠 Проверь себя</button><button data-v="fav" type="button">★ Избранное</button><button data-v="arch" type="button">📅 Архив</button></div>
+<div id="view" style="display:grid;gap:12px"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dkey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const CATS=[["all","Все"],["Страны","🗺 Страны"],["История","🏛 История"],["География","🌋 География"],["Писатели","📚 Писатели"],["Музыка","🎻 Музыка"],["Школа","🎓 Школа"],["Психология","🧩 Психология"],["Мозг","🧠 Мозг"],["Тело","💪 Тело"],["Природа","🌿 Природа"],["Космос","🚀 Космос"],["Люди","👤 Люди"]];
+/* стартовый набор — достоверные общеизвестные факты; работает и без ИИ */
+const SEED=[
+["Страны","🇨🇦","У Канады самая длинная береговая линия в мире","Если пройти вдоль всех берегов Канады, включая острова, получится больше 200 тысяч километров — это больше, чем у любой другой страны.","У какой страны самая длинная береговая линия?","Канада"],
+["Страны","🇻🇦","Ватикан — самое маленькое государство мира","Его площадь меньше половины квадратного километра. Ватикан целиком находится внутри Рима, у него своя почта, флаг и даже своя охрана — швейцарская гвардия.","Какое государство самое маленькое в мире?","Ватикан"],
+["Страны","🇧🇴","У Боливии две столицы","Конституционная столица — Сукре, а правительство работает в Ла-Пасе. Ла-Пас — одна из самых высокогорных столиц мира.","Сколько столиц у Боливии?","Две: Сукре и Ла-Пас"],
+["Страны","🇲🇳","Монголия — самая малонаселённая независимая страна по плотности","На огромной территории живёт совсем немного людей, и почти половина из них — в столице Улан-Баторе.","Какая независимая страна самая малонаселённая по плотности?","Монголия"],
+["География","🏔","Кыргызстан почти целиком — горы","Около 90 процентов территории Кыргызстана занимают горы, а самые высокие вершины Тянь-Шаня поднимаются выше 7 километров.","Какая часть Кыргызстана покрыта горами?","Около 90%"],
+["География","🌊","Иссык-Куль не замерзает даже зимой","Озеро солоноватое и очень глубокое, поэтому даже в морозы оно не покрывается льдом. Отсюда и название — «горячее озеро».","Как переводится «Иссык-Куль»?","«Горячее озеро»"],
+["География","🌐","Самая глубокая точка океана — почти 11 километров","Марианская впадина в Тихом океане так глубока, что если опустить туда Эверест, над его вершиной останется ещё больше двух километров воды.","Как называется самое глубокое место океана?","Марианская впадина"],
+["География","❄️","Самая большая пустыня мира — Антарктида","Пустыня — это место, где выпадает очень мало осадков, а не обязательно песок и жара. Поэтому ледяная Антарктида — крупнейшая пустыня, а Сахара — крупнейшая жаркая.","Какая пустыня самая большая в мире?","Антарктида"],
+["География","💧","В Байкале около пятой части пресной воды озёр и рек планеты","Байкал — самое глубокое озеро на Земле, его глубина больше полутора километров. Воды в нём больше, чем во всех Великих озёрах Северной Америки вместе.","Какое озеро самое глубокое на Земле?","Байкал"],
+["История","🏺","Клеопатра жила ближе к нам, чем к строителям пирамиды Хеопса","Великую пирамиду построили примерно за 2500 лет до Клеопатры, а от Клеопатры до высадки на Луну прошло около 2000 лет.","Кто жил ближе ко времени высадки на Луну: Клеопатра или строители пирамиды Хеопса?","Клеопатра"],
+["История","🎓","Оксфордский университет старше империи ацтеков","В Оксфорде учили уже в конце XI века, а столицу ацтеков Теночтитлан основали только в XIV веке.","Что старше: Оксфорд или империя ацтеков?","Оксфорд"],
+["История","🧱","Великую Китайскую стену строили около двух тысяч лет","Её возводили и перестраивали разные династии — от древних царств до династии Мин. Поэтому это не одна стена, а много стен разных эпох.","Какая династия построила самые известные участки Великой стены?","Мин"],
+["История","🎩","Наполеон не был маленького роста","Его рост был около 169 сантиметров — обычный для француза того времени. Миф родился из-за путаницы французских и английских дюймов и карикатур.","Почему Наполеона считают низким?","Из-за путаницы мер длины и карикатур"],
+["Писатели","📖","Толстой писал «Войну и мир» около шести лет","Роман создавался с 1863 по 1869 год. Жена писателя Софья Андреевна много раз переписывала черновики от руки.","Сколько лет Толстой писал «Войну и мир»?","Около 6 лет"],
+["Писатели","🔎","Агата Кристи — самая издаваемая писательница в истории","Её детективы разошлись тиражом в миллиарды экземпляров. Больше продаются, по оценкам, только Библия и Шекспир.","Кто самая издаваемая писательница в мире?","Агата Кристи"],
+["Писатели","🏔","Книги Чингиза Айтматова переведены на огромное число языков","Кыргызский писатель — автор «Джамили», «Белого парохода» и «И дольше века длится день». Его книги читают по всему миру.","Назови повесть Айтматова о любви, которую Луи Арагон назвал прекраснейшей.","«Джамиля»"],
+["Писатели","✒️","Шекспир подарил английскому языку сотни слов","Многие слова и выражения впервые встречаются именно в его пьесах, и англичане до сих пор говорят ими каждый день.","Какой драматург ввёл в английский язык сотни слов?","Шекспир"],
+["Музыка","🎼","Бетховен написал Девятую симфонию почти полностью глухим","На премьере он не услышал аплодисментов — певица развернула его к залу, чтобы он увидел, как публика хлопает.","Какую симфонию Бетховен написал, будучи почти глухим?","Девятую"],
+["Музыка","🎹","Моцарт начал сочинять в пять лет","В шесть лет он уже выступал перед королевскими дворами Европы, а за жизнь написал более 600 произведений.","Во сколько лет Моцарт начал сочинять музыку?","В 5 лет"],
+["Музыка","🍂","«Времена года» Вивальди — это четыре скрипичных концерта","Каждый концерт — одно время года. К ним Вивальди даже приложил стихи, в которых описано, что «происходит» в музыке: гроза, птицы, лёд.","Сколько концертов в «Временах года» Вивальди?","Четыре"],
+["Музыка","🩰","Чайковский написал три самых знаменитых балета мира","«Лебединое озеро», «Спящая красавица» и «Щелкунчик» — все три его. «Щелкунчик» стал главной новогодней музыкой планеты.","Какой балет Чайковского звучит каждый Новый год?","«Щелкунчик»"],
+["Психология","📝","Незаконченные дела помнятся лучше законченных","Это эффект Зейгарник: мозг держит открытые задачи «в памяти». Поэтому полезно записывать дела — голове становится легче.","Как называется эффект, при котором мы лучше помним незаконченные дела?","Эффект Зейгарник"],
+["Психология","🔁","Привычка формируется в среднем за 66 дней, а не за 21","В исследовании Филиппы Лалли срок у людей был очень разным — от 18 до 254 дней. Главное — повторять каждый день, даже понемногу.","Сколько дней в среднем нужно для привычки по исследованию Лалли?","Около 66"],
+["Мозг","⚡","Мозг весит около 2% тела, а тратит около 20% энергии","Даже во сне мозг работает почти без остановки. Поэтому сон и еда так сильно влияют на внимание и память.","Сколько энергии тела тратит мозг?","Около 20%"],
+["Тело","🦴","У новорождённого около 300 костей, а у взрослого — 206","Пока ребёнок растёт, многие кости срастаются друг с другом — например, кости черепа.","Сколько костей у взрослого человека?","206"],
+["Тело","👂","Самая маленькая кость человека — стремечко в ухе","Она размером с рисовое зерно и помогает передавать звук во внутреннее ухо.","Как называется самая маленькая кость?","Стремечко"],
+["Тело","🧴","Кожа — самый большой орган человека","У взрослого она весит несколько килограммов и полностью обновляется примерно за месяц.","Какой орган у человека самый большой?","Кожа"],
+["Природа","🎋","Бамбук может вырасти почти на метр за сутки","Некоторые виды бамбука растут так быстро, что рост можно заметить почти на глаз. Это одно из самых быстрорастущих растений Земли.","Какое растение может вырасти почти на метр за сутки?","Бамбук"],
+["Природа","🐙","У осьминога три сердца и голубая кровь","Два сердца гонят кровь через жабры, третье — по телу. Голубой цвет крови даёт медь вместо железа.","Сколько сердец у осьминога?","Три"],
+["Космос","🪐","День на Венере длиннее её года","Венера крутится вокруг своей оси очень медленно — и делает это дольше, чем облетает Солнце.","На какой планете день длиннее года?","Венера"],
+["Космос","☀️","Свет Солнца летит до нас около 8 минут","Поэтому мы видим Солнце таким, каким оно было 8 минут назад.","Сколько летит свет от Солнца до Земли?","Около 8 минут"],
+["Школа","♨️","В горах вода закипает при более низкой температуре","Чем выше, тем ниже давление воздуха, и вода кипит раньше 100 градусов. Поэтому высоко в горах мясо варится дольше.","Почему в горах еда варится дольше?","Вода кипит при более низкой температуре"]
+].map(([cat,e,t,d,q,a])=>({cat,e,t,d,q,a}));
+let DB=null,ST={days:{},fav:{},read:{},quiz:{ok:0,n:0}},V="today",CAT="all",DAY=dkey(),busy=false;
+try{const c=JSON.parse(localStorage.getItem("facts-cache")||"null");if(c)ST=Object.assign(ST,c);}catch(e){}
+function cache(){const ks=Object.keys(ST.days).sort();if(ks.length>21)ks.slice(0,ks.length-21).forEach(k=>delete ST.days[k]);try{localStorage.setItem("facts-cache",JSON.stringify(ST))}catch(e){}}
+function saveDay(d){cache();if(DB)try{DB.doc("days/"+d).set({items:ST.days[d],ts:Date.now()})}catch(e){}}
+function saveMeta(){cache();if(DB)try{DB.doc("meta/main").set({fav:ST.fav,read:ST.read,quiz:ST.quiz,ts:Date.now()})}catch(e){}}
+async function getAI(){let ai=null;try{ai=window.claude&&await claude.use("sample");}catch(e){}return ai||window.__AI||null;}
+function seen(){const all=[];Object.values(ST.days).forEach(a=>(a||[]).forEach(f=>all.push(f.t)));return all.slice(-160);}
+async function gen(){if(busy)return;busy=true;draw();
+  const ai=await getAI();let out=[];
+  const groups=[["Страны","История","География","Писатели","Музыка","Люди","Школа"],["Психология","Мозг","Тело","Природа","Космос","Школа","Страны","История"]];
+  if(ai){for(const g of groups){try{const r=await ai.json(`Ты — увлекательный рассказчик и эрудит. Дай 15 новых удивительных фактов для взрослой девушки 24 лет из Бишкека (турагент, любит путешествия, учит языки, интересуется историей и классической музыкой).
+Категории (распредели примерно поровну): ${g.join(", ")}. «Школа» — факты из школьных предметов (физика, химия, биология, литература), которые многие забыли. «Музыка» — классическая музыка и композиторы. «Писатели» — писатели и книги разных стран. «Страны» — интересное о странах и городах мира (иногда Центральная Азия). «Люди» — удивительные люди и изобретатели.
+Только ДОСТОВЕРНЫЕ факты, которые есть в энциклопедиях и учебниках. Не пиши факт, если сомневаешься хоть немного — лучше известный и точный, чем редкий и сомнительный. Если не уверен в точной цифре — не пиши цифру. Никаких мифов и «исторических анекдотов» (или разоблачай миф явно).
+Не повторяй эти факты: ${seen().join(" | ").slice(0,3500)||"(пока нет)"}.
+Пиши по-русски, просто и живо, как подруге. Ответ строго JSON: {"f":[{"cat":"одна из категорий выше","e":"1 эмодзи","t":"заголовок-факт до 12 слов","d":"2–3 предложения: подробности и почему это удивительно","q":"вопрос для самопроверки","a":"короткий ответ"}]}`,{smart:1});
+      (Array.isArray(r.f)?r.f:[]).filter(x=>x&&x.t&&x.d).forEach(x=>out.push({cat:String(x.cat||"Люди"),e:String(x.e||"✨"),t:String(x.t),d:String(x.d),q:String(x.q||""),a:String(x.a||"")}));}catch(e){}}}
+  if(out.length<10){const used=new Set(seen());const pool=SEED.filter(f=>!used.has(f.t));out=out.concat((pool.length?pool:SEED).slice(0,30-out.length));}
+  ST.days[DAY]=out.slice(0,30);saveDay(DAY);busy=false;draw();}
+function today(){return ST.days[DAY]||[];}
+function progress(){const L=today(),n=L.filter((f,i)=>ST.read[DAY+":"+i]).length;$("#cvBar").style.width=(L.length?n/L.length*100:0)+"%";$("#cvTxt").textContent=L.length?`Сегодня ${L.length} фактов · прочитано ${n} из ${L.length}`:"Страны, история, писатели, музыка, мозг, тело, растения и космос";}
+/* озвучка по-русски */
+let speakQ=[],speaking=false;
+function voice(){const v=speechSynthesis.getVoices().filter(x=>/^ru/i.test(x.lang));return v.find(x=>/milena|google|natural|online|yuri|svetlana/i.test(x.name))||v[0]||null;}
+function speak(txt,onend){try{const u=new SpeechSynthesisUtterance(txt);u.lang="ru-RU";u.rate=1;const v=voice();if(v)u.voice=v;u.onend=onend||null;u.onerror=onend||null;speechSynthesis.speak(u);}catch(e){if(onend)onend();}}
+function stopAll(){speakQ=[];speaking=false;try{speechSynthesis.cancel()}catch(e){}draw();}
+function playAll(from){const L=view();speakQ=L.slice(from||0);speaking=true;draw();next();}
+function next(){if(!speaking||!speakQ.length){speaking=false;draw();return;}const [f,i]=speakQ.shift();ST.read[DAY+":"+i]=1;saveMeta();progress();
+  const el=document.querySelector(`[data-fi="${i}"]`);if(el)el.scrollIntoView({block:"center",behavior:"smooth"});speak(f.t+". "+f.d,()=>setTimeout(next,500));}
+function view(){return today().map((f,i)=>[f,i]).filter(([f])=>CAT==="all"||f.cat===CAT);}
+function factHTML(f,i,d){const k=d+":"+i;return `<div class="card f ${ST.read[k]?"rd":""}" data-fi="${i}"><div class="h"><span>${E(f.e)} ${E(f.cat)}</span><span class="n">${i+1}</span></div><b class="t">${E(f.t)}</b><p>${E(f.d)}</p>
+  <div class="act"><button type="button" data-say="${i}" data-d="${d}">🔊 Рассказать</button><button type="button" data-fav="${i}" data-d="${d}" class="${ST.fav[k]?"on":""}">${ST.fav[k]?"★ В избранном":"☆ Запомнить"}</button>${f.q?`<button type="button" data-q="${i}">❓ Вопрос</button>`:""}</div>
+  ${f.q?`<div class="q" id="q${i}" hidden><b>${E(f.q)}</b><br><span class="muted">Ответ: </span><span style="filter:blur(5px);cursor:pointer" onclick="this.style.filter='none'">${E(f.a)}</span></div>`:""}</div>`;}
+function draw(){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===V));progress();const el=$("#view");
+  if(V==="today"){const L=today();
+    if(!L.length){el.innerHTML=busy?`<div class="card wait"><div class="spin"></div><div>Собираю и проверяю 30 новых фактов со всего мира… обычно до минуты</div></div>`:`<div class="card" style="display:grid;gap:10px"><b>Сегодняшние факты ещё не готовы</b><button class="btn" type="button" id="gen">Получить 30 фактов</button></div>`;
+      const g=$("#gen");if(g)g.onclick=gen;return;}
+    el.innerHTML=`<div class="chips">${CATS.filter(([k])=>k==="all"||L.some(f=>f.cat===k)).map(([k,n])=>`<button type="button" data-c="${k}" class="${CAT===k?"on":""}">${n}</button>`).join("")}</div>
+     <div class="row">${speaking?`<button class="btn g" type="button" id="stop">⏹ Остановить рассказ</button>`:`<button class="btn" type="button" id="all">▶ Расскажи мне все подряд</button>`}</div>
+     ${view().map(([f,i])=>factHTML(f,i,DAY)).join("")}
+     <div class="card sm muted">Завтра здесь будут 30 новых фактов. Понравившиеся — в «★ Избранное», а во вкладке «🧠 Проверь себя» — вопросы по прочитанному.</div>`;
+    el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{CAT=b.dataset.c;draw();});
+    const a=$("#all");if(a)a.onclick=()=>playAll(0);const s=$("#stop");if(s)s.onclick=stopAll;}
+  if(V==="fav"){const L=[];Object.keys(ST.fav).forEach(k=>{const [d,i]=k.split(":");const f=(ST.days[d]||[])[+i]||ST.fav[k];if(f&&f.t)L.push([f,+i,d]);});
+    el.innerHTML=L.length?L.map(([f,i,d])=>factHTML(f,i,d)).join(""):`<div class="card muted">Пока пусто. Нажимай «☆ Запомнить» у фактов, которые хочешь сохранить навсегда.</div>`;}
+  if(V==="arch"){const ds=Object.keys(ST.days).sort().reverse();
+    el.innerHTML=ds.map(d=>`<details class="card"><summary style="font-weight:800;cursor:pointer">${d===DAY?"Сегодня":new Date(d+"T12:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",weekday:"short"})} · ${ST.days[d].length} фактов</summary><div style="display:grid;gap:8px;margin-top:8px">${ST.days[d].map((f,i)=>`<div><b>${E(f.e)} ${E(f.t)}</b><div class="sm muted">${E(f.d)}</div></div>`).join("")}</div></details>`).join("")||`<div class="card muted">Архив появится со временем.</div>`;}
+  if(V==="quiz")quiz();
+  el.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{const d=b.dataset.d,i=+b.dataset.say,f=(ST.days[d]||[])[i]||ST.fav[d+":"+i];if(!f)return;speaking=false;speakQ=[];try{speechSynthesis.cancel()}catch(e){}speak(f.t+". "+f.d);if(d===DAY){ST.read[d+":"+i]=1;saveMeta();progress();b.closest(".f").classList.add("rd");}});
+  el.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const k=b.dataset.d+":"+b.dataset.fav;if(ST.fav[k])delete ST.fav[k];else ST.fav[k]=(ST.days[b.dataset.d]||[])[+b.dataset.fav]||1;saveMeta();draw();});
+  el.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const q=$("#q"+b.dataset.q);if(q)q.hidden=!q.hidden;});}
+let QZ=null;
+function quiz(){const el=$("#view");const pool=[];Object.keys(ST.days).forEach(d=>(ST.days[d]||[]).forEach(f=>{if(f.q&&f.a)pool.push(f)}));
+  if(pool.length<4){el.innerHTML=`<div class="card muted">Вопросы появятся, когда наберётся хотя бы несколько фактов.</div>`;return;}
+  if(!QZ){const f=pool[Math.floor(Math.random()*pool.length)];const wrong=pool.filter(x=>x.a!==f.a).sort(()=>Math.random()-.5).slice(0,3).map(x=>x.a);QZ={f,opts:[f.a,...wrong].sort(()=>Math.random()-.5),ans:null};}
+  el.innerHTML=`<div class="card qz"><div class="muted sm">Верно: ${ST.quiz.ok} из ${ST.quiz.n}</div><b style="font-size:18px">${E(QZ.f.q)}</b><div class="opt">${QZ.opts.map((o,i)=>`<button type="button" data-o="${i}" class="${QZ.ans===null?"":o===QZ.f.a?"ok":i===QZ.ans?"no":""}">${E(o)}</button>`).join("")}</div>
+   ${QZ.ans!==null?`<div class="sm"><b>${E(QZ.f.e)} ${E(QZ.f.t)}</b><br>${E(QZ.f.d)}</div><button class="btn" type="button" id="qn">Следующий вопрос ›</button>`:""}</div>`;
+  el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(QZ.ans!==null)return;QZ.ans=+b.dataset.o;ST.quiz.n++;if(QZ.opts[QZ.ans]===QZ.f.a)ST.quiz.ok++;saveMeta();quiz();});
+  const n=$("#qn");if(n)n.onclick=()=>{QZ=null;quiz();};}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{V=b.dataset.v;if(V!=="today")stopAll();draw();scrollTo(0,0);});
+(async()=>{try{if(window.claude)DB=await claude.use("db");}catch(e){}
+  if(DB){try{const m=await DB.doc("meta/main").get();if(m.exists){const v=m.data();ST.fav=v.fav||ST.fav;ST.read=v.read||ST.read;ST.quiz=v.quiz||ST.quiz;}
+    const s=await DB.doc("days/"+DAY).get();if(s.exists&&Array.isArray(s.data().items))ST.days[DAY]=s.data().items;cache();}catch(e){}}
+  draw();if(!today().length)gen();})();
+draw();
+setInterval(()=>{if(dkey()!==DAY){DAY=dkey();CAT="all";draw();if(!today().length)gen();}},60000);
+</script></body></html>
