@@ -475,6 +475,7 @@ body.nowhy .why{display:none}
   <section class="screen" data-p="today" hidden><div id="tdRoot" style="display:grid;gap:12px"></div></section>
 <section class="screen" data-p="abc" hidden><div id="abRoot" style="display:grid;gap:12px"></div></section>
 <section class="screen" data-p="cards" hidden><div id="fcRoot" style="display:grid;gap:12px"></div></section>
+<section class="screen" data-p="story" hidden><div id="stRoot" style="display:grid;gap:12px"></div></section>
 <section class="screen" data-p="keys" hidden><div id="kyRoot" style="display:grid;gap:12px"></div></section>
 <section class="screen" data-p="my" hidden><div id="myRoot" style="display:grid;gap:12px"></div></section>
 <section class="screen" data-p="path">
@@ -571,6 +572,7 @@ body.nowhy .why{display:none}
   <button data-t="cards" aria-selected="false" type="button"><span>🃏</span>Карты</button>
   <button data-t="keys" aria-selected="false" type="button"><span>🔑</span>Ключи</button>
   <button data-t="my" aria-selected="false" type="button"><span>📌</span>Мои слова<i class="dot" id="myDot" hidden></i></button>
+  <button data-t="story" aria-selected="false" type="button"><span>📝</span>Моя история</button>
   <button data-t="book" aria-selected="false" type="button"><span>📖</span>Книга</button>
   <button data-t="read" aria-selected="false" type="button"><span>📚</span>Чтение</button>
   <button data-t="talk" aria-selected="false" type="button"><span>💬</span>Разговор</button>
@@ -1781,5 +1783,5 @@ try{const t=localStorage.getItem("zh-tab");if(t&&t!=="path")showTab(t);}catch(e)
 </script>
 
 <script src="abc-data.js"></script><script src="abc.js"></script><script src="../../tipfix.js"></script><script src="../../rulechat.js"></script><script src="../../dragfix.js"></script>
-<script src="keys-data.js"></script><script src="keys.js"></script><script src="zh-gram.js"></script>
+<script src="keys-data.js"></script><script src="keys.js"></script><script src="zh-gram.js"></script><script src="zh-story.js"></script>
 </body></html>
