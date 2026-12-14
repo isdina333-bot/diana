@@ -115,7 +115,7 @@ function detail(n,fromT){const k=byN[n],r=R();V.st="detail";if(fromT!==undefined
   $k("#kyX").onclick=()=>{if(V.fromT){home();table();}else home();};$k("#kyP").onclick=()=>detail(n>1?n-1:214);$k("#kyN").onclick=()=>detail(n<214?n+1:1);bindBack(k);scrollTo(0,0);}
 /* Таблица: все 214 ключей на одном экране, как лист А4 */
 const tcss=document.createElement("style");tcss.textContent=`
-.kt{position:fixed;inset:0;z-index:60;background:var(--bg,#faf6ee);display:flex;flex-direction:column;padding:max(6px,env(safe-area-inset-top,0px)) 6px max(6px,env(safe-area-inset-bottom,0px))}
+.kkt{position:fixed;inset:0;z-index:60;background:var(--bg,#faf6ee);display:flex;flex-direction:column;padding:max(6px,env(safe-area-inset-top,0px)) 6px max(6px,env(safe-area-inset-bottom,0px))}
 .kt-h{display:flex;align-items:center;gap:6px;padding:2px 2px 6px}.kt-h b{flex:1;font-size:15px}
 .kt-h button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:5px 9px;font-weight:700;font-size:13px}
 .kt-h button.on{border-color:var(--blue);background:var(--blue-s);color:var(--blue)}
@@ -127,10 +127,10 @@ const tcss=document.createElement("style");tcss.textContent=`
 .kt-c.s1{background:var(--card)}.kt-c.s2{background:var(--blue-s)}
 .kt-c.ok b{color:var(--turq)}
 .kt-leg{font-size:11px;color:var(--muted);padding-top:4px;text-align:center}
-@media print{@page{size:A4;margin:8mm}body>*:not(.kt){display:none!important}.kt{position:static;padding:0;background:#fff}.kt-h button{display:none}.kt-g{height:270mm;flex:none}.kt-c{background:#fff!important}.kt-c.s2{background:#eef2fa!important}.kt-c b,.kt-c small,.kt-c i{color:#000!important}}
+@media print{@page{size:A4;margin:8mm}body>*:not(.kkt){display:none!important}.kkt{position:static;padding:0;background:#fff}.kt-h button{display:none}.kt-g{height:270mm;flex:none}.kt-c{background:#fff!important}.kt-c.s2{background:#eef2fa!important}.kt-c b,.kt-c small,.kt-c i{color:#000!important}}
 `;document.head.appendChild(tcss);
 let TM=(()=>{try{return localStorage.getItem("zh-keys-tm")||"char"}catch(e){return "char"}})();
-function table(){let el=$k("#kyT");if(!el){el=document.createElement("div");el.id="kyT";el.className="kt nogl";document.body.appendChild(el);}
+function table(){let el=$k("#kyT");if(!el){el=document.createElement("div");el.id="kyT";el.className="kkt nogl";document.body.appendChild(el);}
   document.body.style.overflow="hidden";
   el.innerHTML=`<div class="kt-h"><button type="button" id="ktX">✕</button><b>214 ключей</b><button type="button" data-tm="char" class="${TM==="char"?"on":""}">字</button><button type="button" data-tm="py" class="${TM==="py"?"on":""}">+ пиньинь</button><button type="button" data-tm="ru" class="${TM==="ru"?"on":""}">+ смысл</button><button type="button" id="ktP">🖨</button></div>
    <div class="kt-g" id="ktG"></div><div class="kt-leg">Цвет полосы — число черт (1, 2, 3 … 17). Зелёные — уже знаешь. Нажми на ключ, чтобы открыть карточку.</div>`;
