@@ -70,20 +70,42 @@ var dbP=null;
    Ключ Google AI Studio (AIza…) → Gemini, ключ Anthropic (sk-ant-…) → Claude. */
 var aiKeyP=null;
 function aiKey(){if(aiKeyP)return aiKeyP;
-  aiKeyP=FBX.ready.then(function(x){if(!x)return "";return FBX.user().then(function(u){if(!u)return "";return mkdb(x,u.uid,"_cfg").doc("ai/key").get().then(function(s){var d=s.data();return (d&&d.k)||""})})}).catch(function(){return ""});
+  var loc="";try{loc=localStorage.getItem("ai-k")||""}catch(e){}
+  aiKeyP=FBX.ready.then(function(x){if(!x)return "";return FBX.user().then(function(u){if(!u)return "";return mkdb(x,u.uid,"_cfg").doc("ai/key").get().then(function(s){var d=s.data();return (d&&d.k)||""})})}).catch(function(){return ""})
+    .then(function(k){try{if(k)localStorage.setItem("ai-k",k)}catch(e){}return k||loc});
   aiKeyP.then(function(k){if(!k)aiKeyP=null});return aiKeyP}
 function parseJ(t){t=String(t||"").replace(/```(?:json)?/gi,"").trim();var a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf("}"),t.lastIndexOf("]"));if(a<0||b<a)throw{code:"err"};return JSON.parse(t.slice(a,b+1))}
-function aiJSON(prompt,opts){return aiKey().then(function(k){if(!k)throw{code:"nokey"};if(!navigator.onLine)throw{code:"offline"};
-  var p=prompt+"\n\nОтвет — только JSON, без пояснений и без ```.";
-  if(/^sk-ant-/.test(k))return fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-      body:JSON.stringify({model:"claude-haiku-5-5",max_tokens:1500,temperature:.3,messages:[{role:"user",content:p}]})})
-    .then(function(r){if(r.status===429)throw{code:"rate_limited"};if(!r.ok)throw{code:"err",status:r.status};return r.json()}).then(function(j){return parseJ((j.content||[]).map(function(c){return c.text||""}).join(""))});
-  var models=["gemini-flash-latest","gemini-flash-lite-latest","gemini-2.5-flash","gemini-flash-latest"];var lastSt=0;
-  function go(i){return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+models[i]+":generateContent?key="+encodeURIComponent(k),{method:"POST",headers:{"content-type":"application/json"},
+/* память ответов: одинаковый вопрос — мгновенный ответ, даже без интернета */
+function aiHash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return "h"+(h>>>0).toString(36)+s.length}
+function aiCache(k,v){try{var m=JSON.parse(localStorage.getItem("ai-cache")||"{}");if(v===undefined)return m[k]&&m[k].v;m[k]={v:v,t:Date.now()};var ks=Object.keys(m);if(ks.length>300){ks.sort(function(a,b){return m[a].t-m[b].t});ks.slice(0,ks.length-300).forEach(function(x){delete m[x]})}localStorage.setItem("ai-cache",JSON.stringify(m))}catch(e){}}
+/* плашка состояния: «нет интернета», «Google занят — пробую ещё» */
+function aiNote(t){var d=document.getElementById("aiNote");if(!t){if(d)d.remove();return}
+  if(!d){d=document.createElement("div");d.id="aiNote";d.style.cssText="position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:99;background:#1239d8;color:#fff;font:600 13.5px/1.35 system-ui,-apple-system,sans-serif;padding:9px 14px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.2);max-width:92vw;text-align:center";(document.body||document.documentElement).appendChild(d)}d.textContent=t}
+function aiSleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function aiOnline(){if(navigator.onLine)return Promise.resolve();aiNote("Нет интернета. Ответ сохранён — проверю сам, как только интернет появится");
+  return new Promise(function(r){function f(){if(navigator.onLine){window.removeEventListener("online",f);clearInterval(iv);r()}}window.addEventListener("online",f);var iv=setInterval(f,4000)})}
+function aiJSON(prompt,opts){var p=prompt+"\n\nОтвет — только JSON, без пояснений и без ```.";var ck=aiHash(p),hit=aiCache(ck);
+  if(hit!==undefined)return Promise.resolve(hit);
+  return aiKey().then(function(k){if(!k)throw{code:"nokey"};
+  var ant=/^sk-ant-/.test(k),models=ant?["claude-haiku-5-5"]:["gemini-flash-latest","gemini-flash-lite-latest"],t0=Date.now(),round=0,last=0;
+  function call(m){
+    if(ant)return fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:m,max_tokens:1500,temperature:.3,messages:[{role:"user",content:p}]})}).then(function(r){last=r.status;if(!r.ok)throw{st:r.status};return r.json()})
+      .then(function(j){return parseJ((j.content||[]).map(function(c){return c.text||""}).join(""))});
+    return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent?key="+encodeURIComponent(k),{method:"POST",headers:{"content-type":"application/json"},
       body:JSON.stringify({contents:[{role:"user",parts:[{text:p}]}],generationConfig:{responseMimeType:"application/json",temperature:.3}})})
-    .then(function(r){if(!r.ok&&i+1<models.length&&[404,429,500,502,503,504,529].indexOf(r.status)>=0){lastSt=r.status;return new Promise(function(z){setTimeout(z,i?1500:300)}).then(function(){return go(i+1)})}if(r.status===429||lastSt===429&&!r.ok)throw{code:"rate_limited"};if(!r.ok)throw{code:"err",status:r.status};return r.json()})
-    .then(function(j){if(j&&j.candidates)return parseJ(((j.candidates[0]||{}).content||{parts:[]}).parts.map(function(x){return x.text||""}).join(""));return j})}
-  return go(0)})}
+      .then(function(r){last=r.status;if(!r.ok)throw{st:r.status};return r.json()})
+      .then(function(j){return parseJ(((j.candidates&&j.candidates[0]||{}).content||{parts:[]}).parts.map(function(x){return x.text||""}).join(""))});}
+  function tryModels(i){if(i>=models.length)return Promise.reject({st:last});
+    return call(models[i]).catch(function(e){if(e&&(e.st===400||e.st===401||e.st===403))throw{code:"badkey",st:e.st};if(e&&e.st===404&&models.length>1){models.splice(i,1);return tryModels(i)}return aiSleep(400).then(function(){return tryModels(i+1)})})}
+  function attempt(){return aiOnline().then(function(){return tryModels(0)}).then(function(r){aiNote("");aiCache(ck,r);return r},function(e){
+      if(e&&e.code==="badkey"){aiNote("");throw{code:"err",status:e.st}}
+      round++;var off=!navigator.onLine;
+      if(!off&&Date.now()-t0>180000){aiNote("");throw last===429?{code:"rate_limited"}:{code:"err",status:last}}
+      var w=Math.min(2000*round,15000);
+      aiNote(off?"Нет интернета. Проверю сам, как только он появится":(last===429?"Лимит Google на минуту — жду и пробую снова…":"Google сейчас перегружен — пробую ещё раз ("+(round+1)+")…"));
+      return aiSleep(w).then(attempt)})}
+  return attempt()})}
 window.__AI={json:aiJSON,key:aiKey,reset:function(){aiKeyP=null}};
 window.claude={use:function(name){
   if(name==="dictation")return Promise.resolve(window.__dictation||null);
