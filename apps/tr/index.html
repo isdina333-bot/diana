@@ -444,6 +444,7 @@ textarea.typein{min-height:120px;resize:vertical;line-height:1.5}
   <section class="screen" data-p="today" hidden><div id="tdRoot" style="display:grid;gap:12px"></div></section>
 <section class="screen" data-p="abc" hidden><div id="abRoot" style="display:grid;gap:12px"></div></section>
 <section class="screen" data-p="cards" hidden><div id="fcRoot" style="display:grid;gap:12px"></div></section>
+<section class="screen" data-p="story" hidden><div id="stRoot" style="display:grid;gap:12px"></div></section>
 <section class="screen" data-p="my" hidden><div id="myRoot" style="display:grid;gap:12px"></div></section>
 <section class="screen" data-p="path">
     <div class="hdr"><h1>Türkçe 🧿</h1><div class="stats"><span class="pill" id="sStreak">🔥 0</span><span class="pill" id="sXp">⭐ 0</span></div></div>
@@ -537,6 +538,7 @@ textarea.typein{min-height:120px;resize:vertical;line-height:1.5}
   <button data-t="review" aria-selected="false" type="button"><span>🔁</span>Повтор<i class="dot" id="dueDot" hidden></i></button>
   <button data-t="cards" aria-selected="false" type="button"><span>🃏</span>Карты</button>
   <button data-t="my" aria-selected="false" type="button"><span>📌</span>Мои слова<i class="dot" id="myDot" hidden></i></button>
+  <button data-t="story" aria-selected="false" type="button"><span>📝</span>Моя история</button>
   <button data-t="book" aria-selected="false" type="button"><span>📖</span>Книга</button>
   <button data-t="read" aria-selected="false" type="button"><span>📚</span>Чтение</button>
   <button data-t="talk" aria-selected="false" type="button"><span>💬</span>Разговор</button>
@@ -1620,4 +1622,5 @@ try{const t=localStorage.getItem("tr-tab");if(t&&t!=="path")showTab(t);}catch(e)
 </script>
 
 <script src="abc-data.js"></script><script src="abc.js"></script><script src="../../tipfix.js"></script><script src="../../rulechat.js"></script><script src="../../dragfix.js"></script><script src="../../tabmenu.js"></script>
+<script src="story.js"></script>
 </body></html>

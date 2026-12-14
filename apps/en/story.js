@@ -1,10 +1,18 @@
-/* Китайский: вкладка «Моя история» v2.
+/* Все языки (EN/TR/ZH/KO): вкладка «Моя история» v3. Язык берётся из GL_LANG приложения.
+   Можно писать смесью: что знаешь — на языке, что не знаешь — по-русски или латиницей/пиньинем; учитель поймёт и соберёт правильно.
    Диалоги с ИИ-учителем сохраняются (история, продолжить / новый диалог).
    Каждое слово — и у учителя, и в ответах Дианы — нажимается: перевод, пиньинь, иероглифы и ключи.
    Учитель всегда объясняет, ПОЧЕМУ правильно или неправильно. «💡 Как ответить?» — 3 варианта ответа. */
 (function(){
 if(typeof S==="undefined"||typeof ITEMS==="undefined")return;
 const root=()=>document.getElementById("stRoot");if(!root())return;
+const LG=typeof GL_LANG!=="undefined"?GL_LANG:"китайский";
+const L=({"китайский":{c:"zh",in:"по-китайски",na:"китайском",tl:"пиньинь",tlj:"пиньинь с тонами",spk:"zh-CN",script:"упрощённые иероглифы, слова через пробел",gram:"порядок слов (кто → когда/где → действие → что), служебные слова (是, 很, 吗, 不/没, 的, 在), выбор слов, тоны если писала пиньинем",ex:"我 是 迪安娜 。",mix:"我 喜欢 пить 茶",lat:"пиньинем"},
+ "английский":{c:"en",in:"по-английски",na:"английском",tl:"транскрипция",tlj:"произношение русскими буквами",spk:"en-US",script:"обычное английское письмо",gram:"порядок слов (подлежащее → глагол → дополнение → где/когда), am/is/are, артикли a/an/the, время глагола, -s в 3-м лице, предлоги",ex:"I am Diana.",mix:"I work в турагентстве",lat:"латиницей"},
+ "турецкий":{c:"tr",in:"по-турецки",na:"турецком",tl:"произношение",tlj:"произношение русскими буквами",spk:"tr-TR",script:"турецкая латиница с ç ş ğ ı ö ü",gram:"порядок слов (глагол в конце), окончания и аффиксы (падежи, -ım/-sın/-dır, мн.ч. -lar/-ler), гармония гласных, время глагола",ex:"Ben Diana.",mix:"Ben turizm в агентстве çalışıyorum",lat:"латиницей без турецких букв"},
+ "корейский":{c:"ko",in:"по-корейски",na:"корейском",tl:"чтение",tlj:"чтение русскими буквами",spk:"ko-KR",script:"хангыль, слова через пробел",gram:"порядок слов (глагол в конце), частицы (은/는, 이/가, 을/를, 에, 에서), окончания вежливости (-요, -ㅂ니다), время глагола",ex:"저는 디아나예요.",mix:"저는 работаю 여행사에서",lat:"латиницей (романизацией)"}})[LG]||{c:"zh",in:"по-китайски",na:"китайском",tl:"пиньинь",tlj:"пиньинь",spk:"zh-CN",script:"",gram:"",ex:"",mix:"",lat:"латиницей"};
+const ZH=L.c==="zh";
+const TD=ZH?"ИЕРОГЛИФАМИ (не пиньинем!), слова через пробел":L.in+" ("+L.script+")";
 const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const css=document.createElement("style");css.textContent=`
 .st-h{display:grid;gap:8px}.st-h h2{margin:0}.st-h p{margin:0;font-size:14.5px;color:var(--muted)}
@@ -65,11 +73,12 @@ const css=document.createElement("style");css.textContent=`
 
 const TOPICS=[["me","🙋 О себе"],["work","✈️ Моя работа"],["day","☀️ Мой день"],["friends","👭 Подруги"],["food","🍜 Еда и кафе"],["free","💬 Свободно"]];
 const TOPN=Object.fromEntries(TOPICS);
-const TN={me:"о себе: имя, откуда, кто по профессии",work:"работа Дианы: турагент, круизы, туры, клиенты, отели",day:"обычный день: утро, работа, вечер, что ест и пьёт",friends:"подруги: встречи, кафе, разговоры",food:"еда, кафе, чай, заказ в ресторане",free:"любая тема или ситуация, которую выберет Диана"};
+const TN0={me:"о себе: имя, откуда, кто по профессии",work:"работа Дианы: турагент, круизы, туры, клиенты, отели",day:"обычный день: утро, работа, вечер, что ест и пьёт",friends:"подруги: встречи, кафе, разговоры",food:"еда, кафе, чай, заказ в ресторане",free:"любая тема или ситуация, которую выберет Диана"};
 
 /* ---------- хранилище диалогов: localStorage + облако (отдельный документ app/story) ---------- */
+const TN=TN0;
 function prefs(){S.story=S.story||{topic:"me",py:1,blind:0};return S.story;}
-const LS="zh-story";
+const LS=L.c+"-story";
 let D=(()=>{try{return JSON.parse(localStorage.getItem(LS)||"null")}catch(e){return null}})()||{chats:[],cur:null,gl:{}};
 D.chats=D.chats||[];D.gl=D.gl||{};
 (function migrate(){const p=prefs();if(Array.isArray(p.log)&&p.log.length){D.chats.unshift({id:"c"+Date.now(),topic:p.topic||"me",ts:Date.now(),log:p.log});D.cur=D.chats[0].id;}if(p.log){delete p.log;try{persist()}catch(e){}}})();
@@ -91,13 +100,13 @@ function push(m,c){c=c||chat();c.log.push(m);c.ts=Date.now();save();}
 
 /* ---------- словарь: слово → [пиньинь, перевод] ---------- */
 const clean=t=>String(t||"").replace(/[\s　]+/g,"");
-const isHan=c=>/[㐀-鿿]/.test(c);
-const ITW=new Map();ITEMS.forEach(it=>{const w=clean(it.tr);if(w&&!ITW.has(w))ITW.set(w,[it.pr||"",it.ru||""]);});
-const KM=new Map();try{(window.KEYS214||[]).forEach(k=>{KM.set(k[1],k);String(k[2]||"").split(/[,\s]+/).filter(Boolean).forEach(v=>{if(!KM.has(v))KM.set(v,k);});});}catch(e){}
+const isHan=c=>ZH&&/[㐀-鿿]/.test(c);
+const ITW=new Map();ITEMS.forEach(it=>{const w=ZH?clean(it.tr):String(it.tr||"").trim().toLowerCase().replace(/[.!?,]+$/,"");if(w&&!ITW.has(w))ITW.set(w,[it.pr||"",it.ru||""]);});
+const KM=new Map();try{(ZH&&window.KEYS214||[]).forEach(k=>{KM.set(k[1],k);String(k[2]||"").split(/[,\s]+/).filter(Boolean).forEach(v=>{if(!KM.has(v))KM.set(v,k);});});}catch(e){}
 function addGloss(arr){(Array.isArray(arr)?arr:[]).forEach(g=>{if(Array.isArray(g)&&g[0]&&g[2]){const w=String(g[0]).trim();D.gl[w]=[String(g[1]||""),String(g[2]||"")];const cw=clean(w);if(cw!==w)D.gl[cw]=D.gl[w];const lw=w.toLowerCase();if(lw!==w)D.gl[lw]=D.gl[w];}});}
-function charInfo(c){const ch=typeof CHARS!=="undefined"&&CHARS[c];if(ch)return Array.isArray(ch)?[ch[0],ch[1]]:["",String(ch)];
+function charInfo(c){const ch=ZH&&typeof CHARS!=="undefined"&&CHARS[c];if(ch)return Array.isArray(ch)?[ch[0],ch[1]]:["",String(ch)];
   if(D.gl[c])return D.gl[c];if(ITW.has(c))return ITW.get(c);const k=KM.get(c);if(k)return [k[3],k[4]];return null;}
-function look(w){w=String(w||"").trim();const cw=clean(w);return D.gl[w]||D.gl[cw]||D.gl[cw.toLowerCase()]||ITW.get(cw)||(cw.length===1&&charInfo(cw))||null;}
+function look(w){w=String(w||"").trim();const cw=clean(w),lw=cw.toLowerCase();return D.gl[w]||D.gl[cw]||D.gl[lw]||ITW.get(cw)||ITW.get(lw)||(ZH&&cw.length===1&&charInfo(cw))||null;}
 function knownWord(w){return !!(D.gl[w]||ITW.has(w)||(w.length===1&&charInfo(w)));}
 /* делим текст на слова: по пробелам, а слитный текст — по словарю (самое длинное совпадение) */
 function seg(s){const out=[];let i=0;while(i<s.length){let L=Math.min(4,s.length-i),hit=1;for(;L>1;L--){if(knownWord(s.substr(i,L))){hit=L;break;}}out.push(s.substr(i,hit));i+=hit;}return out;}
@@ -106,7 +115,7 @@ function wdHTML(text){const t=String(text||"");
     const parts=[];let buf="",han=null;
     for(const ch of tok){const h=isHan(ch);if(han===null||h===han)buf+=ch;else{parts.push([buf,han]);buf=ch;}han=h;}if(buf)parts.push([buf,han]);
     return parts.map(([p,h])=>{if(h)return seg(p).map(w=>`<span class="wd" data-w="${E(w)}">${E(w)}</span>`).join("");
-      const core=p.replace(/^[^\p{L}]+|[^\p{L}]+$/gu,"");if(core&&/[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/i.test(core)){const k=p.indexOf(core);return E(p.slice(0,k))+`<span class="wd" data-w="${E(core)}">${E(core)}</span>`+E(p.slice(k+core.length));}
+      const core=p.replace(/^[^\p{L}]+|[^\p{L}'’-]+$/gu,"").replace(/^['’-]+|['’-]+$/g,"");if(core&&/\p{L}/u.test(core)){const k=p.indexOf(core);return E(p.slice(0,k))+`<span class="wd" data-w="${E(core)}">${E(core)}</span>`+E(p.slice(k+core.length));}
       return E(p);}).join("");}).join("");}
 
 /* ---------- всплывающая карточка слова ---------- */
@@ -116,8 +125,8 @@ function pop(w,el){closePop();if(el)el.classList.add("on");const info=look(w),ch
   const p=document.createElement("div");p.id="stPop";
   const chHTML=chars.length>1||(chars.length===1&&KM.get(chars[0]))?`<div class="chs">${chars.map(c=>{const ci=charInfo(c),k=KM.get(c);
       return `<div class="ch"><b>${E(c)}</b><div>${ci?`<span style="color:#0f8c8c;font-weight:700">${E(ci[0])}</span> — ${E(ci[1])}`:`<span style="color:#888">значение спросим у учителя</span>`}${k?`<br><span class="k">ключ №${k[0]} ${E(k[1])} — ${E(k[4])} ${E(k[5]||"")}</span>`:""}</div></div>`;}).join("")}</div>`:"";
-  p.innerHTML=`<div class="w"><b>${E(w)}</b>${chars.length?`<button class="say" type="button" data-sy="${E(clean(w))}">🔊</button>`:""}</div>
-    ${info?`${info[0]?`<div class="py">${E(info[0])}</div>`:""}<div class="ru">${E(info[1])}</div>`:`<div class="ru" style="color:#888">Этого слова пока нет в словаре.</div>`}
+  p.innerHTML=`<div class="w"><b>${E(w)}</b>${canSay(w)?`<button class="say" type="button" data-sy="${E(ZH?clean(w):w)}">🔊</button>`:""}</div>
+    ${info?`${info[0]&&info[0]!==w?`<div class="py">${E(info[0])}</div>`:""}<div class="ru">${E(info[1])}</div>`:`<div class="ru" style="color:#888">Этого слова пока нет в словаре.</div>`}
     ${chHTML}
     ${info&&!chars.some(c=>!charInfo(c))?"":`<button class="ask" type="button" id="stAsk">🤖 Спросить учителя, что это значит</button>`}
     <button class="x" type="button" id="stPx">Закрыть</button>`;
@@ -125,15 +134,16 @@ function pop(w,el){closePop();if(el)el.classList.add("on");const info=look(w),ch
   p.querySelector("#stPx").onclick=closePop;const sb=p.querySelector("[data-sy]");if(sb)sb.onclick=()=>say(sb.dataset.sy);
   const ab=p.querySelector("#stAsk");if(ab)ab.onclick=async()=>{const ai=AI();if(!ai){ab.textContent="ИИ-учитель не подключён (⚙ Настройки)";return;}
     ab.disabled=true;ab.textContent="⏳ спрашиваю…";
-    try{const r=await ai.json(`Китайский для начинающей. Объясни слово или запись «${w}» (может быть иероглифами или пиньинем, возможно с ошибкой). Ответ строго JSON: {"hz":"иероглифами","py":"пиньинь с тонами","ru":"перевод на русский, коротко","chars":[["иероглиф","пиньинь","значение"]]}`);
-      addGloss([[w,r.py,r.ru]]);if(r.hz&&r.hz!==w)addGloss([[r.hz,r.py,r.ru]]);addGloss(r.chars||[]);save();pop(w);}
+    try{const r=await ai.json(`Язык: ${LG}, ученица — начинающая. Объясни слово «${w}» (может быть на ${L.na}, ${L.lat}, по-русски или с ошибкой). Если оно русское — скажи, как это будет на ${L.na}. Ответ строго JSON: {"hz":"как пишется на ${L.na}","py":"${L.tlj}","ru":"перевод на русский, коротко"${ZH?`,"chars":[["иероглиф","пиньинь","значение"]]`:""}}`);
+      addGloss([[w,(r.hz&&r.hz!==w?r.hz+" · ":"")+(r.py||""),r.ru]]);if(r.hz&&r.hz!==w)addGloss([[r.hz,r.py,r.ru]]);addGloss(r.chars||[]);save();pop(w);}
     catch(e){ab.disabled=false;ab.textContent="Не получилось — нажми ещё раз";}};
-  if(chars.length)say(clean(w));}
+  if(canSay(w))say(ZH?clean(w):w);}
+function canSay(w){return ZH?[...w].some(isHan):!/[а-яё]/i.test(w);}
 
 /* ---------- звук ---------- */
-function say(t){t=String(t||"");if(!t)return;const n=typeof norm==="function"?norm(t):t;
+function say(t){t=String(t||"");if(!t)return;const n=typeof norm==="function"?norm(t):t;if(!/\p{L}/u.test(t))return;
   if(typeof AUD!=="undefined"&&(AUD[n]||AUD["m|"+n])&&typeof play==="function"){play(t);return;}
-  try{const u=new SpeechSynthesisUtterance(clean(t));u.lang="zh-CN";u.rate=.85;const v=speechSynthesis.getVoices().filter(x=>/^zh[-_]CN/i.test(x.lang));if(v.length)u.voice=v.find(x=>/google|natural|online|xiaoxiao/i.test(x.name))||v[0];speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+  try{const u=new SpeechSynthesisUtterance(ZH?clean(t):t);u.lang=L.spk;u.rate=.85;const v=speechSynthesis.getVoices().filter(x=>x.lang.replace("_","-").toLowerCase().startsWith(L.spk.toLowerCase().slice(0,2)));if(v.length)u.voice=v.find(x=>x.lang.replace("_","-")===L.spk&&/google|natural|online|xiaoxiao|samantha|yelda|yuna/i.test(x.name))||v.find(x=>x.lang.replace("_","-")===L.spk)||v[0];speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 const sayBtn=t=>`<button class="say sm" type="button" data-sy="${E(t)}" aria-label="Слушать">🔊</button>`;
 function train(parts){if(!Array.isArray(parts)||!parts.length||typeof chunksHTML!=="function"||typeof ROLES==="undefined")return "";
   const ok=parts.filter(p=>Array.isArray(p)&&p.length>=3).map(p=>[String(p[0]),String(p[1]),ROLES[p[2]]?p[2]:"X"]);return ok.length?chunksHTML(ok):"";}
@@ -150,6 +160,7 @@ function msgHTML(m,i){const p=prefs();
       ${c.mean?`<div><span class="lb">Ты написала: </span>${E(c.mean)}</div>`:""}
       ${c.good?`<div class="gd">${sayBtn(c.good)}<span>${wdHTML(c.good)}</span></div>${c.py?`<div style="color:var(--turq)">${E(c.py)}</div>`:""}${c.ru?`<div>${E(c.ru)}</div>`:""}`:""}
       ${train(c.parts)}
+      ${(c.say||[]).length?`<div><div class="lb">🧩 Как сказать то, что ты написала по-русски / не так:</div><ul>${c.say.map(a=>`<li><b>${E(a[0])}</b> → <span style="font-size:18px">${wdHTML(a[1]||"")}</span>${a[2]?` — ${E(a[2])}`:""}</li>`).join("")}</ul></div>`:""}
       ${(c.fix||[]).filter(Boolean).length?`<div><div class="lb">Ошибки и как правильно:</div><ul>${c.fix.filter(Boolean).map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:""}
       ${c.why?`<div><span class="lb">${c.ok===true?"👍 Почему правильно: ":c.ok===false?"🔎 Почему так: ":"📘 "}</span>${E(c.why)}</div>`:""}
       ${(c.unknown||[]).filter(Boolean).length?`<div style="font-size:14px">🆕 Слова не из выученных: ${c.unknown.map(x=>wdHTML(x)).join(", ")}</div>`:""}
@@ -174,12 +185,12 @@ function draw(scroll){const r=root();if(!r)return;closePop();
     r.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent="Точно удалить?";return;}D.chats=D.chats.filter(c=>c.id!==b.dataset.del);if(D.cur===b.dataset.del)D.cur=null;save();draw();});
     return;}
   const p=prefs(),c=chat(),K=known(),nSaved=D.chats.filter(x=>x.log.some(m=>m.me||m.t)).length;
-  r.innerHTML=`<div class="card st-h"><h2>📝 Моя история</h2><p>Пиши или говори 🎤 по-китайски. Учитель проверит и объяснит, <b>почему правильно</b> или где ошибка, и продолжит разговор. <b>Нажми на любое слово</b> — своё или учителя — увидишь перевод, иероглифы и ключи. Не знаешь, что ответить, — жми «💡 Как ответить?». Можно описать ситуацию по-русски (например: «я в кафе, заказываю чай») — учитель начнёт такой диалог.</p>
-    <details><summary style="font-weight:700;cursor:pointer">📌 Мои слова: ${K.length}</summary><div class="st-w" style="margin-top:8px">${K.length?K.map(it=>`<button type="button" data-sy="${E(it.tr)}"><b>${E(clean(it.tr))}</b>${E(it.ru)}</button>`).join(""):`<span class="muted" style="font-size:14px">Пока пусто — пройди первый урок в «Пути».</span>`}</div></details>
+  r.innerHTML=`<div class="card st-h"><h2>📝 Моя история</h2><p>Пиши или говори 🎤 ${L.in}. <b>Не знаешь слово — пиши его по-русски или ${L.lat}</b>, прямо внутри фразы (например: ${E(L.mix)}) — учитель поймёт, соберёт правильный вариант и объяснит. Учитель проверит и объяснит, <b>почему правильно</b> или где ошибка, и продолжит разговор. <b>Нажми на любое слово</b> — своё или учителя — увидишь перевод, иероглифы и ключи. Не знаешь, что ответить, — жми «💡 Как ответить?». Можно написать мысль целиком по-русски — учитель покажет, как это сказать ${L.in} и почему так. Или опиши ситуацию («я в кафе, заказываю чай») — учитель начнёт такой диалог.</p>
+    <details><summary style="font-weight:700;cursor:pointer">📌 Мои слова: ${K.length}</summary><div class="st-w" style="margin-top:8px">${K.length?K.map(it=>`<button type="button" data-sy="${E(it.tr)}"><b>${E(ZH?clean(it.tr):it.tr)}</b>${E(it.ru)}</button>`).join(""):`<span class="muted" style="font-size:14px">Пока пусто — пройди первый урок в «Пути».</span>`}</div></details>
     <div class="st-top">${TOPICS.map(([k,n])=>`<button type="button" data-tp="${k}" class="${c.topic===k?"on":""}">${n}</button>`).join("")}</div>
-    <div class="st-sw"><button type="button" class="new" id="stNew">＋ Новый диалог</button><button type="button" id="stHist">🗂 Мои диалоги (${nSaved})</button><button type="button" id="stPy" class="${p.py?"on":""}">пиньинь</button><button type="button" id="stBl" class="${p.blind?"on":""}">🙈 только на слух</button></div></div>
-    <div class="st-log" id="stLog">${c.log.length?c.log.map(msgHTML).join(""):`<div class="st-m ck q">Выбери тему сверху — учитель начнёт разговор. Или сразу напиши первую фразу, например: 我 是 迪安娜 。</div>`}${busy?`<div class="st-wait" id="stWait">✍️ ${E(busyTxt)} <i>●</i><i>●</i><i>●</i> <span id="stSec"></span></div>`:""}</div>
-    <div class="st-in"><textarea id="stIn" rows="2" placeholder="Пиши по-китайски (иероглифы или пиньинь), по-русски или нажми 🎤…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <div class="st-sw"><button type="button" class="new" id="stNew">＋ Новый диалог</button><button type="button" id="stHist">🗂 Мои диалоги (${nSaved})</button><button type="button" id="stPy" class="${p.py?"on":""}">${L.tl}</button><button type="button" id="stBl" class="${p.blind?"on":""}">🙈 только на слух</button></div></div>
+    <div class="st-log" id="stLog">${c.log.length?c.log.map(msgHTML).join(""):`<div class="st-m ck q">Выбери тему сверху — учитель начнёт разговор. Или сразу напиши первую фразу, например: ${E(L.ex)}</div>`}${busy?`<div class="st-wait" id="stWait">✍️ ${E(busyTxt)} <i>●</i><i>●</i><i>●</i> <span id="stSec"></span></div>`:""}</div>
+    <div class="st-in"><textarea id="stIn" rows="2" placeholder="Пиши ${L.in}, можно вперемешку с русским, или нажми 🎤…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
     <div class="st-row"><button class="btn" type="button" id="stGo" ${busy?"disabled":""}>${busy?"⏳ учитель отвечает…":"Отправить и проверить ✓"}</button><button class="btn ghost" type="button" id="stHint" ${busy?"disabled":""} style="flex:0 0 auto">💡 Как ответить?</button></div></div>`;
   r.querySelectorAll("[data-sy]").forEach(b=>b.onclick=e=>{e.stopPropagation();say(b.dataset.sy);});
   r.querySelectorAll(".wd").forEach(w=>w.onclick=e=>{e.stopPropagation();const m=w.closest(".st-m.t.blind");if(m){m.classList.remove("blind");return;}pop(w.dataset.w,w);});
@@ -203,18 +214,18 @@ const AI=()=>typeof sample!=="undefined"&&sample?sample:(window.__AI||null);
 const errText=e=>e&&e.code==="nokey"?"ИИ-учитель ещё не подключён: Учёба → ⚙ Настройки → «ИИ-учитель» (вставь ключ). Твоя фраза сохранена.":e&&e.code==="rate_limited"?"Google просит подождать минутку (лимит бесплатного ключа). Фраза сохранена — нажми «💡» или отправь ещё раз через минуту.":e&&e.code==="offline"?"Нет интернета. Фраза сохранена.":"Google сейчас не ответил. Фраза сохранена — отправь ещё раз.";
 const wordsList=()=>known().map(it=>clean(it.tr)+" — "+it.ru).join("; ").slice(0,3000);
 const rolesTxt=()=>typeof ROLES!=="undefined"?Object.entries(ROLES).map(([k,v])=>k+" = "+v[0]).join(", "):"S = кто, V = действие, O = что, X = другое";
-const ABOUT="Диана — 24 года, турагент из Бишкека (Кыргызстан): продаёт круизы, туры, авиабилеты, строит команду; учит китайский с нуля (A1), родной язык русский.";
+const ABOUT=`Диана — 24 года, турагент из Бишкека (Кыргызстан): продаёт круизы, туры, авиабилеты, строит команду; учит ${LG} с нуля (A1), родной язык русский.`;
 function hist(c,skipLast){const L=(c||chat()).log.slice(-15);if(skipLast)L.pop();return L.slice(-14).map(m=>m.me?"Диана: "+m.me:m.t?"Учитель: "+m.t+(m.ru?" ("+m.ru+")":""):"").filter(Boolean).join("\n");}
 function startBusy(t){busy=true;busyT0=Date.now();busyTxt=t;draw(true);clearInterval(tick);tick=setInterval(()=>{const s=document.getElementById("stSec");if(s)s.textContent=Math.round((Date.now()-busyT0)/1000)+" с";},1000);}
 function stopBusy(){busy=false;clearInterval(tick);}
-const GLOSS=`[["слово ровно как в тексте","пиньинь с тонами","перевод"]]`;
+const GLOSS=`[["слово ровно как в тексте","${L.tlj}","перевод на русский"]]`;
 async function open(){const c=chat(),ai=AI();
   if(!ai){push({sys:errText({code:"nokey"})},c);draw(true);return;}
   if(busy)return;startBusy("учитель начинает разговор");
-  try{const r=await ai.json(`Ты добрый учитель китайского. ${ABOUT}
-Слова, которые Диана УЖЕ знает: ${wordsList()||"(почти ничего: 你好, 我, 是, 迪安娜)"}
-Начни короткий разговор на тему: ${TN[c.topic]||TN.free}. Одна фраза-вопрос по-китайски (упрощённые иероглифы, слова через пробел), 3–8 слов, по возможности из её слов (плюс 吗/呢/你/我/是/很/的/不).
-Ответ строго JSON: {"t":"фраза по-китайски, слова через пробел","py":"пиньинь с тонами","ru":"перевод","tw":${GLOSS}}
+  try{const r=await ai.json(`Ты добрый учитель. Язык: ${LG}. ${ABOUT}
+Слова, которые Диана УЖЕ знает: ${wordsList()||"(почти ничего)"}
+Начни короткий разговор на тему: ${TN[c.topic]||TN.free}. Одна фраза-вопрос ${L.in} (${L.script}), 3–8 слов, по возможности из её слов, уровень A1.
+Ответ строго JSON: {"t":"фраза ${TD}","py":"${L.tlj}","ru":"перевод","tw":${GLOSS}}
 В tw — каждое слово из t.`);
     stopBusy();addGloss(r.tw);if(r&&r.t){push({t:r.t,py:r.py||"",ru:r.ru||""},c);draw(true);say(r.t);}else draw(true);}
   catch(e){stopBusy();push({sys:errText(e)},c);draw(true);}}
@@ -222,24 +233,27 @@ async function send(text){if(busy)return;const r=root(),ta=r.querySelector("#stI
   const c=chat();draft="";push({me:v},c);
   const ai=AI();if(!ai){push({sys:errText({code:"nokey"})},c);draw(true);return;}
   startBusy("учитель проверяет");
-  try{const x=await ai.json(`Ты точный и добрый учитель китайского (A1). ${ABOUT}
+  try{const x=await ai.json(`Ты точный и добрый учитель. Язык урока: ${LG} (уровень A1). ${ABOUT}
 Слова, которые Диана УЖЕ знает: ${wordsList()||"(мало слов)"}
 Тема разговора: ${TN[c.topic]||TN.free}.
 Переписка до этого:
 ${hist(c,true)||"(начало)"}
-Новое сообщение Дианы: «${v}» (может быть иероглифами, пиньинем без тонов, русскими буквами по звучанию, с ошибками, или по-русски).
-1) Если это ответ на китайском/пиньине — проверь внимательно: подходит ли ответ к последней реплике учителя по смыслу, порядок слов (кто → когда/где → действие → что), служебные слова (是, 很, 吗, 不/没, 的, 在), выбор слов, тоны если писала пиньинем.
+Новое сообщение Дианы: «${v}».
+ВАЖНО: она часто пишет СМЕСЬЮ — то, что знает, на ${L.na}${ZH?" (иероглифами или пиньинем без тонов)":""}, а то, что не знает, — по-русски, ${L.lat} или русскими буквами по звучанию. Пойми, что она ИМЕЛА В ВИДУ, и собери из этого полный правильный вариант на ${L.na} в "good" — ОБЯЗАТЕЛЬНО переведи и вставь туда ВСЕ русские куски, ничего не выбрасывай и не меняй смысл (например «我 喜欢 продавать 旅游» → «我 喜欢 卖 旅游 产品»). Для каждого русского/непонятного куска добавь в "say": ["что она написала","как это сказать на ${L.na}","почему так / какое правило, очень просто"].
+Если всё сообщение по-русски — это её мысль: переведи её на простой правильный ${LG} в "good", ok=null, в "why" объясни, почему так строится фраза, и в "say" разбери ключевые слова.
+1) Если это ответ на ${L.na} (целиком или частично) — проверь внимательно: подходит ли ответ к последней реплике учителя по смыслу, ${L.gram}.
    ВСЕГДА заполни "why" — даже если ответ из одного слова (например 对 «да, верно»): объясни, ПОЧЕМУ это правильно (что значит слово, почему подходит к вопросу, какое правило) или почему неправильно. 1–3 простых предложения по-русски.
    Если есть ошибки — "fix": для каждой «было → надо — почему» очень просто.
    "mean": что по-русски значит то, что она написала (как есть, даже с ошибкой).
    Разбери правильный вариант на части-вагоны с ролями: ${rolesTxt()}.
-2) Если это вопрос по-русски — ответь коротко (ok=null) в "why", с примером в "good".
+2) Если это вопрос по-русски (как сказать…, что значит…, почему…) — ответь коротко (ok=null) в "why", с примером в "good".
 3) Если она по-русски описала ситуацию или диалог («я в кафе», «клиент спрашивает про тур») — ok=null, в "why" коротко скажи, что начинаем такой диалог, и в "t" дай первую реплику собеседника в этой ситуации.
-4) Продолжи разговор: следующая короткая реплика учителя по-китайски (3–8 слов), по возможности из её слов, лучше вопрос.
-Ответ строго JSON: {"ok":true|false|null,"mean":"что значит её фраза по-русски","good":"правильный вариант её фразы иероглифами, слова через пробел (пусто если вопрос по-русски)","py":"пиньинь правильного варианта","ru":"перевод правильного варианта","parts":[["слово","перевод","S|P|V|O|Q|N|X"]],"fix":["было → надо — почему"],"why":"обязательно: почему правильно / почему так надо","unknown":["слова не из выученных"],"praise":"1 короткая фраза поддержки","t":"следующая реплика учителя по-китайски, слова через пробел","tpy":"её пиньинь","tru":"перевод","mw":${GLOSS},"tw":${GLOSS}}
-В "mw" — каждое слово из её сообщения ровно как она написала (иероглифы или пиньинь) + слова из good. В "tw" — каждое слово из t.`);
+   Частично русское сообщение — ok=false не ставь только из-за русских слов: оцени то, что написано на ${L.na}; если там ошибок нет, ok=true, а русские куски объясни в "say".
+4) Продолжи разговор: следующая короткая реплика учителя ${L.in} (${L.script}, 3–8 слов), по возможности из её слов, лучше вопрос.
+Ответ строго JSON: {"ok":true|false|null,"mean":"что значит её фраза по-русски","good":"правильный полный вариант её фразы ${TD}","py":"${L.tlj} правильного варианта","ru":"перевод правильного варианта","parts":[["слово","перевод","S|P|V|O|Q|N|X"]],"fix":["было → надо — почему"],"why":"обязательно: почему правильно / почему так надо","unknown":["слова не из выученных"],"praise":"1 короткая фраза поддержки","say":[["её слово/кусок","как на ${L.na}${ZH?" иероглифами":""}","почему"]],"t":"следующая реплика учителя ${TD}","tpy":"${L.tlj}","tru":"перевод","mw":${GLOSS},"tw":${GLOSS}}
+В "mw" — каждое слово из её сообщения ровно как она написала (и русские тоже — с переводом на ${L.na} в поле перевода) + каждое слово из good. В "tw" — каждое слово из t. Перевод в mw/tw — на русский${ZH?"":", пиньинь-поле = "+L.tlj}.`);
     stopBusy();addGloss(x.mw);addGloss(x.tw);
-    push({ck:{ok:x.ok===true?true:x.ok===false?false:null,mean:x.mean||"",good:x.good||"",py:x.py||"",ru:x.ru||"",parts:x.parts||[],fix:Array.isArray(x.fix)?x.fix:[],why:x.why||"",unknown:Array.isArray(x.unknown)?x.unknown:[],praise:x.praise||""}},c);
+    push({ck:{ok:x.ok===true?true:x.ok===false?false:null,mean:x.mean||"",good:x.good||"",py:x.py||"",ru:x.ru||"",parts:x.parts||[],fix:Array.isArray(x.fix)?x.fix:[],why:x.why||"",unknown:Array.isArray(x.unknown)?x.unknown:[],praise:x.praise||"",say:Array.isArray(x.say)?x.say.filter(a=>Array.isArray(a)&&a[1]):[]}},c);
     if(x.ok===true&&typeof addXp==="function")try{addXp(3)}catch(e){}
     if(typeof chime==="function"&&x.ok!==null)try{chime(x.ok===true)}catch(e){}
     if(x.t)push({t:x.t,py:x.tpy||"",ru:x.tru||""},c);
@@ -248,12 +262,12 @@ ${hist(c,true)||"(начало)"}
 async function hint(){if(busy)return;const ai=AI(),c=chat();if(!ai){push({sys:errText({code:"nokey"})},c);draw(true);return;}
   if(!c.log.some(m=>m.t)){open();return;}
   startBusy("учитель подбирает варианты ответа");
-  try{const x=await ai.json(`Ты учитель китайского (A1). ${ABOUT}
+  try{const x=await ai.json(`Ты учитель. Язык: ${LG} (A1). ${ABOUT}
 Слова, которые Диана УЖЕ знает: ${wordsList()||"(мало слов)"}
 Переписка:
 ${hist(c)}
-Предложи Диане 3 варианта, как ответить на ПОСЛЕДНЮЮ реплику учителя: 1) очень короткий (1–3 слова), 2) простое предложение, 3) чуть длиннее. По возможности из её слов, упрощённые иероглифы, слова через пробел, про её жизнь (турагент из Бишкека).
-Ответ строго JSON: {"v":[{"t":"ответ по-китайски, слова через пробел","py":"пиньинь с тонами","ru":"перевод","why":"почему так можно ответить, 1 предложение"}],"w":${GLOSS}}
+Предложи Диане 3 варианта, как ответить на ПОСЛЕДНЮЮ реплику учителя: 1) очень короткий (1–3 слова), 2) простое предложение, 3) чуть длиннее. По возможности из её слов, ${L.script}, про её жизнь (турагент из Бишкека).
+Ответ строго JSON: {"v":[{"t":"ответ ${TD}","py":"${L.tlj}","ru":"перевод","why":"почему так можно ответить, 1 предложение"}],"w":${GLOSS}}
 В "w" — каждое слово из всех вариантов.`);
     stopBusy();addGloss(x.w);const v=(Array.isArray(x.v)?x.v:[]).filter(a=>a&&a.t).slice(0,3);
     if(v.length)push({hint:v},c);else push({sys:"Учитель не придумал варианты — нажми ещё раз."},c);draw(true);}
