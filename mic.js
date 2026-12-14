@@ -4,7 +4,7 @@
       С интернетом — живой текст (распознавание браузера); без интернета или если браузер не умеет — распознавание на самом телефоне (Whisper). */
 /* приложения открываются только внутри «Учёбы»/«Жизни» — там вход по коду и Face ID */
 (function(){try{if(window.top!==window)return;var m=location.pathname.match(/^(.*\/)apps\/([^\/]+)\//);if(!m)return;
-  var life={legend:1,finance:1,health:1,content:1,diary:1,plan:1,book:1,facts:1};location.replace(m[1]+(life[m[2]]?"life":"learn")+"/#"+m[2]);}catch(e){}})();
+  var life={legend:1,finance:1,health:1,content:1,diary:1,plan:1,book:1,facts:1,course:1};location.replace(m[1]+(life[m[2]]?"life":"learn")+"/#"+m[2]);}catch(e){}})();
 (function(){
 if(window.__mic)return;window.__mic=1;
 var ME=(document.currentScript&&document.currentScript.src)||"";
