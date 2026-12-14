@@ -194,7 +194,7 @@ $('#gear').onclick=()=>{
   <div class="row"><b>Работа без интернета</b><small>Скачай всё один раз по Wi‑Fi — уроки, озвучка и книги будут открываться без интернета.</small>
   <div class="cb"><button id="dl">Скачать всё для офлайна</button></div><div class="bar"><i id="dlb"></i></div><small id="dlm"></small></div>
   ${user?`<div class="row"><b>🤖 ИИ-учитель</b><small id="aim">Проверяет твои предложения, письмо и разговор в уроках.</small>
-  <div class="cb" style="flex-wrap:wrap"><input class="in" id="aik" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставь ключ (AIza… или sk-ant-…)" data-nomic style="flex:1;min-width:200px;margin:0"><button id="ais">Сохранить</button></div></div>`:''}
+  <div class="cb" style="flex-wrap:wrap"><input class="in" id="aik" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставь ключ (AIza…, AQ.… или sk-ant-…)" data-nomic style="flex:1;min-width:200px;margin:0"><button id="ais">Сохранить</button></div></div>`:''}
   <div class="row"><b>🎤 Голос без интернета</b><small>${window.__voiceReady&&__voiceReady()?'Готово ✓ Голосовой ввод работает и без интернета: русский, английский, турецкий, китайский, корейский.':'Скачай распознавание речи в телефон (≈140 МБ, один раз, по Wi‑Fi) — тогда 🎤 работает и без интернета.'}</small>
   <div class="cb"><button id="vdl">${window.__voiceReady&&__voiceReady()?'Проверить ещё раз':'Скачать голос'}</button></div><div class="bar"><i id="vdb"></i></div><small id="vdm"></small></div>
   <div class="row"><b>${esc(OTHER.n)}</b><small>${esc(OTHER.d)}</small><div class="cb"><a href="${OTHER.u}" target="_top">Открыть «${esc(OTHER.n)}»</a></div></div>
@@ -206,7 +206,7 @@ $('#gear').onclick=()=>{
   const si=card.querySelector('#sin');if(si)si.onclick=()=>{sheet.classList.remove('on');$('#gate').hidden=false};
   card.querySelector('#dl').onclick=downloadAll;
   const aim=card.querySelector('#aim');if(aim&&window.__AI)__AI.key().then(k=>{if(k)aim.textContent='Подключён ✓ Проверяет твои предложения, письмо и разговор в уроках.'});
-  const ais=card.querySelector('#ais');if(ais)ais.onclick=async()=>{const k=card.querySelector('#aik').value.trim();if(!/^(AIza|sk-ant-)/.test(k)){toast('Ключ должен начинаться с AIza… или sk-ant-…');return}
+  const ais=card.querySelector('#ais');if(ais)ais.onclick=async()=>{const k=card.querySelector('#aik').value.trim();if(!/^(AIza|AQ\.|sk-ant-)/.test(k)){toast("Ключ должен начинаться с AIza…, AQ.… или sk-ant-…");return}
     ais.disabled=true;try{const d=await claude.dbFor('_cfg');await d.doc('ai/key').set({k,ts:Date.now()});__AI.reset();const r=await __AI.json('Ответь JSON {"ok":true}');toast(r&&r.ok?'ИИ-учитель подключён ✓':'Ключ сохранён');
       Object.values(frames).forEach(f=>{try{f.contentWindow.location.reload()}catch(e){}});$('#gear').onclick()}catch(e){toast(e&&e.status===400||e&&e.status===401||e&&e.status===403?'Ключ не подходит — проверь, что скопирован целиком':'Не получилось — проверь интернет')}ais.disabled=false};
   card.querySelector('#vdl').onclick=()=>{const m=card.querySelector('#vdm'),b=card.querySelector('#vdb'),bt=card.querySelector('#vdl');if(!window.__voiceLoad){m.textContent='Обнови страницу и попробуй ещё раз';return}
