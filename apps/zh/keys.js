@@ -20,6 +20,7 @@ function save(){try{localStorage.setItem("zh-keys",JSON.stringify(ST));}catch(e)
   if(d&&d.c){let ch=0;for(const n in d.c){const a=ST.c[n],b=d.c[n];if(!a||(b.t||0)>(a.t||0)){ST.c[n]=b;ch=1;}}if(ch){try{localStorage.setItem("zh-keys",JSON.stringify(ST));}catch(e){}if(V.st==="home")home();}}
   save();}catch(e){}})();
 const st=n=>ST.c[n];
+const COLS=["#e4473b","#1f9d55","#ee8a12","#2f6fd6","#8a4fd1","#d63384"];const col=k=>COLS[k[0]%COLS.length];
 const isNew=n=>!st(n);
 const isDue=n=>{const c=st(n);return c&&c.d<=today();};
 const known=n=>{const c=st(n);return c&&c.b>=3;};
@@ -42,6 +43,23 @@ const css=document.createElement("style");css.textContent=`
 .ky-bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.ky-bar i{display:block;height:100%;background:var(--turq)}
 .ky-hint{font-size:15px;color:var(--muted)}
 .ky-opt{font-size:40px!important;font-weight:600;padding:12px!important}
+#kyC.fc-card{background:transparent;border:0;box-shadow:none;padding:4px 0;min-height:0}
+.kc{position:relative;width:100%;max-width:420px;background:#fff;color:#1c2433;border-radius:24px;padding:22px 16px 26px;display:grid;gap:12px;justify-items:center;text-align:center;box-shadow:0 12px 30px rgba(30,30,60,.16),0 3px 0 #e7e1d3}
+.kc::before{content:"";position:absolute;top:13px;right:15px;width:15px;height:15px;border-radius:50%;background:var(--bg,#fbf7ef);box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+.kc .no{position:absolute;bottom:9px;right:16px;font-size:11px;color:#9aa0ad;font-family:ui-monospace,monospace}
+.kc-scene{width:100%;aspect-ratio:5/4;max-height:290px;border-radius:18px;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--kc) 20%,#fff),color-mix(in srgb,var(--kc) 7%,#fff) 70%);border:2px solid color-mix(in srgb,var(--kc) 22%,#fff)}
+.kc-scene span{font-size:clamp(110px,36vw,165px);line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.16))}
+.kc-q{font-size:16px;font-weight:700;color:#3a4256}
+.kc-top{display:flex;gap:14px;align-items:center;justify-content:center}
+.kc-top .pic{font-size:56px;line-height:1;padding:8px;border-radius:16px;background:color-mix(in srgb,var(--kc) 12%,#fff)}
+.kc-big{font-size:clamp(120px,40vw,180px);color:var(--kc);font-weight:700;line-height:1;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;text-shadow:0 4px 0 color-mix(in srgb,var(--kc) 25%,#fff)}
+.kc .ky-py{color:var(--kc);font-size:28px}
+.kc .fc-ru{font-size:22px;font-weight:800;color:#1c2433}
+.kc .fc-hint{color:#4a5163}
+.kc .ky-ex button{border:1.5px solid color-mix(in srgb,var(--kc) 35%,#fff);background:color-mix(in srgb,var(--kc) 8%,#fff);border-radius:12px;padding:6px 10px;font-size:15px;color:#1c2433;font-family:inherit}
+.kc .ky-ex b{font-size:24px;font-weight:600;margin-right:5px}
+.kc-flip{animation:kcf .45s ease}@keyframes kcf{0%{transform:perspective(900px) rotateY(85deg);opacity:.3}100%{transform:perspective(900px) rotateY(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.kc-flip{animation:none}}
 `;document.head.appendChild(css);
 function R(){return $k("#kyRoot");}
 function counts(f){const ks=K.filter(f);return {all:ks.length,nw:ks.filter(k=>isNew(k[0])).length,due:ks.filter(k=>isDue(k[0])).length,kn:ks.filter(k=>known(k[0])).length};}
@@ -62,16 +80,16 @@ function home(){const r=R();if(!r)return;V.st="home";const g=GROUPS.find(x=>x[0]
   $k("#kyGo").onclick=()=>begin(g[2]);$k("#kyTab").onclick=table;}
 function begin(f){const ks=K.filter(f);let q=ks.filter(k=>isDue(k[0])).concat(ks.filter(k=>isNew(k[0])));q=q.slice(0,10);if(!q.length)q=shuf(ks).slice(0,10);
   V.q=q;V.i=0;V.ok=0;card();}
-function backHTML(k){const o=others(k);return `<div class="ky-hz">${E(main(k))}</div>
+function backHTML(k){const o=others(k);return `<div class="kc kc-flip" style="--kc:${col(k)}"><div class="kc-top"><div class="kc-big nogl">${E(main(k))}</div><div class="pic">${k[5]}</div></div>
   ${o.length?`<div class="ky-var">${main(k)===k[1]?"другие формы":"полная форма и варианты"}: ${o.map(c=>`<b>${E(c)}</b>`).join("")}</div>`:""}
   <div class="row" style="justify-content:center;gap:10px"><span class="ky-py">${E(k[3])}</span><button class="say sm" type="button" data-say="${E(main(k))}">🔊</button></div>
   <div class="fc-ru">${k[5]} ${E(k[4])}</div>
   <div class="fc-hint">🔑 ${E(k[7])}</div>
-  <div class="ky-ex">${k[8].split("|").map(s=>{const i=s.indexOf(" ");return `<span><b>${E(s.slice(0,i))}</b>${E(s.slice(i+1))}</span>`;}).join("")}</div>
+  <div class="muted" style="font-size:13px">Иероглифы с этим ключом · нажми — услышишь:</div><div class="ky-ex">${k[8].split("|").map(s=>{const i=s.indexOf(" ");return `<button type="button" data-say="${E(s.slice(0,i))}"><b>${E(s.slice(0,i))}</b>${E(s.slice(i+1))}</button>`;}).join("")}</div>
   <div class="muted" style="font-size:13px">ключ № ${k[0]} · черт: ${k[6]}</div>
   <div class="ky-pad" id="kyPad"></div>
   <div class="row" style="justify-content:center;gap:8px"><button class="btn ghost sm" type="button" id="kyAnim">👀 Порядок черт</button><button class="btn ghost sm" type="button" id="kyQuiz">✍️ Напиши сам</button></div>
-  <div class="muted" id="kyMsg" style="font-size:13px;min-height:1em"></div>`;}
+  <div class="muted" id="kyMsg" style="font-size:13px;min-height:1em"></div><span class="no">№ ${k[0]}</span></div>`;}
 function bindBack(k){const r=R();r.querySelectorAll("[data-say]").forEach(b=>b.onclick=e=>{e.stopPropagation();say(b.dataset.say);});
   const c=main(k);let W=null;
   const mk=(o)=>hz().then(d=>{const pad=$k("#kyPad");if(!pad)return null;if(!d||!d[c]||typeof HanziWriter==="undefined"){pad.innerHTML=`<div class="ky-hz" style="display:grid;place-items:center;height:100%">${E(c)}</div>`;return null;}
@@ -83,10 +101,10 @@ function bindBack(k){const r=R();r.querySelectorAll("[data-say]").forEach(b=>b.o
   anim();}
 function frontHTML(k){const m=ST.m;
   if(m==="back")return `<div class="ky-hz">${E(main(k))}</div><div class="muted">Что значит этот ключ и как читается?</div>`;
-  const pic=`<div class="fc-pic">${k[5]}</div><button type="button" class="linkb ky-hint" id="kyH">подсказка</button><div class="ky-hint" id="kyHt" hidden>${E(k[4])}</div>`;
+  const pic=`<div class="kc kc-flip" style="--kc:${col(k)}"><div class="kc-scene"><span>${k[5]}</span></div><div class="kc-q">${m==="test"?"Что на картинке? Выбери иероглиф-ключ ниже":"Что на картинке? Какой иероглиф из неё вырос?"}</div><button type="button" class="linkb ky-hint" id="kyH">подсказка</button><div class="ky-hint" id="kyHt" hidden>${E(k[4])} · ${E(k[7])}</div><span class="no">№ ${k[0]}</span></div>`;
   if(m==="test"){const pool=shuf(K.filter(x=>x[0]!==k[0])).slice(0,3);const opts=shuf([k].concat(pool));
     return pic+`<div class="muted">Какой это ключ?</div><div class="fc-opts">${opts.map(o=>`<button type="button" class="opt ky-opt" data-o="${o[0]}">${E(main(o))}</button>`).join("")}</div>`;}
-  return pic+`<div class="muted">Какой иероглиф-ключ это рисует? Вспомни и нарисуй в воздухе, потом переверни.</div>`;}
+  return pic+`<div class="muted" style="font-size:14px">Вспомни иероглиф, нарисуй его пальцем в воздухе — и переверни карточку.</div>`;}
 function card(){const r=R(),k=V.q[V.i];if(!k){end();return;}V.st="front";
   r.innerHTML=`<div class="fc-top"><button class="x" type="button" id="kyX" aria-label="Закрыть">✕</button><div class="prog"><i style="width:${V.i/V.q.length*100}%"></i></div><span class="muted">${V.i+1}/${V.q.length}</span></div>
    <div class="fc-card" id="kyC"><div class="fc-face">${frontHTML(k)}</div></div><div class="fc-foot" id="kyF">${ST.m==="test"?"":`<button class="btn wide" type="button" id="kyFlip">Перевернуть ↻</button>`}</div>`;
@@ -110,7 +128,7 @@ function end(){const r=R();V.st="end";r.innerHTML=`<div class="card" style="text
   $k("#kyHome").onclick=home;if(typeof confetti==="function")try{confetti()}catch(e){}}
 function detail(n,fromT){const k=byN[n],r=R();V.st="detail";if(fromT!==undefined)V.fromT=fromT;
   r.innerHTML=`<div class="fc-top"><button class="x" type="button" id="kyX" aria-label="Назад">←</button><b>Ключ № ${n}</b><span></span></div>
-   <div class="fc-card" style="cursor:default"><div class="fc-face"><div class="fc-pic sm">${k[5]}</div>${backHTML(k)}</div></div>
+   <div class="fc-card" id="kyC" style="cursor:default"><div class="fc-face">${backHTML(k)}</div></div>
    <div class="fc-two"><button class="btn ghost" type="button" id="kyP">‹ Предыдущий</button><button class="btn ghost" type="button" id="kyN">Следующий ›</button></div>`;
   $k("#kyX").onclick=()=>{if(V.fromT){home();table();}else home();};$k("#kyP").onclick=()=>detail(n>1?n-1:214);$k("#kyN").onclick=()=>detail(n<214?n+1:1);bindBack(k);scrollTo(0,0);}
 /* Таблица: все 214 ключей на одном экране, как лист А4 */
