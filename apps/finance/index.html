@@ -24,7 +24,26 @@
 .trio button:active{background:rgba(255,255,255,.28)}
 .trio button i{position:absolute;right:10px;top:8px;font-style:normal;font-size:20px;font-weight:700;opacity:.9}
 .stats button{all:unset;box-sizing:border-box;display:block;cursor:pointer}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+header{background:linear-gradient(140deg,#1240e0 0%,#5b3fd6 55%,#c2378f 100%)!important;position:relative;overflow:hidden}
+header::after{content:"💸";position:absolute;right:-6px;top:38px;font-size:92px;opacity:.16;transform:rotate(-14deg);pointer-events:none}
+.ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:21px;flex:none}
+.pigs{display:grid;gap:10px}
+.pig{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;background:linear-gradient(135deg,#fff4f8,#ffe9f2);border:1.5px solid #f7c6dc;border-radius:18px;padding:12px;color:#3a1028}
+.jar{position:relative;width:64px;height:72px;border-radius:14px 14px 22px 22px;border:3px solid #e07aa6;background:#fff;overflow:hidden}
+.jar i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#ffd36a,#f0a81c);transition:height .6s}
+.jar b{position:absolute;inset:0;display:grid;place-items:center;font-size:28px}
+.pig .pb{height:9px;border-radius:9px;background:#f6d3e3;overflow:hidden;margin:6px 0}.pig .pb i{display:block;height:100%;background:linear-gradient(90deg,#e0559a,#f0a81c);border-radius:9px}
+.pig .pa{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.pig .pa button{border:0;border-radius:10px;padding:7px 11px;font-weight:600;font-size:13.5px;background:#c2378f;color:#fff}
+.pig .pa button.g{background:#fff;color:#c2378f;border:1.5px solid #f0b6cf}
+.newpig{border:2px dashed #f0b6cf;background:#fff8fb;border-radius:16px;padding:12px;color:#c2378f;font-weight:600;width:100%}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:var(--zone);border-radius:16px;padding:10px}
+.cal .w{font-size:11.5px;text-align:center;color:var(--mut);font-weight:600}
+.cal button{border:0;background:var(--bg);border-radius:10px;min-height:44px;padding:4px 0;display:grid;justify-items:center;gap:1px;font-size:14px;font-weight:600;color:var(--ink)}
+.cal button.td{outline:2px solid var(--co2)}.cal button.sel{background:var(--co);color:#fff}
+.cal button small{font-size:9.5px;line-height:1;font-weight:700}.cal .p{color:var(--in)}.cal .n{color:var(--out)}.cal button.sel small{color:#fff}
+.cal .e{background:none}
+.chips button .ce{margin-right:3px}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
@@ -138,7 +157,7 @@ const MN=['Январь','Февраль','Март','Апрель','Май','И
 const MG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const MS=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
 const CURS=['сом','$','€','₽','₸'];
-const COUT=['Еда','Кафе','Транспорт','Дом','Связь и интернет','Красота','Здоровье','Одежда','Обучение','Бизнес','Подарки','Отдых','Счета','Кредиты','Другое'];
+const COUT=['Еда','Кафе','Транспорт','Дом','Связь и интернет','Красота','Здоровье','Одежда','Обучение','Бизнес','Подарки','Отдых','Счета','Кредиты','Копилка','Другое'];
 const CIN=['Работа','Туры','Салон','Команда','Подарок','Другое'];
 const PAL=['#1240e0','#e5484d','#12a150','#f59e0b','#8b5cf6','#0ea5e9','#ec4899','#14b8a6','#f97316','#6366f1','#84cc16','#a855f7','#06b6d4','#ef4444','#64748b'];
 const KINDS={buy:'Купить',month:'Ежемесячно',year:'Ежегодно',goal:'В планах'};
@@ -179,12 +198,12 @@ function head(){
 /* ---------- вкладка Деньги ---------- */
 function opRow(o){
   const s=o.type==='in';
-  return `<button class="row" data-op="${esc(o.id)}"><span class="dot" style="background:${col(o.cat||'Другое')}"></span>
+  return `<button class="row" data-op="${esc(o.id)}"><span class="ic" style="background:${col(o.cat||'Другое')}22">${ico(o.cat,o.type)}</span>
   <span class="m"><b>${esc(o.note||o.cat)}</b><small>${esc(o.cat)}${o.plan?' · из планов':''}</small></span>
   <span class="a ${s?'pos':'neg'}">${s?'+':'−'}${esc(fmt(o.sum,o.cur))}</span></button>`;
 }
 function money(){
-  let list=q?Object.values(S.ops).filter(o=>(o.note+' '+o.cat).toLowerCase().includes(q.toLowerCase())):monthOps();
+  let list=q?Object.values(S.ops).filter(o=>(o.note+' '+o.cat).toLowerCase().includes(q.toLowerCase())):(selDay&&selDay.startsWith(ym())?monthOps().filter(o=>o.date===selDay):monthOps());
   list.sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
   const cats={};
   monthOps().filter(o=>o.type!=='in').forEach(o=>{cats[o.cat]=cats[o.cat]||{};add(cats[o.cat],o.cur,o.sum)});
@@ -193,10 +212,11 @@ function money(){
   const mx=Math.max(1,...ce.map(e=>e[1][main]||0));
   let h=`<input class="search" id="q" type="search" placeholder="Поиск по всем записям" value="${esc(q)}" aria-label="Поиск">`;
   if(!q){
+    h+=piggy()+calendar();
     h+=`<h2>На что ушли деньги</h2>`;
-    h+=ce.length?`<div class="zone">${ce.map(([c,v])=>`<div class="bar"><div class="l"><span>${esc(c)}</span><b>${esc(multi(v))}</b></div><div class="t"><i style="width:${Math.round((v[main]||0)/mx*100)}%;background:${col(c)}"></i></div></div>`).join('')}</div>`:`<div class="zone empty">Расходов за ${esc(MN[M].toLowerCase())} пока нет</div>`;
+    h+=ce.length?`<div class="zone">${ce.map(([c,v])=>`<div class="bar"><div class="l"><span>${ico(c)} ${esc(c)}</span><b>${esc(multi(v))}</b></div><div class="t"><i style="width:${Math.round((v[main]||0)/mx*100)}%;background:${col(c)}"></i></div></div>`).join('')}</div>`:`<div class="zone empty">Расходов за ${esc(MN[M].toLowerCase())} пока нет</div>`;
   }
-  h+=`<h2>${q?'Найдено: '+list.length:'Записи'}</h2>`;
+  h+=`<h2>${q?'Найдено: '+list.length:selDay&&selDay.startsWith(ym())?'Записи за '+(+selDay.slice(8))+' '+MG[+selDay.slice(5,7)-1]+' <button type="button" data-cal="" style="border:0;background:var(--zone);border-radius:9px;padding:3px 9px;font-size:13px;color:var(--co2)">весь месяц ✕</button>':'Записи'}</h2>`;
   if(!list.length)h+=`<div class="empty">${ready?'Нажми «+» внизу и запиши первую покупку или доход':'Загружаю…'}</div>`;
   let last='';
   list.forEach(o=>{if(o.date!==last){last=o.date;const[y,m,d]=o.date.split('-');h+=`<div class="day">${+d} ${MG[+m-1]}${+y!==Y||q?' '+y:''}${o.date===today()?' · сегодня':''}</div>`}h+=opRow(o)});
@@ -219,7 +239,7 @@ function planRow(p){
   const st=planState(p);
   const lbl=p.kind==='month'||p.kind==='year'?'Оплатить':'Куплено';
   const done=p.kind==='month'||p.kind==='year'?'Оплачено ✓':'Готово ✓';
-  return `<div class="plan"><button class="row" data-plan="${esc(p.id)}"><span class="dot" style="background:${col(p.cat||'Другое')}"></span>
+  return `<div class="plan"><button class="row" data-plan="${esc(p.id)}"><span class="ic" style="background:${col(p.cat||'Другое')}22">${p.kind==='goal'?'🐷':ico(p.cat)}</span>
   <span class="m"><b>${esc(p.name)}</b><small>${esc(KINDS[p.kind])}${st.when?' · '+esc(st.when):''}${p.sum?' · '+esc(fmt(p.sum,p.cur)):''}</small>${st.tag}</span></button>
   ${st.paid?`<span class="act ok" style="display:flex;align-items:center">${done}</span>`:`<button class="act" data-pay="${esc(p.id)}">${lbl}</button>`}</div>`;
 }
@@ -302,7 +322,7 @@ const sheet=$('#sheet'),card=$('#card');
 function close(){sheet.classList.remove('on')}
 sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-const chips=(arr,v,name)=>`<div class="chips" data-g="${name}">${arr.map(c=>`<button type="button" data-v="${esc(c)}" aria-pressed="${c===v}">${esc(c)}</button>`).join('')}</div>`;
+const chips=(arr,v,name)=>`<div class="chips" data-g="${name}">${arr.map(c=>`<button type="button" data-v="${esc(c)}" aria-pressed="${c===v}">${name==='cat'?'<span class="ce">'+ico(c)+'</span>':''}${esc(c)}</button>`).join('')}</div>`;
 const curSel=v=>`<select class="in" id="fcur" aria-label="Валюта">${CURS.map(c=>`<option ${c===v?'selected':''}>${c}</option>`).join('')}</select>`;
 card.addEventListener('click',e=>{const b=e.target.closest('.chips button');if(!b)return;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.parentNode.dataset.g==='type'||b.parentNode.dataset.g==='kind')card.dispatchEvent(new CustomEvent('re'))});
 const pick=g=>{const b=card.querySelector(`[data-g="${g}"] [aria-pressed=true]`);return b?b.dataset.v:''};
@@ -399,6 +419,42 @@ $('#main').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;r
 $('#prev').onclick=()=>{M--;if(M<0){M=11;Y--}render()};
 $('#next').onclick=()=>{M++;if(M>11){M=0;Y++}render()};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;ls.set('fd-tab',tab);q='';render();scrollTo(0,0)});
+/* ---------- иконки, копилка, календарь ---------- */
+function ico(c,t){const I={'Еда':'🍎','Кафе':'☕','Транспорт':'🚕','Дом':'🏠','Связь и интернет':'📶','Красота':'💅','Здоровье':'💊','Одежда':'👗','Обучение':'📚','Бизнес':'💼','Подарки':'🎁','Отдых':'🏖','Счета':'🧾','Кредиты':'🏦','Копилка':'🐷','Работа':'💼','Туры':'🛳','Салон':'💇‍♀️','Команда':'👥','Подарок':'🎁'};return I[c]||(t==='in'?'💰':'📦');}
+var selDay='';
+function pigSaved(id){const r={};Object.values(S.ops).forEach(o=>{if(o.cat==='Копилка'&&o.goal===id)add(r,o.cur,o.sum)});return r;}
+function piggy(){const G=Object.values(S.plans).filter(p=>p.kind==='goal'&&!p.done);
+  let h=`<h2>🐷 Копилки</h2><div class="pigs">`;
+  G.forEach(p=>{const sv=pigSaved(p.id),have=sv[p.cur]||0,pct=p.sum?Math.min(100,Math.round(have/p.sum*100)):0,left=Math.max(0,(p.sum||0)-have);
+    const emo=/машин|авто/i.test(p.name)?'🚗':/квартир|дом/i.test(p.name)?'🏡':/путеш|тур|круиз|отпуск/i.test(p.name)?'✈️':/телефон|ноут|айфон/i.test(p.name)?'📱':'🎯';
+    h+=`<div class="pig"><div class="jar"><i style="height:${pct}%"></i><b>${emo}</b></div><div><b style="font-size:16.5px">${esc(p.name)}</b><div class="pb"><i style="width:${pct}%"></i></div>
+      <div style="font-size:13.5px">Накоплено <b>${esc(fmt(have,p.cur))}</b> из ${esc(fmt(p.sum||0,p.cur))} · ${pct}%${left?` · осталось ${esc(fmt(left,p.cur))}`:' · цель достигнута 🎉'}</div>
+      <div class="pa"><button type="button" data-pig="${esc(p.id)}">＋ Положить</button><button type="button" class="g" data-plan="${esc(p.id)}">Изменить</button></div></div></div>`;});
+  h+=`<button type="button" class="newpig" data-pignew="1">＋ Новая копилка${G.length?'':' — например «Машина 12 000 $» или «Квартира»'}</button></div>`;return h;}
+function calendar(){const first=new Date(Y,M,1),days=new Date(Y,M+1,0).getDate(),off=(first.getDay()+6)%7,net={};
+  monthOps().forEach(o=>{const d=+o.date.slice(8);net[d]=net[d]||{i:0,o:0};if(o.cur===ls.get('fd-cur','сом')){if(o.type==='in')net[d].i+=o.sum;else net[d].o+=o.sum}else{net[d][o.type==='in'?'i':'o']+=0.0001}});
+  const short=v=>v>=1000?Math.round(v/100)/10+'к':String(Math.round(v));
+  let h=`<h2>📅 Календарь</h2><div class="cal">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(w=>`<div class="w">${w}</div>`).join('')}${'<div class="e"></div>'.repeat(off)}`;
+  for(let d=1;d<=days;d++){const k=Y+'-'+pad(M+1)+'-'+pad(d),n=net[d];h+=`<button type="button" data-cal="${k}" class="${k===today()?'td':''} ${k===selDay?'sel':''}">${d}${n?`${n.i?`<small class="p">${n.i>=1?"+"+short(n.i):"•"}</small>`:''}${n.o?`<small class="n">${n.o>=1?"−"+short(n.o):"•"}</small>`:''}`:''}</button>`;}
+  return h+`</div>`;}
+function pigNew(){card.innerHTML=`<h2>🐷 Новая копилка</h2><div class="chips">${[['Машина','12000','$'],['Квартира','50000','$'],['Путешествие','2000','$'],['Подушка безопасности','100000','сом']].map(([n,s2,c])=>`<button type="button" data-pq="${n}|${s2}|${c}">${n}</button>`).join('')}</div>
+  <label class="f" for="pgn">На что копим</label><input class="in" id="pgn" maxlength="80" placeholder="Например: Машина">
+  <label class="f" for="fsum">Сколько нужно</label><div class="pair"><input class="in amt" id="fsum" inputmode="decimal" placeholder="0">${curSel(ls.get('fd-cur','сом'))}</div>
+  <div class="btns"><button class="b1" id="ok">Создать</button><button class="b2" id="cn">Отмена</button></div><p class="note" id="err"></p>`;sheet.classList.add('on');
+  card.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const [n,s2,c]=b.dataset.pq.split('|');card.querySelector('#pgn').value=n;card.querySelector('#fsum').value=s2;card.querySelector('#fcur').value=c;});
+  card.querySelector('#cn').onclick=close;
+  card.querySelector('#ok').onclick=()=>{const name=card.querySelector('#pgn').value.trim(),sum=num(card.querySelector('#fsum').value)||0;if(!name||!sum){card.querySelector('#err').textContent='Напиши название и сумму';return}
+    save('plans',{kind:'goal',name,sum,cur:card.querySelector('#fcur').value,cat:'Другое',note:'',date:'',ts:Date.now()});close();};}
+function pigPut(p){const sv=pigSaved(p.id);card.innerHTML=`<h2>🐷 В копилку «${esc(p.name)}»</h2><p class="note">Уже накоплено: ${esc(fmt(sv[p.cur]||0,p.cur))} из ${esc(fmt(p.sum||0,p.cur))}</p>
+  <label class="f" for="fsum">Сколько кладу</label><div class="pair"><input class="in amt" id="fsum" inputmode="decimal" placeholder="0">${curSel(p.cur)}</div>
+  <div class="btns"><button class="b1" id="ok">Положить 🐷</button><button class="b2" id="cn">Отмена</button></div><p class="note" id="err"></p>`;sheet.classList.add('on');setTimeout(()=>card.querySelector('#fsum').focus(),80);
+  card.querySelector('#cn').onclick=close;
+  card.querySelector('#ok').onclick=()=>{const v=num(card.querySelector('#fsum').value);if(!(v>0)){card.querySelector('#err').textContent='Напиши сумму';return}
+    save('ops',{type:'out',cat:'Копилка',sum:v,cur:card.querySelector('#fcur').value,date:today(),note:'В копилку: '+p.name,goal:p.id,ts:Date.now()});close();};}
+$('#main').addEventListener('click',e=>{const b=e.target.closest('[data-pig],[data-pignew],[data-cal]');if(!b)return;
+  if(b.dataset.pignew){if(!store){status('Ещё подключаюсь…');return}pigNew();}
+  else if(b.dataset.pig){if(!store){status('Ещё подключаюсь…');return}const p=S.plans[b.dataset.pig];if(p)pigPut(p);}
+  else if(b.dataset.cal!==undefined){selDay=b.dataset.cal===selDay?'':b.dataset.cal;render();if(selDay){const h=[...document.querySelectorAll('#main h2')].pop();if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}}});
 $('#fab').onclick=()=>{if(!store){status('Ещё подключаюсь, подожди пару секунд…');return}tab==='plans'?planForm():opForm()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;if(!store){status('Ещё подключаюсь, подожди пару секунд…');return}opForm(null,b.dataset.add);setTimeout(()=>{const f=card.querySelector('#fsum');if(f)f.focus()},80)});
 
