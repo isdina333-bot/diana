@@ -87,17 +87,19 @@ function aiOnline(){if(navigator.onLine)return Promise.resolve();aiNote("Нет 
 function aiJSON(prompt,opts){var p=prompt+"\n\nОтвет — только JSON, без пояснений и без ```.";var ck=aiHash(p),hit=aiCache(ck);
   if(hit!==undefined)return Promise.resolve(hit);
   return aiKey().then(function(k){if(!k)throw{code:"nokey"};
-  var ant=/^sk-ant-/.test(k),models=ant?["claude-haiku-5-5"]:["gemini-flash-latest","gemini-flash-lite-latest"],t0=Date.now(),round=0,last=0;
+  var ant=/^sk-ant-/.test(k),models=ant?["claude-haiku-5-5"]:["gemini-flash-lite-latest","gemini-flash-latest"],noThink={},t0=Date.now(),round=0,last=0;
   function call(m){
     if(ant)return fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
       body:JSON.stringify({model:m,max_tokens:1500,temperature:.3,messages:[{role:"user",content:p}]})}).then(function(r){last=r.status;if(!r.ok)throw{st:r.status};return r.json()})
       .then(function(j){return parseJ((j.content||[]).map(function(c){return c.text||""}).join(""))});
-    return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent?key="+encodeURIComponent(k),{method:"POST",headers:{"content-type":"application/json"},
-      body:JSON.stringify({contents:[{role:"user",parts:[{text:p}]}],generationConfig:{responseMimeType:"application/json",temperature:.3}})})
-      .then(function(r){last=r.status;if(!r.ok)throw{st:r.status};return r.json()})
-      .then(function(j){return parseJ(((j.candidates&&j.candidates[0]||{}).content||{parts:[]}).parts.map(function(x){return x.text||""}).join(""))});}
+    var gc={responseMimeType:"application/json",temperature:.3};if(!noThink[m])gc.thinkingConfig={thinkingLevel:"low"};
+    var ac=typeof AbortController!=="undefined"?new AbortController():null,tm=ac&&setTimeout(function(){ac.abort()},/lite/.test(m)?25000:35000);
+    return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent?key="+encodeURIComponent(k),{method:"POST",headers:{"content-type":"application/json"},signal:ac?ac.signal:undefined,
+      body:JSON.stringify({contents:[{role:"user",parts:[{text:p}]}],generationConfig:gc})})
+      .then(function(r){clearTimeout(tm);last=r.status;if(r.status===400&&!noThink[m])return r.text().then(function(t){if(/api.?key/i.test(t))throw{st:400,key:1};noThink[m]=1;return call(m).then(function(v){return {__done:v}})});if(!r.ok)throw{st:r.status};return r.json()},function(e){clearTimeout(tm);last=last||408;throw{st:408}})
+      .then(function(j){if(j&&j.__done)return j.__done;return parseJ(((j.candidates&&j.candidates[0]||{}).content||{parts:[]}).parts.map(function(x){return x.text||""}).join(""))});}
   function tryModels(i){if(i>=models.length)return Promise.reject({st:last});
-    return call(models[i]).catch(function(e){if(e&&(e.st===400||e.st===401||e.st===403))throw{code:"badkey",st:e.st};if(e&&e.st===404&&models.length>1){models.splice(i,1);return tryModels(i)}return aiSleep(400).then(function(){return tryModels(i+1)})})}
+    return call(models[i]).catch(function(e){if(e&&(e.key||e.st===401||e.st===403))throw{code:"badkey",st:e.st};if(e&&e.st===404&&models.length>1){models.splice(i,1);return tryModels(i)}return aiSleep(400).then(function(){return tryModels(i+1)})})}
   function attempt(){return aiOnline().then(function(){return tryModels(0)}).then(function(r){aiNote("");aiCache(ck,r);return r},function(e){
       if(e&&e.code==="badkey"){aiNote("");throw{code:"err",status:e.st}}
       round++;var off=!navigator.onLine;
