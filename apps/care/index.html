@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<script src="../../shim.js" data-app="care"></script><script src="../../mic.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Уход</title>
+<style>
+/* «Уход»: лицо, волосы, тело. Отмечаю по дням, что делала, + заметка (какая маска, что заметила). */
+:root{--bg:#fdf4f8;--card:#fff;--ink:#2a1622;--muted:#7a6170;--line:#f1dbe6;--acc:#db2777;--acc-s:#fce7f3;--ok:#1f9d55}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+main{max-width:700px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px 60px;display:grid;gap:12px}
+.cover{background:linear-gradient(140deg,var(--acc),var(--acc2,#9d174d));color:#fff;border-radius:22px;padding:18px;display:grid;gap:4px;position:relative;overflow:hidden;transition:background .3s}
+.cover h1{margin:0;font-size:24px}.cover .sm{font-size:14px;opacity:.92}
+.cover .big{position:absolute;right:-4px;bottom:-18px;font-size:96px;opacity:.2}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.stats div{background:rgba(255,255,255,.18);border-radius:14px;padding:8px;text-align:center}.stats b{display:block;font-size:22px}.stats small{font-size:12px}
+.area{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px;position:sticky;top:0;z-index:5}
+.area button{border:0;background:none;border-radius:12px;padding:10px 4px;font-weight:800;font-size:15px;color:var(--muted)}
+.area button.on{background:var(--acc);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px}
+h2{margin:0;font-size:18px}.muted{color:var(--muted)}.sm{font-size:13.5px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.week button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 0;display:grid;gap:1px;justify-items:center;font-size:12px;color:var(--muted)}
+.week button b{font-size:16px;color:var(--ink)}.week button.sel{background:var(--acc);border-color:var(--acc);color:#fff}.week button.sel b{color:#fff}
+.week button i{width:7px;height:7px;border-radius:50%;background:transparent;display:block}.week button i.y{background:var(--acc)}.week button.sel i.y{background:#fff}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nav button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-weight:800}
+.procs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pr{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center;border:2px solid var(--line);background:#fff;border-radius:14px;padding:9px 10px;text-align:left;min-height:56px}
+.pr .e{font-size:22px;text-align:center}.pr span{font-weight:700;font-size:14px;line-height:1.25}
+.pr small{display:block;color:var(--muted);font-weight:500;font-size:11.5px}
+.pr.on{border-color:var(--acc);background:var(--acc-s)}
+.pr.on .e{position:relative}.pr.on .e::after{content:"✓";position:absolute;right:-6px;top:-8px;background:var(--acc);color:#fff;border-radius:50%;width:17px;height:17px;font-size:11px;line-height:17px;font-weight:900}
+.pr.add{border-style:dashed;color:var(--acc);justify-content:center}
+textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;min-height:70px;resize:vertical}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-size:12px;color:var(--muted);font-weight:800}
+.cal button{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;font-weight:700;font-size:13px;padding:0;background:#fff;position:relative}
+.cal button.td{outline:2px solid var(--acc);outline-offset:-2px}
+.cal button.sel{box-shadow:0 0 0 3px var(--ink) inset}
+.cal button small{position:absolute;bottom:2px;left:0;right:0;font-size:10px;font-weight:900}
+.top{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:1fr 46px;gap:8px;align-items:center;font-size:14px}
+.bar .t{position:relative;background:var(--acc-s);border-radius:9px;overflow:hidden;padding:5px 9px;font-weight:700}
+.bar .t i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);opacity:.28;border-radius:9px}
+.bar .t span{position:relative}
+.bar b{text-align:right}
+.hist{display:grid;gap:8px}
+.hd{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;text-align:left;width:100%}
+.hd b{display:block;font-size:14px;color:var(--acc)}.hd .l{font-size:14px;margin-top:2px}.hd .n{font-size:13.5px;color:var(--muted);white-space:pre-wrap;margin-top:3px}
+.tip{background:var(--acc-s);border-radius:14px;padding:10px 12px;font-size:14px}
+.saved{color:var(--ok);font-weight:800;font-size:13px;min-height:18px}
+.bk{position:fixed;inset:0;background:rgba(40,10,30,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:700px;border-radius:22px 22px 0 0;padding:16px 14px max(18px,env(safe-area-inset-bottom));display:grid;gap:10px}
+.inp{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.btn{border:0;border-radius:14px;padding:12px 16px;font-weight:800;background:var(--acc);color:#fff}
+.btn.g{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.emo{display:flex;gap:6px;flex-wrap:wrap}.emo button{border:2px solid var(--line);background:#fff;border-radius:10px;font-size:20px;padding:3px 7px}.emo button.on{border-color:var(--acc);background:var(--acc-s)}
+</style></head><body><main>
+<div class="cover"><span class="big" id="cIco">🌸</span><h1 id="cT">Уход</h1><div class="sm" id="cS"></div>
+ <div class="stats"><div><b id="sA">0</b><small>дней ухода за 30 дн.</small></div><div><b id="sB">0</b><small id="sBl">масок за 30 дн.</small></div><div><b id="sC">0</b><small>дней подряд</small></div></div></div>
+<div class="area" id="area"></div>
+<div class="card">
+ <div class="nav"><button type="button" id="wp">‹</button><b id="dTitle"></b><button type="button" id="wn">›</button></div>
+ <div class="week" id="week"></div>
+ <div class="sm muted" id="hint">Нажми на то, что сделала в этот день. Нажмёшь ещё раз — отметка снимется.</div>
+ <div class="procs" id="procs"></div>
+ <div class="sm" style="font-weight:800">Заметка дня: какая маска, какое средство, что заметила</div>
+ <textarea id="note" placeholder="Например: маска с глиной и алоэ 15 мин, кожа спокойнее, 1 новый прыщик на подбородке"></textarea>
+ <div class="saved" id="saved"></div>
+</div>
+<div class="tip" id="tip"></div>
+<div class="card"><div class="nav"><button type="button" id="mp">‹</button><h2 id="mTitle"></h2><button type="button" id="mn">›</button></div><div class="cal" id="cal"></div><div class="sm muted">Цифра в дне — сколько процедур сделала. Чем ярче день, тем больше ухода. Нажми на день — откроется он.</div></div>
+<div class="card"><h2>Что делаю чаще всего · 30 дней</h2><div class="top" id="top"></div></div>
+<div class="card"><h2>История</h2><div class="hist" id="hist"></div></div>
+</main>
+<script>
+const AREAS={
+ face:{n:"Лицо",ico:"🧖‍♀️",acc:"#db2777",acc2:"#9d174d",s:"Кожа лица: очищение, маски, крем, SPF, акне.",mask:"face_mask",tip:"Маску — 2–3 раза в неделю, не каждый день. SPF — каждое утро, даже зимой. Новое средство пробуй сначала на маленьком участке.",
+  p:[["face_am","🌅","Умывание утром"],["face_pm","🌙","Умывание вечером"],["face_mkp","🧴","Сняла макияж"],["face_ton","💧","Тоник"],["face_ser","🧪","Сыворотка"],["face_cream","🫙","Крем"],["face_spf","☀️","SPF"],["face_mask","🎭","Маска"],["face_peel","✨","Скраб / пилинг"],["face_eye","👁","Патчи / крем для глаз"],["face_acne","🎯","Точечно от акне"],["face_mass","💆‍♀️","Массаж / гуаша"],["face_lip","💋","Бальзам для губ"],["face_hand","🙅‍♀️","Не трогала лицо руками"]]},
+ hair:{n:"Волосы",ico:"💇‍♀️",acc:"#b45309",acc2:"#7c2d12",s:"Корни и длина: мытьё, розмарин, маски, масла.",mask:"hair_mask",tip:"Спрей с розмарином — каждый день на корни, результат виден через 3–6 месяцев. Маска для длины — 1–2 раза в неделю.",
+  p:[["hair_wash","🚿","Помыла голову"],["hair_ros","🌿","Спрей с розмарином"],["hair_mass","💆‍♀️","Массаж головы"],["hair_mask","🎭","Маска для волос"],["hair_bal","🫧","Бальзам / кондиционер"],["hair_oil","🫒","Масло на кончики"],["hair_heat","🔥","Термозащита"],["hair_nofen","🍃","Без фена и утюжка"],["hair_comb","🪮","Аккуратно расчесала"],["hair_silk","🎀","Мягкая резинка / шёлк"],["hair_cut","✂️","Подстригла кончики"],["hair_color","🎨","Окрашивание"]]},
+ body:{n:"Тело",ico:"🛁",acc:"#0f766e",acc2:"#134e4a",s:"Кожа тела, руки, ноги, массаж.",mask:"body_scrub",tip:"Скраб — 1–2 раза в неделю, после него обязательно крем. Крем или масло лучше наносить на чуть влажную кожу сразу после душа.",
+  p:[["body_shower","🚿","Душ"],["body_contr","❄️","Контрастный душ"],["body_scrub","🧂","Скраб"],["body_cream","🧴","Крем / лосьон"],["body_oil","🫒","Масло для тела"],["body_brush","🪥","Сухой массаж щёткой"],["body_mass","💆‍♀️","Массаж"],["body_bath","🛁","Ванна с солью"],["body_dep","🪒","Депиляция"],["body_hand","🤲","Крем для рук"],["body_mani","💅","Маникюр"],["body_pedi","🦶","Педикюр / уход за стопами"],["body_spf","☀️","SPF на тело"]]}
+};
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>iso(new Date());
+const addD=(s,n)=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()+n);return iso(d)};
+const MON=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const MONN=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const WDS=["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];const WD=["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
+const nice=s=>{const d=new Date(s+"T12:00");return d.getDate()+" "+MON[d.getMonth()]+", "+WD[d.getDay()]};
+let ST={days:{},custom:{face:[],hair:[],body:[]}};try{ST=Object.assign(ST,JSON.parse(localStorage.getItem("care-cache")||"{}"))}catch(e){}
+let A=localStorage.getItem("care-area")||"face",SEL=today(),CM=today().slice(0,7),DB=null;
+function cache(){try{localStorage.setItem("care-cache",JSON.stringify(ST))}catch(e){}}
+function saveDay(d){cache();const v=ST.days[d]||{};if(DB)try{DB.doc("days/"+d).set(Object.assign({},v,{ts:Date.now()}))}catch(e){}}
+function saveMeta(){cache();if(DB)try{DB.doc("meta/main").set({custom:ST.custom,ts:Date.now()})}catch(e){}}
+(async()=>{try{if(window.claude)DB=await claude.use("db");if(!DB)return;
+  const m=await DB.doc("meta/main").get();if(m.exists){const v=m.data();if(v&&v.custom)ST.custom=Object.assign({face:[],hair:[],body:[]},v.custom);}
+  const s=await DB.collection("days").get();const srv={};s.docs.forEach(x=>{const v=x.data();if(v)srv[x.id]=v});
+  Object.keys(ST.days).forEach(d=>{const l=ST.days[d];if(!srv[d]||(srv[d].ts||0)<(l.ts||0)){srv[d]=l;try{DB.doc("days/"+d).set(l)}catch(e){}}});
+  ST.days=srv;cache();draw();}catch(e){}})();
+const procs=a=>AREAS[a].p.concat((ST.custom[a]||[]).map(c=>[c.k,c.e||"⭐",c.n,1]));
+const nameOf=(a,k)=>{const p=procs(a).find(x=>x[0]===k);return p?p[1]+" "+p[2]:null};
+const dayList=(d,a)=>{const v=(ST.days[d]||{})[a]||{};return Object.keys(v).filter(k=>v[k])};
+const dayAny=d=>["face","hair","body"].some(a=>dayList(d,a).length);
+function setArea(a){A=a;localStorage.setItem("care-area",a);const C=AREAS[a];document.documentElement.style.setProperty("--acc",C.acc);document.documentElement.style.setProperty("--acc2",C.acc2);
+ const sx={face:"#fce7f3",hair:"#fef3c7",body:"#ccfbf1"}[a];document.documentElement.style.setProperty("--acc-s",sx);draw();}
+function draw(){const C=AREAS[A],t=today();
+ $("#area").innerHTML=Object.entries(AREAS).map(([k,v])=>`<button type="button" class="${k===A?"on":""}" data-a="${k}">${v.ico} ${v.n}</button>`).join("");
+ $("#area").querySelectorAll("button").forEach(b=>b.onclick=()=>setArea(b.dataset.a));
+ $("#cT").textContent="Уход · "+C.n;$("#cS").textContent=C.s;$("#cIco").textContent=C.ico;$("#tip").textContent="💡 "+C.tip;
+ // статистика
+ let days=0,masks=0;for(let i=0;i<30;i++){const d=addD(t,-i);if(dayList(d,A).length)days++;if(dayList(d,A).includes(C.mask))masks++;}
+ let st=0,d0=dayList(t,A).length?t:addD(t,-1);while(dayList(d0,A).length){st++;d0=addD(d0,-1)}
+ $("#sA").textContent=days;$("#sB").textContent=masks;$("#sBl").textContent=A==="body"?"скрабов за 30 дн.":"масок за 30 дн.";$("#sC").textContent=st;
+ // неделя
+ const dd=new Date(SEL+"T12:00"),mon=addD(SEL,-((dd.getDay()+6)%7));
+ $("#dTitle").textContent=(SEL===t?"Сегодня, ":SEL===addD(t,-1)?"Вчера, ":"")+nice(SEL);
+ $("#week").innerHTML=[0,1,2,3,4,5,6].map(i=>{const k=addD(mon,i),x=new Date(k+"T12:00");return `<button type="button" data-d="${k}" class="${k===SEL?"sel":""}" ${k>t?"disabled style=\"opacity:.4\"":""}>${WDS[x.getDay()]}<b>${x.getDate()}</b><i class="${dayList(k,A).length?"y":""}"></i></button>`}).join("");
+ $("#week").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{SEL=b.dataset.d;CM=SEL.slice(0,7);draw()});
+ // процедуры
+ const on=dayList(SEL,A);
+ $("#procs").innerHTML=procs(A).map(([k,e,n,c])=>`<button type="button" class="pr ${on.includes(k)?"on":""}" data-k="${k}" ${c?`data-c="1"`:""}><span class="e">${e}</span><span>${esc(n)}${c?"<small>моё · удержи, чтобы удалить</small>":""}</span></button>`).join("")+`<button type="button" class="pr add" id="padd"><span class="e">＋</span><span>Своя процедура</span></button>`;
+ $("#procs").querySelectorAll("[data-k]").forEach(b=>{b.onclick=()=>toggle(b.dataset.k);if(b.dataset.c){let tm;const st=()=>{tm=setTimeout(()=>{tm=null;delCustom(b.dataset.k)},700)},en=()=>{if(tm)clearTimeout(tm)};b.addEventListener("touchstart",st,{passive:true});b.addEventListener("touchend",en);b.addEventListener("mousedown",st);b.addEventListener("mouseup",en);b.oncontextmenu=e=>{e.preventDefault();delCustom(b.dataset.k)}}});
+ $("#padd").onclick=addCustom;
+ const nt=$("#note");nt.placeholder={face:"Например: маска с глиной и алоэ 15 мин, кожа спокойнее, 1 новый прыщик на подбородке",hair:"Например: маска с кефиром 30 мин, розмарин на корни, выпало меньше волос",body:"Например: кофейный скраб, потом масло, кожа мягкая"}[A];if(document.activeElement!==nt)nt.value=((ST.days[SEL]||{}).notes||{})[A]||"";
+ // календарь
+ const [y,m]=CM.split("-").map(Number),first=new Date(y,m-1,1),nd=new Date(y,m,0).getDate(),off=(first.getDay()+6)%7;
+ $("#mTitle").textContent=MONN[m-1]+" "+y;
+ let g=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(x=>`<div class="h">${x}</div>`).join("")+"<div></div>".repeat(off);
+ for(let i=1;i<=nd;i++){const k=y+"-"+pad(m)+"-"+pad(i),n=dayList(k,A).length,al=Math.min(1,n/5);g+=`<button type="button" data-d="${k}" class="${k===t?"td":""} ${k===SEL?"sel":""}" style="${n?`background:color-mix(in srgb,var(--acc) ${Math.round(18+al*60)}%,#fff);color:${al>.5?"#fff":"inherit"}`:""}" ${k>t?"disabled style=\"opacity:.35\"":""}>${i}${n?`<small>${n}</small>`:""}</button>`}
+ $("#cal").innerHTML=g;$("#cal").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{SEL=b.dataset.d;draw();scrollTo({top:0,behavior:"smooth"})});
+ // топ
+ const cnt={};for(let i=0;i<30;i++)dayList(addD(t,-i),A).forEach(k=>cnt[k]=(cnt[k]||0)+1);
+ const tp=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ $("#top").innerHTML=tp.length?tp.map(([k,n])=>`<div class="bar"><div class="t"><i style="width:${Math.round(n/30*100)}%"></i><span>${esc(nameOf(A,k)||k)}</span></div><b>${n} р.</b></div>`).join(""):`<div class="muted sm">Пока пусто. Отметь, что сделала сегодня.</div>`;
+ // история
+ const hd=Object.keys(ST.days).filter(d=>dayList(d,A).length||(((ST.days[d]||{}).notes||{})[A])).sort().reverse().slice(0,40);
+ $("#hist").innerHTML=hd.length?hd.map(d=>`<button type="button" class="hd" data-d="${d}"><b>${d===t?"Сегодня · ":""}${nice(d)}</b><div class="l">${dayList(d,A).map(k=>esc(nameOf(A,k)||k)).join(" · ")||"—"}</div>${((ST.days[d]||{}).notes||{})[A]?`<div class="n">${esc(ST.days[d].notes[A])}</div>`:""}</button>`).join(""):`<div class="muted sm">Здесь появятся дни, когда ты отмечала уход.</div>`;
+ $("#hist").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{SEL=b.dataset.d;CM=SEL.slice(0,7);draw();scrollTo({top:0,behavior:"smooth"})});}
+function toggle(k){const d=ST.days[SEL]=ST.days[SEL]||{};const a=d[A]=d[A]||{};if(a[k])delete a[k];else a[k]=1;d.ts=Date.now();saveDay(SEL);draw();flash(a[k]?"Отмечено ✓":"Отметка снята")}
+let nT;$("#note").oninput=e=>{const d=ST.days[SEL]=ST.days[SEL]||{};d.notes=d.notes||{};d.notes[A]=e.target.value;d.ts=Date.now();cache();clearTimeout(nT);nT=setTimeout(()=>{saveDay(SEL);flash("Заметка сохранена ✓");draw()},700)};
+function flash(t){$("#saved").textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>$("#saved").textContent="",1600)}
+const EMO=["⭐","🌸","🧴","🫙","🎭","🌿","🍯","🥒","🫧","💧","🧪","🍋","🥥","🌹","💊"];
+function addCustom(){const bk=document.createElement("div");bk.className="bk";let em="⭐";
+ bk.innerHTML=`<div class="sheet"><h2>Своя процедура · ${AREAS[A].n}</h2><input class="inp" id="cn" placeholder="Например: маска из глины, лёд для лица"><div class="emo">${EMO.map(e=>`<button type="button" class="${e===em?"on":""}">${e}</button>`).join("")}</div><div style="display:flex;gap:8px"><button class="btn" type="button" id="cs" style="flex:1">Добавить</button><button class="btn g" type="button" id="cx">Отмена</button></div></div>`;
+ document.body.appendChild(bk);const close=()=>bk.remove();bk.onclick=e=>{if(e.target===bk)close()};bk.querySelector("#cx").onclick=close;
+ bk.querySelectorAll(".emo button").forEach(b=>b.onclick=()=>{em=b.textContent;bk.querySelectorAll(".emo button").forEach(x=>x.classList.toggle("on",x===b))});
+ setTimeout(()=>bk.querySelector("#cn").focus(),50);
+ bk.querySelector("#cs").onclick=()=>{const n=bk.querySelector("#cn").value.trim();if(!n)return;(ST.custom[A]=ST.custom[A]||[]).push({k:A+"_c"+Date.now().toString(36),n,e:em});saveMeta();close();draw();};}
+function delCustom(k){const c=(ST.custom[A]||[]).find(x=>x.k===k);if(!c||!confirm("Убрать процедуру «"+c.n+"» из списка? Прошлые отметки останутся в истории."))return;ST.custom[A]=ST.custom[A].filter(x=>x.k!==k);saveMeta();draw();}
+$("#wp").onclick=()=>{SEL=addD(SEL,-7);CM=SEL.slice(0,7);draw()};$("#wn").onclick=()=>{const n=addD(SEL,7);SEL=n>today()?today():n;CM=SEL.slice(0,7);draw()};
+$("#mp").onclick=()=>{const d=new Date(CM+"-01T12:00");d.setMonth(d.getMonth()-1);CM=iso(d).slice(0,7);draw()};
+$("#mn").onclick=()=>{const d=new Date(CM+"-01T12:00");d.setMonth(d.getMonth()+1);CM=iso(d).slice(0,7);draw()};
+setArea(A);
+</script></body></html>
