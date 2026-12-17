@@ -73,6 +73,19 @@ h2:first-child{margin-top:4px}
 .bar .t{height:10px;background:var(--line);border-radius:6px;margin-top:4px;overflow:hidden}
 .bar .t i{display:block;height:100%;background:var(--co2);border-radius:6px}
 .day{font-size:13px;color:var(--mut);margin:16px 0 4px;font-weight:600}
+.oprow{cursor:pointer}
+.tday{background:var(--card,#fff);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px;color:var(--ink,#1c2433)}
+.tdh{font-weight:800;font-size:15px;margin-bottom:8px}
+.tdr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tdr button{border:0;border-radius:14px;padding:10px;text-align:left;display:grid;gap:2px;font:inherit}
+.tdr small{font-size:12.5px;opacity:.85}.tdr b{font-size:20px}
+.tdi{background:#dcf5e6;color:#1d5a2c}.tdo{background:#fde4de;color:#8a2a17}
+.mrep{font-size:12.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;opacity:.8;margin:2px 2px 6px}
+.row .acts{display:flex;gap:4px;margin-left:2px;flex:none}
+.row .acts button{border:1px solid var(--line);background:var(--card,#fff);border-radius:10px;min-width:34px;height:34px;font-size:15px;padding:0 6px;color:inherit}
+.row .acts button.sure{background:#e4573d;border-color:#e4573d;color:#fff;font-size:12.5px;font-weight:800}
+#undo{position:fixed;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:60;background:#1c2433;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#undo button{border:0;background:#fff;color:#1c2433;border-radius:10px;padding:8px 12px;font-weight:800}
 .row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;min-height:56px}
 .row .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .row .m{flex:1}
@@ -191,16 +204,20 @@ function head(){
   ops.forEach(o=>{if(o.type==='in'){add(inc,o.cur,o.sum);add(bal,o.cur,o.sum)}else{add(out,o.cur,o.sum);add(bal,o.cur,-o.sum)}});
   const bk=Object.keys(bal);
   const balTxt=bk.length?bk.map(c=>(bal[c]<0?'−':'')+fmt(Math.abs(bal[c]),c)).join(' · '):'0 '+ls.get('fd-cur','сом');
-  $('#head').innerHTML=`<div class="big"><small>Остаток за ${esc(MN[M].toLowerCase())}</small><div class="num">${esc(balTxt)}</div></div>
+  const td=today(),tin={},tout={};Object.values(S.ops).filter(o=>o.date===td).forEach(o=>{if(o.type==='in')add(tin,o.cur,o.sum);else add(tout,o.cur,o.sum)});
+  const [ty,tm,tdd]=td.split('-');
+  $('#head').innerHTML=`<div class="tday"><div class="tdh">Сегодня, ${+tdd} ${esc(MG[+tm-1])}</div><div class="tdr"><button type="button" class="tdi" data-add="in"><small>Заработала сегодня</small><b>${Object.keys(tin).length?'+'+esc(multi(tin)):'0'}</b></button><button type="button" class="tdo" data-add="out"><small>Потратила сегодня</small><b>${Object.keys(tout).length?'−'+esc(multi(tout)):'0'}</b></button></div></div>
+  <div class="mrep">Отчёт за ${esc(MN[M].toLowerCase())}</div>
+  <div class="big"><small>Остаток за ${esc(MN[M].toLowerCase())}</small><div class="num">${esc(balTxt)}</div></div>
   <div class="trio"><button type="button" data-add="in" aria-label="Добавить доход"><i>＋</i><small>Заработала</small><b>${esc(multi(inc))}</b></button><button type="button" data-add="out" aria-label="Добавить расход"><i>＋</i><small>Потратила</small><b>${esc(multi(out))}</b></button></div>`;
 }
 
 /* ---------- вкладка Деньги ---------- */
 function opRow(o){
   const s=o.type==='in';
-  return `<button class="row" data-op="${esc(o.id)}"><span class="ic" style="background:${col(o.cat||'Другое')}22">${ico(o.cat,o.type)}</span>
+  return `<div class="row oprow" role="button" tabindex="0" data-op="${esc(o.id)}"><span class="ic" style="background:${col(o.cat||'Другое')}22">${ico(o.cat,o.type)}</span>
   <span class="m"><b>${esc(o.note||o.cat)}</b><small>${esc(o.cat)}${o.plan?' · из планов':''}</small></span>
-  <span class="a ${s?'pos':'neg'}">${s?'+':'−'}${esc(fmt(o.sum,o.cur))}</span></button>`;
+  <span class="a ${s?'pos':'neg'}">${s?'+':'−'}${esc(fmt(o.sum,o.cur))}</span><span class="acts"><button type="button" data-ope="${esc(o.id)}" aria-label="Исправить">✏️</button><button type="button" data-opd="${esc(o.id)}" aria-label="Удалить">🗑</button></span></div>`;
 }
 function money(){
   let list=q?Object.values(S.ops).filter(o=>(o.note+' '+o.cat).toLowerCase().includes(q.toLowerCase())):(selDay&&selDay.startsWith(ym())?monthOps().filter(o=>o.date===selDay):monthOps());
@@ -403,8 +420,16 @@ function unpay(p){
   save('plans',o);close();
 }
 
+/* ---------- отмена удаления ---------- */
+function undoBar(txt,fn){let b=document.getElementById('undo');if(b)b.remove();b=document.createElement('div');b.id='undo';
+  b.innerHTML=`<span>${esc(txt)}</span><button type="button">Вернуть</button>`;document.body.appendChild(b);
+  const t=setTimeout(()=>b.remove(),6000);b.querySelector('button').onclick=()=>{clearTimeout(t);b.remove();fn()}}
 /* ---------- события ---------- */
 $('#main').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-ope]'),dl=e.target.closest('[data-opd]');
+  if(ed){e.stopPropagation();return opForm(S.ops[ed.dataset.ope])}
+  if(dl){e.stopPropagation();if(!dl.dataset.c){document.querySelectorAll('[data-opd][data-c]').forEach(x=>{delete x.dataset.c;x.textContent='🗑';x.classList.remove('sure')});dl.dataset.c=1;dl.textContent='Удалить?';dl.classList.add('sure');setTimeout(()=>{if(dl.isConnected&&dl.dataset.c){delete dl.dataset.c;dl.textContent='🗑';dl.classList.remove('sure')}},4000);return}
+    const o=S.ops[dl.dataset.opd];if(!o)return;remove('ops',o.id);undoBar('Запись удалена',()=>save('ops',o));return}
   const t=e.target.closest('[data-op],[data-plan],[data-pay],[data-pf],[data-rc],[data-bk],[data-acc]');if(!t)return;
   if(t.dataset.acc)return FD.onAcc&&FD.onAcc(t.dataset.acc);
   if(t.dataset.bk)return backup(t.dataset.bk);
