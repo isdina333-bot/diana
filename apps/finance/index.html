@@ -84,7 +84,7 @@ h2:first-child{margin-top:4px}
 @media (prefers-reduced-motion:reduce){.svtot::after,.svgem,.svm{animation:none}}
 .svrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 0}.svrow span{opacity:.85}.svrow.s{font-size:13px;padding:2px 0 2px 8px}.svrow.t{border-top:1.5px solid var(--line);margin-top:6px;padding-top:8px;font-size:17px}.svrow.t b{font-size:20px}
 .svsum{background:linear-gradient(135deg,#fff7e6,#fff1d6);border:1.5px solid #f3d79a;border-radius:20px;padding:14px;margin:12px 0 20px;color:#3d2a05;display:grid;gap:2px}.svsh{font-weight:800;font-size:16px;margin-bottom:6px}
-.svt{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));background:#14213d;color:#fff;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.svt{position:fixed;left:14px;right:14px;bottom:calc(150px + env(safe-area-inset-bottom));background:#14213d;color:#fff;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .svinc{background:var(--card,#fff);border:1.5px solid #bfe8cf;border-radius:20px;padding:14px;margin:12px 0;display:grid;gap:6px;color:var(--ink,#1c2433)}
 .svadd{border:0;border-radius:12px;padding:11px;font-weight:700;font-size:15px;background:#22a05a;color:#fff}
 .svtot{background:linear-gradient(135deg,#1240e0,#7b2ff7);color:#fff;border-radius:20px;padding:16px 18px;margin-bottom:12px;display:grid;gap:4px;box-shadow:0 10px 26px rgba(18,64,224,.28)}
@@ -222,8 +222,8 @@ function useLocal(msg){
   status(msg);render();
 }
 function status(t){$('#st').textContent=t}
-function save(c,o){o.id=o.id||uid();S[c][o.id]=o;render();Promise.resolve(store.set(c,o.id,o)).catch(e=>status('Не сохранилось: '+e.message))}
-function remove(c,id){delete S[c][id];render();Promise.resolve(store.del(c,id)).catch(e=>status('Не удалилось: '+e.message))}
+function save(c,o){o.id=o.id||uid();hrec(c,o.id,S[c][o.id],o);S[c][o.id]=o;render();Promise.resolve(store.set(c,o.id,o)).catch(e=>status('Не сохранилось: '+e.message))}
+function remove(c,id){hrec(c,id,S[c][id],undefined);delete S[c][id];render();Promise.resolve(store.del(c,id)).catch(e=>status('Не удалилось: '+e.message))}
 
 /* ---------- шапка ---------- */
 function monthOps(){return Object.values(S.ops).filter(o=>!o.init&&o.date&&o.date.startsWith(ym()))}
@@ -450,8 +450,24 @@ function unpay(p){
 }
 
 /* ---------- отмена удаления ---------- */
+
+/* ---------- отмена любого действия + общая история изменений ---------- */
+let UB={t:0,items:[]},noRec=0;
+function hlab(o){if(!o)return '';return [o.name||o.note||o.cat||'',o.sum?fmt(o.sum,o.cur||''):''].filter(Boolean).join(' · ').slice(0,70)}
+function hrec(c,id,prev,next){if(noRec)return;const cp=x=>x==null?null:JSON.parse(JSON.stringify(x));
+  try{if(prev&&next&&JSON.stringify(prev)===JSON.stringify(next))return}catch(e){}
+  const now=Date.now();if(now-UB.t>1500)UB.items=[];UB.t=now;if(!UB.items.some(i=>i.c===c&&i.id===id))UB.items.push({c,id,prev:cp(prev)});
+  try{const a=JSON.parse(localStorage.getItem('undo-hist')||'[]'),L=a[a.length-1],path=c+'/'+id;
+    if(L&&L.app==='finance'&&L.path===path&&now-L.t<8000){L.t=now;L.del=next===undefined;L.lab=hlab(next)||L.lab}
+    else a.push({id:now.toString(36)+Math.random().toString(36).slice(2,6),app:'finance',path,prev:cp(prev),ex:!!prev,del:next===undefined,lab:hlab(next||prev),t:now});
+    localStorage.setItem('undo-hist',JSON.stringify(a.slice(-80)))}catch(e){}
+  const items=UB.items.slice();
+  setTimeout(()=>undoBar(next===undefined?'Удалено':prev?'Изменено':'Добавлено',()=>hundo(items)),0);}
+function hundo(items){noRec++;try{items.slice().reverse().forEach(i=>i.prev?save(i.c,i.prev):S[i.c][i.id]&&remove(i.c,i.id))}finally{noRec--}status('Отменено ✓');const t=document.getElementById('svt');if(t)t.remove();}
+function hredo(){let q=[];try{q=JSON.parse(localStorage.getItem('fd-redo')||'[]')}catch(e){}if(!q.length||!store)return;localStorage.setItem('fd-redo','[]');
+  noRec++;try{q.forEach(e=>{const[c,id]=e.path.split('/');if(!S[c])return;e.ex&&e.prev?save(c,e.prev):S[c][id]&&remove(c,id)})}finally{noRec--}status('Вернула как было ✓');}
 function undoBar(txt,fn){let b=document.getElementById('undo');if(b)b.remove();b=document.createElement('div');b.id='undo';
-  b.innerHTML=`<span>${esc(txt)}</span><button type="button">Вернуть</button>`;document.body.appendChild(b);
+  b.innerHTML=`<span>${esc(txt)}</span><button type="button">↶ Отменить</button>`;document.body.appendChild(b);
   const t=setTimeout(()=>b.remove(),6000);b.querySelector('button').onclick=()=>{clearTimeout(t);b.remove();fn()}}
 /* ---------- события ---------- */
 $('#main').addEventListener('click',e=>{
@@ -599,7 +615,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(
 render();
 
 /* ---------- офлайн ---------- */
-useLocal('Работает без интернета · записи хранятся в телефоне');
+useLocal('Работает без интернета · записи хранятся в телефоне');hredo();
 window.FD={get S(){return S},sheet,card,close,status,
   setRemote(r,email){remote=r;acct=email;if(r){const p=ls.get('fd-pend',[]);ls.set('fd-pend',[]);p.forEach(x=>x.op==='set'?S[x.c][x.k]&&r.set(x.c,x.k,S[x.c][x.k]):r.del(x.c,x.k))}render()},
   apply(c,m){S[c]=m;ls.set('fd-data',S);if(sheet.classList.contains('on'))head();else render()},

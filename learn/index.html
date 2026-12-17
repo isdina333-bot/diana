@@ -185,12 +185,31 @@ $('#gskip').onclick=()=>{try{sessionStorage.setItem('hub-skip','1')}catch(e){}$(
 const sheet=$('#sheet'),card=$('#card');
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.classList.remove('on')});
 addEventListener('keydown',e=>{if(e.key==='Escape')sheet.classList.remove('on')});
+
+function showHist(){
+  const H=(window.__undo?__undo.list():[]).slice().reverse();
+  const nm=k=>{const i=ITEMS.find(x=>x.k===k);return i?i.n:k==='finance'?'My Finances':k};
+  const ago=t=>{const d=new Date(t),n=new Date();const hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return d.toDateString()===n.toDateString()?'сегодня '+hm:d.getDate()+'.'+String(d.getMonth()+1).padStart(2,'0')+' '+hm};
+  card.innerHTML=`<h2>↶ История изменений</h2><p style="opacity:.75;font-size:14px;margin:0 0 10px">Нажми «Вернуть», и запись станет такой, какой была до изменения.</p>
+  ${H.length?H.map(e=>`<div class="row" style="display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0"><b style="display:block">${esc(nm(e.app))} · ${!e.ex?'добавлено':e.del?'удалено':'изменено'}</b><small style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.lab||e.path)}</small><small style="opacity:.6">${ago(e.t)}</small></div><button class="o" data-uh="${esc(e.id)}" style="flex:none">${!e.ex?'Убрать':'Вернуть'}</button></div>`).join(''):'<p>Пока изменений нет.</p>'}
+  <div class="cb" style="margin-top:12px"><button class="o" id="uhb">← Назад</button></div>`;
+  card.querySelector('#uhb').onclick=()=>$('#gear').onclick();
+  card.querySelectorAll('[data-uh]').forEach(b=>b.onclick=async()=>{const all=__undo.list(),e=all.find(x=>x.id===b.dataset.uh);if(!e)return;
+    if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Точно?';return}
+    b.disabled=true;b.textContent='…';
+    try{if(e.app==='finance'){const q=JSON.parse(localStorage.getItem('fd-redo')||'[]');q.push(e);localStorage.setItem('fd-redo',JSON.stringify(q))}else await __undo.restore(e);
+      __undo.save(__undo.list().filter(x=>x.id!==e.id));
+      const f=frames[e.app];if(f){try{f.contentWindow.location.reload()}catch(x){}}
+      toast('Вернула как было ✓');showHist()}catch(x){b.disabled=false;b.textContent='Вернуть';toast('Не получилось — проверь интернет и вход')}});
+}
 $('#gear').onclick=()=>{
   card.innerHTML=`<h2>Настройки</h2>
   <div class="row"><b>${user?'Вход: '+esc(user.email):'Вход не выполнен'}</b><small>${user?'Прогресс синхронизируется между телефоном и ноутбуком. Без интернета всё сохраняется и отправится, когда связь появится.':'Прогресс хранится только на этом устройстве.'}</small>
   <div class="cb">${user?'<button class="o" id="sout">Выйти</button>':'<button id="sin">Войти</button>'}</div></div>
   ${MOBILE?`<div class="row"><b>🔒 Защита входа</b><small>${LK.get()?('Код включён'+(LK.get().cred?' · Face ID включён':'')+'. Блокировка через '+LK.delayTxt()+' вне приложения.'):'Не включена'}</small>
   <div class="cb"><button class="o" id="lkc">Сменить код</button>${LK.canBio?`<button class="o" id="lkb">${LK.get()&&LK.get().cred?'Отключить Face ID':'Включить Face ID'}</button>`:''}<button class="o" id="lkd">Блокировать: ${LK.delayTxt()}</button></div></div>`:''}
+  <div class="row"><b>↶ История изменений</b><small>Нажала что-то случайно, удалила или отметила «выполнено»? Здесь последние 80 изменений во всех приложениях — любое можно вернуть как было.</small>
+  <div class="cb"><button id="uh">Открыть историю</button></div></div>
   <div class="row"><b>Работа без интернета</b><small>Скачай всё один раз по Wi‑Fi — уроки, озвучка и книги будут открываться без интернета.</small>
   <div class="cb"><button id="dl">Скачать всё для офлайна</button></div><div class="bar"><i id="dlb"></i></div><small id="dlm"></small></div>
   ${user?`<div class="row"><b>🤖 ИИ-учитель</b><small id="aim">Проверяет твои предложения, письмо и разговор в уроках.</small>
@@ -205,6 +224,7 @@ $('#gear').onclick=()=>{
   const so=card.querySelector('#sout');if(so)so.onclick=()=>fb.A.signOut(fb.auth).then(()=>{try{sessionStorage.removeItem('hub-skip')}catch(e){}location.reload()});
   const si=card.querySelector('#sin');if(si)si.onclick=()=>{sheet.classList.remove('on');$('#gate').hidden=false};
   card.querySelector('#dl').onclick=downloadAll;
+  card.querySelector('#uh').onclick=showHist;
   const aim=card.querySelector('#aim');if(aim&&window.__AI)__AI.key().then(k=>{if(k)aim.textContent='Подключён ✓ Проверяет твои предложения, письмо и разговор в уроках.'});
   const ais=card.querySelector('#ais');if(ais)ais.onclick=async()=>{const k=card.querySelector('#aik').value.replace(/\s+/g,'');if(k.replace(/\s+/g,'').length<20){toast("Ключ слишком короткий — скопируй его целиком");return}
     ais.disabled=true;try{const d=await claude.dbFor('_cfg');await d.doc('ai/key').set({k,ts:Date.now()});__AI.reset();const r=await __AI.json('Ответь JSON {"ok":true}');toast(r&&r.ok?'ИИ-учитель подключён ✓':'Ключ сохранён');

@@ -42,12 +42,14 @@ function mkdb(x,uid,app){
   var cref=function(p){return F.collection.apply(null,[db].concat(root,seg(p)))};
   var fire=function(pr){pr.catch(function(e){console.warn("save",e)});return Promise.resolve()};
   function getDoc(r){return F.getDoc(r).catch(function(){return F.getDocFromCache(r)})}
+  function snapPrev(r,nx,p0){if(NOUNDO[app])return;var path=seg(r.path).slice(4).join("/");try{nx=nx===undefined?undefined:JSON.parse(JSON.stringify(nx))}catch(e){}
+    F.getDocFromCache(r).then(function(s){var ex=s.exists();urec(app,path,ex?dec(s):null,ex,nx)},function(){if(nx!==undefined)urec(app,path,null,false,nx)})}
   function D(p){
     return{id:seg(p).pop(),path:p,
       get:function(){return getDoc(dref(p)).then(dsnap)},
-      set:function(o,opt){if(opt&&opt.merge)return this.update(o);return fire(F.setDoc(dref(p),P(enc(o))))},
-      update:function(o){var r=dref(p);return getDoc(r).then(function(s){var cur=s.exists()?dec(s)||{}:{};return fire(F.setDoc(r,P(enc(Object.assign({},cur,o)))))})},
-      delete:function(){return fire(F.deleteDoc(dref(p)))},
+      set:function(o,opt){if(opt&&opt.merge)return this.update(o);var r=dref(p);snapPrev(r,o);return fire(F.setDoc(r,P(enc(o))))},
+      update:function(o){var r=dref(p);return getDoc(r).then(function(s){var ex=s.exists(),cur=ex?dec(s)||{}:{};var nx=Object.assign({},cur,o);urec(app,p,ex?cur:null,ex,nx);return fire(F.setDoc(r,P(enc(nx))))})},
+      delete:function(){var r=dref(p);snapPrev(r,undefined);return fire(F.deleteDoc(r))},
       onSnapshot:function(cb,err){return F.onSnapshot(dref(p),function(s){cb(dsnap(s))},err||function(){})},
       collection:function(c){return Q(p+"/"+c,[])}};
   }
@@ -55,7 +57,7 @@ function mkdb(x,uid,app){
     var mk=function(){return cons.length?F.query.apply(null,[cref(p)].concat(cons)):cref(p)};
     return{id:seg(p).pop(),path:p,
       doc:function(id){return D(p+"/"+(id||F.doc(cref(p)).id))},
-      add:function(o){var r=F.doc(cref(p));fire(F.setDoc(r,P(enc(o))));return Promise.resolve({id:r.id})},
+      add:function(o){var r=F.doc(cref(p));if(!NOUNDO[app])urec(app,seg(r.path).slice(4).join("/"),null,false,o);fire(F.setDoc(r,P(enc(o))));return Promise.resolve({id:r.id})},
       where:function(f,op,v){return Q(p,cons.concat(F.where(f,op,v)))},
       orderBy:function(f,dir){return Q(p,cons.concat(F.orderBy(f,dir||"asc")))},
       limit:function(n){return Q(p,cons.concat(F.limit(n)))},
@@ -64,6 +66,33 @@ function mkdb(x,uid,app){
   }
   return{doc:D,collection:function(p){return Q(p,[])}};
 }
+
+
+/* ---------- Отмена и история изменений (для всех приложений, кроме учёбы) ---------- */
+var NOUNDO={hub:1,en:1,tr:1,zh:1,ko:1,exam:1,turbo:1,book:1,course:1,facts:1,_cfg:1,misc:1};
+var lastUser=0;["pointerdown","keydown","input","change"].forEach(function(t){document.addEventListener(t,function(e){if(e.isTrusted!==false)lastUser=Date.now()},true)});
+function UH(){try{return JSON.parse(localStorage.getItem("undo-hist")||"[]")}catch(e){return[]}}
+function UHset(a){a=a.slice(-80);try{localStorage.setItem("undo-hist",JSON.stringify(a))}catch(e){try{localStorage.setItem("undo-hist",JSON.stringify(a.slice(-15)))}catch(e2){}}}
+function ulab(o){if(!o||typeof o!=="object")return o==null?"":String(o).slice(0,70);var k=["name","title","t","text","q","goal","note","txt","body","d","date"];for(var i=0;i<k.length;i++){var v=o[k[i]];if(typeof v==="string"&&v.trim())return v.trim().slice(0,70)}return ""}
+var burst={t:0,ids:[]};
+function urec(app,path,prev,ex,next){
+  if(NOUNDO[app])return;
+  try{if(ex&&JSON.stringify(prev)===JSON.stringify(next))return}catch(e){}
+  var a=UH(),now=Date.now(),L=a[a.length-1],id;
+  if(L&&L.app===app&&L.path===path&&now-L.t<8000){L.t=now;L.del=next===undefined;L.lab=ulab(next)||L.lab;id=L.id}
+  else{id=now.toString(36)+Math.random().toString(36).slice(2,6);a.push({id:id,app:app,path:path,prev:ex?prev:null,ex:!!ex,del:next===undefined,lab:ulab(next)||ulab(prev),t:now})}
+  UHset(a);
+  if(now-lastUser<5000){if(now-burst.t>8000)burst.ids=[];burst.t=now;if(burst.ids.indexOf(id)<0)burst.ids.push(id);utoast()}
+}
+function urestore(e){return FBX.ready.then(function(x){if(!x)throw 0;return FBX.user().then(function(u){if(!u)throw 0;var d=mkdb(x,u.uid,e.app).doc(e.path);return e.ex?d.set(e.prev):d.delete()})})}
+function utoast(){var t=document.getElementById("undoT");
+  if(!t){t=document.createElement("div");t.id="undoT";t.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:2147483000;background:#14213d;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font:600 14px/1.3 -apple-system,system-ui,sans-serif;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw";
+    t.innerHTML='<span>Сохранено</span><button type="button" style="border:0;border-radius:10px;background:#ffd36a;color:#14213d;font:700 14px system-ui,sans-serif;padding:7px 12px">↶ Отменить</button>';
+    t.querySelector("button").onclick=function(){var ids=burst.ids.slice();burst.ids=[];var a=UH(),es=a.filter(function(e){return ids.indexOf(e.id)>=0}).reverse();t.remove();
+      Promise.all(es.map(urestore)).then(function(){var a2=UH().filter(function(e){return ids.indexOf(e.id)<0});UHset(a2);setTimeout(function(){location.reload()},350)}).catch(function(){alert("Не получилось отменить — открой ⚙ Настройки → История изменений")})};
+    document.body.appendChild(t)}
+  clearTimeout(t._h);t._h=setTimeout(function(){t.remove()},7000)}
+window.__undo={list:UH,save:UHset,restore:urestore};
 
 var dbP=null;
 /* ИИ-учитель: ключ хранится в облаке аккаунта (users/<uid>/apps/_cfg/ai/key), виден только владельцу.
