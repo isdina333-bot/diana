@@ -541,7 +541,7 @@ const inCur=(o,to)=>Object.entries(o).reduce((a,[c,v])=>a+cv(v,c,to),0);
 function svStat(p){const sv=gHave(p),have=inCur(sv,p.cur),left=Math.max(0,(p.sum||0)-have),pct=p.sum?Math.min(100,Math.floor(have/p.sum*1000)/10):0;
   const due=p.monthly?mEnd():p.due,days=due?Math.ceil((new Date(due+'T23:59:59')-new Date())/864e5):0;
   const perM=left&&days>0?(p.monthly?left:left/Math.max(1,days/30.44)):0;return {sv,have,left,pct,due,days,perM};}
-function savings(){const G=Object.values(S.plans).filter(p=>p.kind==='goal').sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.ts||0)-(b.ts||0));
+function savings(){const G=Object.values(S.plans).filter(p=>p.kind==='goal').sort((a,b)=>(a.done?1:0)-(b.done?1:0)||cv(a.sum||0,a.cur,'сом')-cv(b.sum||0,b.cur,'сом')||(a.ts||0)-(b.ts||0));
   const rate=svRate(),tot={};G.forEach(p=>{const sv=pigSaved(p.id);Object.keys(sv).forEach(c=>add(tot,c,sv[c]))});
   const totS=inCur(tot,'сом');
   const inc={};Object.values(S.ops).filter(o=>o.type==='in'&&o.cat!=='Копилка'&&!o.init&&o.date&&o.date.startsWith(curM())).forEach(o=>add(inc,o.cur,o.sum));
