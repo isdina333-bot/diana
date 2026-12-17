@@ -133,7 +133,8 @@ h2:first-child{margin-top:4px}
 .plan{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .plan .row{border:0;padding:0;min-height:48px}
 .act{flex:none;height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--co);color:#fff;font-size:14px;font-weight:600}
-.act.ok{background:var(--zone);color:var(--in)}
+.act.ok{background:var(--zone);color:var(--in);line-height:1.1;height:auto;min-height:40px;padding:4px 12px}
+.act.sure{background:#e4573d}
 .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--zone);color:var(--mut);margin-left:4px;white-space:nowrap}
 .tag.late{background:var(--out);color:#fff}.tag.soon{background:var(--warn);color:#fff}
 details summary{cursor:pointer;color:var(--mut);padding:12px 0;min-height:44px}
@@ -287,7 +288,7 @@ function planRow(p){
   const done=p.kind==='month'||p.kind==='year'?'Оплачено ✓':'Готово ✓';
   return `<div class="plan"><button class="row" data-plan="${esc(p.id)}"><span class="ic" style="background:${col(p.cat||'Другое')}22">${p.kind==='goal'?pigEmo(p.name):ico(p.cat)}</span>
   <span class="m"><b>${esc(p.name)}</b><small>${esc(KINDS[p.kind])}${st.when?' · '+esc(st.when):''}${p.sum?' · '+esc(fmt(p.sum,p.cur)):''}</small>${st.tag}</span></button>
-  ${st.paid?`<span class="act ok" style="display:flex;align-items:center">${done}</span>`:`<button class="act" data-pay="${esc(p.id)}">${lbl}</button>`}</div>`;
+  ${st.paid?`<button class="act ok" data-unpay="${esc(p.id)}" title="Нажми, чтобы вернуть">${done}<small style="display:block;font-size:11px;font-weight:600;opacity:.8">↩ вернуть</small></button>`:`<button class="act" data-pay="${esc(p.id)}">${lbl}</button>`}</div>`;
 }
 function plans(){
   const all=Object.values(S.plans);
@@ -475,11 +476,12 @@ $('#main').addEventListener('click',e=>{
   if(ed){e.stopPropagation();return opForm(S.ops[ed.dataset.ope])}
   if(dl){e.stopPropagation();if(!dl.dataset.c){document.querySelectorAll('[data-opd][data-c]').forEach(x=>{delete x.dataset.c;x.textContent='🗑';x.classList.remove('sure')});dl.dataset.c=1;dl.textContent='Удалить?';dl.classList.add('sure');setTimeout(()=>{if(dl.isConnected&&dl.dataset.c){delete dl.dataset.c;dl.textContent='🗑';dl.classList.remove('sure')}},4000);return}
     const o=S.ops[dl.dataset.opd];if(!o)return;remove('ops',o.id);undoBar('Запись удалена',()=>save('ops',o));return}
-  const t=e.target.closest('[data-op],[data-plan],[data-pay],[data-pf],[data-rc],[data-bk],[data-acc]');if(!t)return;
+  const t=e.target.closest('[data-op],[data-plan],[data-pay],[data-unpay],[data-pf],[data-rc],[data-bk],[data-acc]');if(!t)return;
   if(t.dataset.acc)return FD.onAcc&&FD.onAcc(t.dataset.acc);
   if(t.dataset.bk)return backup(t.dataset.bk);
   if(t.dataset.op)opForm(S.ops[t.dataset.op]);
-  else if(t.dataset.pay)pay(S.plans[t.dataset.pay]);
+  else if(t.dataset.pay){const p=S.plans[t.dataset.pay];if(!p)return;if(t.dataset.c!=='1'){document.querySelectorAll('[data-pay][data-c]').forEach(x=>{delete x.dataset.c;x.textContent=x.dataset.l;x.classList.remove('sure')});t.dataset.l=t.textContent;t.dataset.c='1';t.textContent='Точно?';t.classList.add('sure');setTimeout(()=>{if(t.isConnected&&t.dataset.c){delete t.dataset.c;t.textContent=t.dataset.l;t.classList.remove('sure')}},4000);return}pay(p);}
+  else if(t.dataset.unpay){const p=S.plans[t.dataset.unpay];if(!p)return;if(t.dataset.c!=='1'){t.dataset.c='1';t.innerHTML=(p.kind==='month'||p.kind==='year'?'Не оплачено?':'Не куплено?');return}unpay(p);status('Вернула в список: '+p.name);}
   else if(t.dataset.plan)planForm(S.plans[t.dataset.plan]);
   else if(t.dataset.pf){pf=t.dataset.pf;render()}
   else if(t.dataset.rc){rc=t.dataset.rc;render()}
