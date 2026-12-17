@@ -318,7 +318,7 @@ function plans(){
 
 /* ---------- вкладка Отчёт ---------- */
 function rep(){
-  const ops=Object.values(S.ops).filter(o=>o.date&&o.date.startsWith(Y+'-'));
+  const ops=Object.values(S.ops).filter(o=>o.date&&o.date.startsWith(Y+'-')&&!o.init&&o.cat!=='Копилка');
   const used=[...new Set(Object.values(S.ops).map(o=>o.cur))];
   if(!rc||!used.includes(rc))rc=used.includes(ls.get('fd-cur','сом'))?ls.get('fd-cur','сом'):(used[0]||'сом');
   const mi=Array(12).fill(0),mo=Array(12).fill(0),cats={};
@@ -327,7 +327,7 @@ function rep(){
   let h=`<h2>${Y} год</h2>`;
   if(used.length>1)h+=`<div class="seg" role="group" aria-label="Валюта">${used.map(c=>`<button data-rc="${esc(c)}" aria-pressed="${c===rc}">${esc(c)}</button>`).join('')}</div><p></p>`;
   h+=`<div class="stats"><button type="button" data-add="in"><small>Заработала ＋</small><b class="pos">${esc(fmt(ti,rc))}</b></button><button type="button" data-add="out"><small>Потратила ＋</small><b class="neg">${esc(fmt(to,rc))}</b></button>
-  <div><small>Осталось</small><b>${ti-to<0?'−':''}${esc(fmt(Math.abs(ti-to),rc))}</b></div><div><small>Средний расход в месяц</small><b>${esc(fmt(Math.round(to/act),rc))}</b></div></div>
+  <div><small>Осталось</small><b>${ti-to<0?'−':''}${esc(fmt(Math.abs(ti-to),rc))}</b></div><div><small>Средний расход в месяц</small><b>${esc(fmt(Math.round(to/act),rc))}</b><small style="opacity:.7">${act===1?'пока 1 месяц с расходами':'за '+act+' мес. с расходами'} · без копилок</small></div></div>
   <h2>По месяцам</h2><div class="zone"><div class="leg"><span><i style="background:var(--in)"></i>доход</span><span><i style="background:var(--out)"></i>расход</span></div><div class="months">
   ${MS.map((n,i)=>`<div class="mrow" title="${MN[i]}: +${fmt(mi[i],rc)} / −${fmt(mo[i],rc)}"><span>${n}</span><div class="bb"><i class="a" style="width:${mi[i]/mx*100}%"></i><i class="b" style="width:${mo[i]/mx*100}%"></i></div></div>`).join('')}</div></div>`;
   const ce=Object.entries(cats).sort((a,b)=>b[1]-a[1]),cm=Math.max(1,...ce.map(e=>e[1]));
