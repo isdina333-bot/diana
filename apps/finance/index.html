@@ -307,7 +307,7 @@ function plans(){
   let list=all.filter(p=>pf==='all'||p.kind===pf);
   const act=list.filter(p=>!((p.kind==='buy'||p.kind==='goal')&&p.done));
   const fin=list.filter(p=>(p.kind==='buy'||p.kind==='goal')&&p.done);
-  act.sort((a,b)=>order[a.kind]-order[b.kind]||(a.kind==='month'?(a.day||0)-(b.day||0):(a.date||'9').slice(5).localeCompare((b.date||'9').slice(5))));
+  act.sort((a,b)=>order[a.kind]-order[b.kind]||(a.kind==='goal'||a.kind==='buy'?cv(a.sum||0,a.cur,'сом')-cv(b.sum||0,b.cur,'сом')||(a.ts||0)-(b.ts||0):0)||(a.kind==='month'?(a.day||0)-(b.day||0):(a.date||'9').slice(5).localeCompare((b.date||'9').slice(5))));
   let lastK='';
   act.forEach(p=>{if(pf==='all'&&p.kind!==lastK){lastK=p.kind;h+=`<div class="day">${KINDS[p.kind]}</div>`}h+=planRow(p)});
   if(!act.length)h+=`<div class="empty">${ready?'Нажми «+» и добавь: что купить, ежемесячный или ежегодный платёж, или мечту в планы':'Загружаю…'}</div>`;
