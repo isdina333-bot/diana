@@ -80,6 +80,9 @@ h2:first-child{margin-top:4px}
 .svgem{position:absolute;right:16px;top:14px;font-size:34px;animation:svfl 2.6s ease-in-out infinite}@keyframes svfl{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
 .svm{animation:svpop .5s ease-out}@keyframes svpop{from{opacity:.3;transform:scale(.96)}to{opacity:1;transform:none}}
 .svb i{transition:width .8s ease}
+.plus{margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.22);border-radius:12px;padding:9px 12px;font-size:14px}.plus b{font-family:"Space Grotesk";font-size:20px}.plus.neg{background:rgba(190,30,45,.35)}
+.spl{display:grid;gap:6px;margin-top:6px}.spr{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px}.spr.on{border-color:#3aa76d;background:#effaf3}.spr label{flex:1;display:flex;gap:8px;align-items:center;font-size:14.5px}.spr input[type=text]{width:96px;text-align:right;padding:7px 8px;font-size:15px}
+.spsum{font-size:13.5px;margin-top:8px}.spsum.bad{color:#c0392b}
 .savl{margin-top:8px;font-size:13.5px;background:rgba(255,255,255,.16);border-radius:12px;padding:8px 12px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.svtot::after,.svgem,.svm{animation:none}}
 .svrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 0}.svrow span{opacity:.85}.svrow.s{font-size:13px;padding:2px 0 2px 8px}.svrow.t{border-top:1.5px solid var(--line);margin-top:6px;padding-top:8px;font-size:17px}.svrow.t b{font-size:20px}
@@ -232,14 +235,18 @@ function head(){
   $('#mname').textContent=MN[M]+' '+Y;
   const ops=monthOps(),inc={},out={},bal={};
   const sav={};ops.forEach(o=>{if(o.cat==='Копилка'){add(sav,o.cur,o.type==='in'?-o.sum:o.sum);add(bal,o.cur,o.type==='in'?o.sum:-o.sum)}else if(o.type==='in'){add(inc,o.cur,o.sum);add(bal,o.cur,o.sum)}else{add(out,o.cur,o.sum);add(bal,o.cur,-o.sum)}});
+  const pl={};Object.keys(inc).forEach(c=>add(pl,c,inc[c]));Object.keys(out).forEach(c=>add(pl,c,-out[c]));
+  const plS=Math.round(inCur(pl,'сом')),hand={},box={};Object.values(S.ops).forEach(o=>{if(o.cat==='Копилка'){add(box,o.cur,o.type==='in'?-o.sum:o.sum);if(!o.init)add(hand,o.cur,o.type==='in'?o.sum:-o.sum)}else add(hand,o.cur,o.type==='in'?o.sum:-o.sum)});
+  const handS=Math.round(inCur(hand,'сом')),boxS=Math.round(inCur(box,'сом')),allS=handS+boxS;
   const bk=Object.keys(bal);
   const balTxt=bk.length?bk.map(c=>(bal[c]<0?'−':'')+fmt(Math.abs(bal[c]),c)).join(' · '):'0 '+ls.get('fd-cur','сом');
   const td=selDay&&selDay.startsWith(ym())?selDay:today(),isT=td===today(),tin={},tout={};Object.values(S.ops).filter(o=>o.date===td&&!o.init&&o.cat!=='Копилка').forEach(o=>{if(o.type==='in')add(tin,o.cur,o.sum);else add(tout,o.cur,o.sum)});
   const [ty,tm,tdd]=td.split('-');
   $('#head').innerHTML=`<div class="tday"><div class="tdh">${isT?'Сегодня, ':''}${+tdd} ${esc(MG[+tm-1])}${isT?'':' <button type="button" class="tdx" data-cal="">к сегодня ✕</button>'}</div><div class="tdr"><button type="button" class="tdi" data-add="in" data-date="${td}"><small>Заработала ${isT?'сегодня':+tdd+'-го'}</small><b>${Object.keys(tin).length?'+'+esc(multi(tin)):'0'}</b></button><button type="button" class="tdo" data-add="out" data-date="${td}"><small>Потратила ${isT?'сегодня':+tdd+'-го'}</small><b>${Object.keys(tout).length?'−'+esc(multi(tout)):'0'}</b></button></div></div>
   <div class="mrep">Отчёт за ${esc(MN[M].toLowerCase())}</div>
-  <div class="big"><small>Остаток за ${esc(MN[M].toLowerCase())}</small><div class="num">${esc(balTxt)}</div></div>
-  <div class="trio"><button type="button" data-add="in" aria-label="Добавить доход"><i>＋</i><small>Заработала</small><b>${esc(multi(inc))}</b></button><button type="button" data-add="out" aria-label="Добавить расход"><i>＋</i><small>Потратила</small><b>${esc(multi(out))}</b></button></div>${Object.keys(sav).some(c=>sav[c])?`<div class="savl" data-t2="save">Отложила в копилки: <b>${esc(multi(sav))}</b> ›</div>`:''}`;
+  <div class="big"><small>Итого у меня сейчас</small><div class="num">${allS<0?'−':''}${esc(fmt(Math.abs(allS),'сом'))}</div><small>свободные ${handS<0?'−':''}${esc(fmt(Math.abs(handS),'сом'))} · в копилках ${esc(fmt(boxS,'сом'))}</small></div>
+  <div class="trio"><button type="button" data-add="in" aria-label="Добавить доход"><i>＋</i><small>Заработала</small><b>${esc(multi(inc))}</b></button><button type="button" data-add="out" aria-label="Добавить расход"><i>＋</i><small>Потратила</small><b>${esc(multi(out))}</b></button></div>
+  <div class="plus ${plS<0?'neg':''}"><span>${plS<0?'В минусе':'В плюсе'} за ${esc(MN[M].toLowerCase())}</span><b>${plS<0?'−':'+'}${esc(fmt(Math.abs(plS),'сом'))}</b></div>${Object.keys(sav).some(c=>sav[c])?`<div class="savl" data-t2="save">Отложила в копилки: <b>${esc(multi(sav))}</b> ›</div>`:''}`;
 }
 
 /* ---------- вкладка Деньги ---------- */
@@ -372,11 +379,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 const chips=(arr,v,name)=>`<div class="chips" data-g="${name}">${arr.map(c=>`<button type="button" data-v="${esc(c)}" aria-pressed="${c===v}">${name==='cat'?'<span class="ce">'+ico(c)+'</span>':''}${esc(c)}</button>`).join('')}</div>`;
 const curSel=v=>`<select class="in" id="fcur" aria-label="Валюта">${CURS.map(c=>`<option ${c===v?'selected':''}>${c}</option>`).join('')}</select>`;
 card.addEventListener('click',e=>{const b=e.target.closest('.chips button');if(!b)return;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.parentNode.dataset.g==='type'||b.parentNode.dataset.g==='kind')card.dispatchEvent(new CustomEvent('re'))});
+card.addEventListener('focusin',e=>{const t=e.target;if(t.tagName==='INPUT'&&t.type!=='password'&&t.type!=='email')t.setAttribute('autocomplete','off')});
 const pick=g=>{const b=card.querySelector(`[data-g="${g}"] [aria-pressed=true]`);return b?b.dataset.v:''};
 const num=v=>parseFloat(String(v).replace(/\s/g,'').replace(',','.'));
 
 function opForm(o,pt,dt){
-  const ed=!!o;o=o||{type:pt||'out',cur:ls.get('fd-cur','сом'),cat:'',date:dt||today()};
+  const ed=!!o;o=o||{type:pt||'out',cur:ls.get('fd-cur','сом'),cat:'',date:dt||today()};card.innerHTML='';
   let type=o.type==='in'?'Доход':'Расход';
   const draw=()=>{
     const cats=type==='Доход'?CIN:COUT;const cat=cats.includes(o.cat)?o.cat:cats[0];
@@ -398,7 +406,7 @@ function opForm(o,pt,dt){
   draw();sheet.classList.add('on');if(!ed)setTimeout(()=>card.querySelector('#fsum').focus(),50);
 }
 function planForm(p){
-  const ed=!!p;p=p||{kind:pf!=='all'?pf:'buy',cur:ls.get('fd-cur','сом'),cat:'Счета'};
+  const ed=!!p;p=p||{kind:pf!=='all'?pf:'buy',cur:ls.get('fd-cur','сом'),cat:'Счета'};card.innerHTML='';
   let kind=KINDS[p.kind];
   const draw=()=>{
     const k=Object.keys(KINDS).find(x=>KINDS[x]===kind);
@@ -547,7 +555,7 @@ function savings(){const G=Object.values(S.plans).filter(p=>p.kind==='goal').sor
   const inc={};Object.values(S.ops).filter(o=>o.type==='in'&&o.cat!=='Копилка'&&!o.init&&o.date&&o.date.startsWith(curM())).forEach(o=>add(inc,o.cur,o.sum));
   let needS=0;const need={};G.filter(p=>!p.done&&p.sum).forEach(p=>{const st=svStat(p);if(st.perM){add(need,p.cur,Math.ceil(st.perM));needS+=cv(st.perM,p.cur,'сом')}});
   const ni=inCur(inc,'сом');
-  let h=`<div class="svtot"><span class="svgem">💎</span><small>Все мои копилки</small><div class="num">${esc(fmt(Math.round(totS),'сом'))}</div><small>${Object.keys(tot).length>1||tot['$']?esc(multi(tot))+' · ':''}${G.length} ${G.length===1?'копилка':G.length<5?'копилки':'копилок'}</small></div>`;
+  let h=`<div class="svtot"><span class="svgem">💎</span><small>Все мои копилки</small><div class="num">${esc(fmt(Math.round(totS),'сом'))}</div><small>${Object.keys(tot).length>1||tot['$']?esc(multi(tot))+' · ':''}${G.length} ${G.length===1?'копилка':G.length<5?'копилки':'копилок'}</small></div>${G.length>1?'<button type="button" class="svadd" data-svsplit="1" style="margin:0 0 12px;width:100%">⇄ Разложить одну сумму по копилкам</button>':''}`;
   G.forEach(p=>{const st=svStat(p),pct=st.pct;const anyCur=Object.keys(st.sv).some(c=>c!==p.cur&&st.sv[c]);
     const shown=anyCur?esc(multi(st.sv)):esc(fmt(Math.round(st.have*100)/100,p.cur));
     h+=`<div class="svc" data-svo="${esc(p.id)}" role="button" tabindex="0"><div class="svh"><span class="sve">${pigEmo(p.name)}</span><span class="svn">${esc(p.name)}${p.monthly?`<small>каждый месяц · ${esc(MN[new Date().getMonth()].toLowerCase())}</small>`:!p.sum?'<small>без цели по сумме</small>':p.due?`<small>до ${esc(dTxt(p.due))}</small>`:'<small>срок не указан — нажми, чтобы указать</small>'}</span>${p.sum?`<span class="svpc">${pct}%</span>`:''}</div>
@@ -582,6 +590,36 @@ function svMove(p,dir,o){const ed=!!o;o=o||{};const sv=pigSaved(p.id),bef=svStat
   card.querySelector('#ok').onclick=()=>{const v=num(card.querySelector('#fsum').value);if(!(v>0)){card.querySelector('#err').textContent='Напиши сумму';return}
     const memo=card.querySelector('#fnt').value.trim();ls.set('fd-svcur',card.querySelector('#fcur').value);
     save('ops',{...o,type:dir>0?'out':'in',cat:'Копилка',sum:v,cur:card.querySelector('#fcur').value,date:card.querySelector('#fdt').value||today(),where,memo,note:(dir>0?'В копилку: ':'Из копилки: ')+p.name+(memo?' · '+memo:''),goal:p.id,ts:o.ts||Date.now()});close();svToast(p,bef);};}
+function svSplit(){const G=Object.values(S.plans).filter(p=>p.kind==='goal'&&!p.done).sort((a,b)=>cv(a.sum||0,a.cur,'сом')-cv(b.sum||0,b.cur,'сом')||(a.ts||0)-(b.ts||0));
+  card.innerHTML=`<h2>⇄ Разложить по копилкам</h2>${chips(['Пополнить','Снять'],'Пополнить','spd')}
+  <label class="f" for="fsum">Общая сумма</label><div class="pair"><input class="in amt" id="fsum" inputmode="decimal" placeholder="0">${curSel(ls.get('fd-svcur','сом'))}</div>
+  ${chips(['Поровну','В каждую эту сумму'],'Поровну','spm')}
+  <label class="f">Куда — отметь копилки (сумму у каждой можно поправить)</label><div class="spl">${G.map(p=>`<div class="spr" data-id="${esc(p.id)}"><label><input type="checkbox"> ${pigEmo(p.name)} ${esc(p.name)}</label><input type="text" class="in" inputmode="decimal" placeholder="0"></div>`).join('')}</div>
+  <div class="spsum" id="spsum"></div>
+  <label class="f">Где лежат</label>${chips(['На карте','Наличными','На депозите'],'На карте','spw')}
+  <label class="f" for="fdt">Дата</label><input class="in" id="fdt" type="date" value="${today()}">
+  <label class="f" for="fnt">Заметка</label><input class="in" id="fnt" maxlength="80" placeholder="Например: с зарплаты">
+  <div class="btns"><button class="b1" id="ok">Разложить</button><button class="b2" id="cn">Отмена</button></div><p class="note" id="err"></p>`;sheet.classList.add('on');setTimeout(()=>card.querySelector('#fsum').focus(),80);
+  const rows=[...card.querySelectorAll('.spr')],tot=()=>num(card.querySelector('#fsum').value)||0;
+  const info=()=>{const s=rows.reduce((a,r)=>a+(r.querySelector('[type=checkbox]').checked?num(r.querySelector('[type=text]').value)||0:0),0),T=tot(),cur=card.querySelector('#fcur').value,el=card.querySelector('#spsum');
+    if(pick('spm')!=='Поровну'){el.className='spsum';el.textContent=s?'Всего уйдёт: '+fmt(s,cur):'';return}
+    const d=Math.round((T-s)*100)/100;el.className='spsum'+(d?' bad':'');el.textContent=!T?'':d>0?'Распределено '+fmt(s,cur)+' из '+fmt(T,cur)+' · осталось '+fmt(d,cur):d<0?'Больше общей суммы на '+fmt(-d,cur):'Распределено всё: '+fmt(T,cur)+' ✓'};
+  const split=()=>{const on=rows.filter(r=>r.querySelector('[type=checkbox]').checked),T=tot(),eq=pick('spm')==='Поровну';
+    rows.forEach(r=>{r.classList.toggle('on',r.querySelector('[type=checkbox]').checked);if(!r.querySelector('[type=checkbox]').checked)r.querySelector('[type=text]').value=''});
+    if(on.length&&T){const base=eq?Math.floor(T/on.length):T;on.forEach((r,i)=>r.querySelector('[type=text]').value=eq&&i===on.length-1?Math.round((T-base*(on.length-1))*100)/100:base)}info()};
+  card.querySelector('#fsum').oninput=split;card.querySelector('#fcur').onchange=info;
+  rows.forEach(r=>{r.querySelector('[type=checkbox]').onchange=split;r.querySelector('[type=text]').oninput=()=>{const c=r.querySelector('[type=checkbox]');if(!c.checked){c.checked=true;r.classList.add('on')}info()}});
+  card.querySelector('[data-g="spm"]').addEventListener('click',()=>setTimeout(split));
+  card.querySelector('#cn').onclick=close;
+  card.querySelector('#ok').onclick=()=>{const cur=card.querySelector('#fcur').value,dir=pick('spd')==='Пополнить'?1:-1,memo=card.querySelector('#fnt').value.trim(),date=card.querySelector('#fdt').value||today(),where=pick('spw');
+    const L=rows.map(r=>({p:S.plans[r.dataset.id],v:r.querySelector('[type=checkbox]').checked?num(r.querySelector('[type=text]').value)||0:0})).filter(x=>x.p&&x.v>0);
+    if(!L.length){card.querySelector('#err').textContent='Напиши сумму и отметь хотя бы одну копилку';return}
+    if(pick('spm')==='Поровну'&&tot()&&Math.abs(L.reduce((a,x)=>a+x.v,0)-tot())>0.009){card.querySelector('#err').textContent='Сумма по копилкам не равна общей — поправь цифры';return}
+    ls.set('fd-svcur',cur);let ts=Date.now();
+    L.forEach(x=>save('ops',{type:dir>0?'out':'in',cat:'Копилка',sum:x.v,cur,date,where,memo,note:(dir>0?'В копилку: ':'Из копилки: ')+x.p.name+(memo?' · '+memo:''),goal:x.p.id,ts:ts++}));close();
+    let t=document.getElementById('svt');if(t)t.remove();t=document.createElement('div');t.id='svt';t.className='svt';
+    t.innerHTML=`<b>${dir>0?'Разложила':'Сняла'} ${esc(fmt(L.reduce((a,x)=>a+x.v,0),cur))}</b>`+L.map(x=>{const st=svStat(x.p);return `<br>${pigEmo(x.p.name)} ${esc(x.p.name)}: ${dir>0?'+':'−'}${esc(fmt(x.v,cur))} → ${esc(multi(st.sv))}${x.p.sum?' · '+st.pct+'%':''}`}).join('');
+    document.body.appendChild(t);setTimeout(()=>t.remove(),7000);t.onclick=()=>t.remove();};}
 function svOpen(p){const sv=pigSaved(p.id),ops=pigOps(p.id);
   card.innerHTML=`<h2>${pigEmo(p.name)} ${esc(p.name)}</h2><p class="note">Накоплено ${esc(multi(sv)||'0')}${p.sum?' из '+esc(fmt(p.sum,p.cur)):''}${p.due?' · срок '+esc(dTxt(p.due)):''}</p>
   <div class="btns"><button class="b1" id="sin">＋ Пополнить</button><button class="b2" id="sout">− Сняла</button></div>
@@ -602,7 +640,7 @@ function svGoal(p){card.innerHTML=`<h2>Изменить цель</h2>
   card.querySelector('#ok').onclick=()=>{const name=card.querySelector('#pgn').value.trim(),sum=num(card.querySelector('#fsum').value)||0;if(!name){card.querySelector('#err').textContent='Напиши название';return}
     save('plans',{...p,name,sum,cur:card.querySelector('#fcur').value,due:card.querySelector('#fdue').value||'',monthly:card.querySelector('#fmon').checked});close();};
   const d=card.querySelector('#del');d.onclick=()=>{if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='Точно удалить цель? Записи останутся в истории';return}remove('plans',p.id);close();};}
-$('#main').addEventListener('click',e=>{const b=e.target.closest('[data-svin],[data-svout],[data-svo],[data-svcar],[data-svrate]');if(!b)return;if(b.dataset.svrate){const v=parseFloat(String(prompt('Сколько сом за 1 $?',ls.get('fd-rate',87.5))||'').replace(',','.'));if(v>0){ls.set('fd-rate',v);render()}return}if(!store){status('Ещё подключаюсь…');return}
+$('#main').addEventListener('click',e=>{const b=e.target.closest('[data-svin],[data-svout],[data-svo],[data-svcar],[data-svrate],[data-svsplit]');if(!b)return;if(b.dataset.svsplit){if(!store){status('Ещё подключаюсь…');return}svSplit();return}if(b.dataset.svrate){const v=parseFloat(String(prompt('Сколько сом за 1 $?',ls.get('fd-rate',87.5))||'').replace(',','.'));if(v>0){ls.set('fd-rate',v);render()}return}if(!store){status('Ещё подключаюсь…');return}
   if(b.dataset.svcar){save('plans',{kind:'goal',name:'Машина',sum:12000,cur:'$',cat:'Другое',note:'',date:'',due:'2027-07-31',ts:Date.now()});return}
   const p=S.plans[b.dataset.svin||b.dataset.svout||b.dataset.svo];if(!p)return;
   if(b.dataset.svin)svMove(p,1);else if(b.dataset.svout)svMove(p,-1);else svOpen(p);});
