@@ -1,0 +1,501 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Контент Дианы</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one narrow phone-first column; sticky header with month progress, bottom tab bar; each day is a "boarding card". */
+:root{
+  --sea:#0f3b57; --sea-2:#1d5a7d; --foam:#f3f7f8; --card:#ffffff; --ink:#122430; --muted:#5b707c;
+  --line:#d9e3e8; --flag:#f2b134; --coral:#e2614b; --ok:#2e8b63; --soft:#e6eff3;
+  --display:"Unbounded","Manrope",system-ui,sans-serif; --body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --sea:#8cc6e6; --sea-2:#5aa3c9; --foam:#0c1820; --card:#13232d; --ink:#e7f0f4; --muted:#93a9b4;
+  --line:#233844; --flag:#f2b134; --coral:#f07b66; --ok:#4cc08c; --soft:#182c37; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --sea:#8cc6e6; --sea-2:#5aa3c9; --foam:#0c1820; --card:#13232d; --ink:#e7f0f4; --muted:#93a9b4;
+  --line:#233844; --flag:#f2b134; --coral:#f07b66; --ok:#4cc08c; --soft:#182c37; color-scheme:dark;}
+*{box-sizing:border-box}
+body{background:var(--foam);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:90px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--foam)}
+.wrap{max-width:640px;margin:0 auto}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--foam);z-index:5;padding-block:14px 10px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-size:20px;margin:0;color:var(--sea);letter-spacing:.2px}
+.period{font-size:12px;color:var(--muted);letter-spacing:.4px;text-transform:uppercase}
+.bar{height:8px;background:var(--soft);border-radius:8px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sea-2),var(--ok));border-radius:8px;transition:width .4s}
+.barlbl{font-size:12px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:6;
+  padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+nav.tabs .in{display:grid;grid-template-columns:repeat(6,1fr);width:100%;max-width:640px}
+nav button{background:none;border:0;padding:10px 4px 12px;font:600 12px var(--body);color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button b{font-size:18px;line-height:1;font-weight:400}
+nav button[aria-current="true"]{color:var(--sea)}
+button{font-family:var(--body)}
+:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+main{padding-block:16px}
+.daynav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.navbtn{background:var(--card);border:1px solid var(--line);border-radius:10px;width:42px;height:42px;font-size:18px;color:var(--ink);cursor:pointer}
+.navbtn:disabled{opacity:.35}
+.dtitle{text-align:center}
+.dtitle .d{font-family:var(--display);font-size:18px;color:var(--ink)}
+.dtitle .w{font-size:12px;color:var(--muted)}
+.todaylink{background:none;border:0;color:var(--sea-2);font:600 12px var(--body);cursor:pointer;text-decoration:underline;padding:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.ticket{position:relative;overflow:hidden}
+.ticket::after{content:"";position:absolute;right:-1px;top:0;bottom:0;width:6px;background:repeating-linear-gradient(180deg,var(--flag) 0 10px,transparent 10px 16px)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{font-size:11.5px;font-weight:700;letter-spacing:.3px;padding:3px 9px;border-radius:20px;background:var(--soft);color:var(--sea);text-transform:uppercase}
+.chip.cta{background:var(--flag);color:#3a2a00}
+.chip.ai{background:var(--sea);color:var(--card)}
+.topic{font-family:var(--display);font-size:19px;line-height:1.3;margin:2px 0 10px;text-wrap:balance}
+.hook{border-left:3px solid var(--coral);padding:4px 0 4px 12px;color:var(--ink);font-style:italic;margin:0 0 12px}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+ul.pts{margin:0;padding-left:18px;display:grid;gap:4px}
+.note{font-size:13px;background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:10px;color:var(--ink)}
+.steps{display:grid;gap:6px}
+.step{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;text-align:left;font-size:14.5px;color:var(--ink);width:100%}
+.step .box{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:14px;color:#fff}
+.step.on{background:var(--soft)}
+.step.on .box{background:var(--ok);border-color:var(--ok)}
+.step.on span.t{text-decoration:line-through;color:var(--muted)}
+.cardhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cardhead h2{font-family:var(--display);font-size:15px;margin:0}
+.frac{font-variant-numeric:tabular-nums;font-weight:700;color:var(--sea-2)}
+.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+input[type=number],input[type=text],textarea{width:100%;font:500 15px var(--body);color:var(--ink);background:var(--foam);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+textarea{min-height:70px;resize:vertical}
+.btn{background:var(--sea);color:var(--card);border:0;border-radius:10px;padding:11px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.btn.ghost{background:var(--soft);color:var(--sea)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.script{white-space:pre-wrap;font-size:14.5px;background:var(--foam);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;max-height:480px;overflow:auto}
+.muted{color:var(--muted);font-size:13px}
+.saved{font-size:12px;color:var(--ok);min-height:16px}
+/* plan list */
+.week{margin-bottom:18px}
+.weekhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 8px}
+.weekhead h2{font-family:var(--display);font-size:15px;margin:0;color:var(--sea)}
+.weekhead span{font-size:12px;color:var(--muted)}
+.drow{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:6px;cursor:pointer;width:100%;text-align:left;color:var(--ink);font-size:14px}
+.drow .dt{font-variant-numeric:tabular-nums;line-height:1.15}
+.drow .dt b{display:block;font-family:var(--display);font-size:16px}
+.drow .dt small{color:var(--muted);font-size:11px;text-transform:uppercase}
+.drow .tp small{display:block;color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase}
+.drow.today{border-color:var(--flag);box-shadow:0 0 0 1px var(--flag) inset}
+.st{font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st.done{background:var(--ok);color:#fff}
+.st.part{background:var(--soft);color:var(--sea)}
+.st.miss{background:var(--coral);color:#fff}
+.st.next{background:transparent;color:var(--muted);border:1px solid var(--line)}
+/* stats */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.kpi b{display:block;font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums;color:var(--sea)}
+.kpi span{font-size:11.5px;color:var(--muted)}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.idea{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.idea:last-child{border-bottom:0}
+.x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px}
+details summary{cursor:pointer;font-weight:700;font-family:var(--display);font-size:14px;color:var(--sea);padding:4px 0}
+details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}
+.banner{font-size:13px;background:var(--soft);border-radius:10px;padding:8px 12px;margin-bottom:12px;color:var(--muted)}
+@media (max-width:420px){.kpis{grid-template-columns:repeat(2,1fr)}.topic{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="brand"><h1>Контент Дианы</h1><span class="period">3 дек – 3 янв · @dianchik_cruises</span></div>
+  <div class="bar"><i id="barFill" style="width:0%"></i></div>
+  <div class="barlbl" id="barLbl">Загружаю прогресс…</div>
+</header>
+<main id="app"><div class="card">Загружаю план…</div></main>
+</div>
+<nav class="tabs" aria-label="Разделы"><div class="in">
+  <button data-tab="day" aria-current="true"><b>☀</b>День</button>
+  <button data-tab="plan"><b>▦</b>План</button>
+  <button data-tab="ideas"><b>✎</b>Идеи</button>
+  <button data-tab="fish"><b>🔥</b>Фишки</button>
+  <button data-tab="queue"><b>📤</b>Отложка</button>
+  <button data-tab="stats"><b>↗</b>Итоги</button>
+</div></nav>
+
+<script>
+/* ---------- ПЛАН (содержимое месяца) ---------- */
+const WEEKS={0:"Подготовка",1:"Новый год и зимние поездки",2:"Раннее бронирование на весну и лето 2027",3:"Подарки и Азия",4:"Планы на 2027"};
+const STEPS={
+  video:["Сценарий готов","Снять (вертикально, 20–40 сек)","Монтаж + субтитры","Instagram Reels","TikTok","YouTube Shorts","Сторис 3–5 шт."],
+  ai:["Маршрут, даты и цена из системы","Проверить: места доступны из порта за стоянку","Сгенерировать ролик (без повторов сцен)","Концовка: цена → «пишите сюда» → стрелка","Instagram Reels","TikTok (пометка «Создано ИИ»)","YouTube Shorts (пометка ИИ)","Сторис 3–5 шт."],
+  review:["Выбрать отзыв клиента","Согласие клиента на публикацию","Монтаж 15–30 сек + подпись","Instagram Reels","TikTok","YouTube Shorts","Сторис: отзыв + хайлайт «Отзывы»"],
+  carousel:["Текст 8–10 слайдов","Сделать слайды (Canva)","Instagram карусель","TikTok фото-карусель","Сторис: «новый пост»"],
+  youtube:["Записать видео / бизнес-встречу","Обрезать до 10–20 мин","Обложка + название с ключом","Выложить на YouTube (12:00)","Нарезать 1 кусок в Reels/TikTok","Разбор недели: топ-3 ролика","Сторис: анонс"],
+  rest:["Сторис: поздравление","Ответить на сообщения"]
+};
+const FMT={video:"Видео",ai:"ИИ-ролик маршрута",review:"Отзыв",carousel:"Карусель",youtube:"YouTube длинное",rest:"Отдых",prep:"Подготовка"};
+const PLAT={video:"Reels · TikTok · Shorts",ai:"Reels · TikTok · Shorts",review:"Reels · TikTok · Shorts",carousel:"Instagram · TikTok фото",youtube:"YouTube",rest:"Сторис",prep:"Все соцсети"};
+const STORIES={1:"Опрос «Куда хотите в 2027?» → всем ответившим написать в директ",2:"«Цена дня»: один круиз со скриншотом цены + слово КРУИЗ",3:"Стикер «Вопрос» → ответы голосом/текстом",4:"Закулисье: переписка с клиентом (без имён), бронь, работа",5:"Отзыв или фото клиента из поездки",6:"Личное: салон, прогулка, языки — живое лицо",0:"Бизнес-встреча: анонс утром, кусочек эфира вечером"};
+const CTA={КРУИЗ:"Напиши КРУИЗ в директ — подберу 3 маршрута за 24 часа",ВИЗА:"Напиши ВИЗА — помогу с документами",КОМАНДА:"Напиши КОМАНДА — приглашу на бизнес-встречу"};
+const P=[
+ {d:"2026-12-03",w:0,k:"prep",t:"Оформить профили",steps:["Фото профиля с лицом во всех соцсетях","Шапка: «Круизы и туры из Бишкека под ключ · напиши КРУИЗ»","Ссылка на WhatsApp в профиле","Хайлайты: Круизы, Отзывы, Визы, Команда","Одно имя в Instagram, TikTok и YouTube"],pts:["Человек решает подписаться за 3 секунды — шапка должна сказать, кто ты и что делать дальше"]},
+ {d:"2026-12-04",w:0,k:"prep",t:"Собрать отзывы клиентов",steps:["Написать 10 клиентам, кто уже съездил","Попросить 15 сек видео или фото + 2 фразы","Сохранить в папку «Отзывы»","Сделать хайлайт «Отзывы»"],pts:["Текст клиенту: «Можно ваше короткое видео или фото из поездки? Хочу показать, как всё прошло»","Отзывы нужны на каждую пятницу месяца"]},
+ {d:"2026-12-05",w:0,k:"prep",t:"Сценарии на неделю 1",steps:["Открыть дни 7–13 декабря → «✨ Написать сценарий»","Цена круиза из Дубая на Новый год из системы","Проверить безвизовые страны для граждан КР"],pts:["Все сценарии сохраняются внутри каждого дня"]},
+ {d:"2026-12-06",w:0,k:"prep",t:"Съёмочный день",steps:["Снять видео на 7, 9 и 10 декабря","Сгенерировать ИИ-ролик на 8 декабря","Сделать карусель на 12 декабря","Записать бизнес-встречу для YouTube"],pts:["2 часа один раз в неделю — и всю неделю только публикуешь"]},
+
+ {d:"2026-12-07",w:1,k:"video",t:"Куда улететь на Новый год из Бишкека без визы — 3 страны",h:"Хочешь на Новый год за границу, а визы нет? Вот 3 страны, куда можно лететь хоть завтра",pts:["Страна 1: сколько лететь из Бишкека, бюджет «от»","Страна 2: что посмотреть, бюджет «от»","Страна 3: чем удобна на праздники","Что проверить: паспорт 6+ месяцев, страховка, обратный билет"],c:"ВИЗА",n:"Список стран проверить по актуальным правилам перед съёмкой."},
+ {d:"2026-12-08",w:1,k:"ai",t:"Новогодний круиз из Дубая",h:"Новый год на лайнере в Персидском заливе — показываю маршрут и цену",pts:["Маршрут и даты из системы бронирования","2–3 места в каждом порту, куда можно доехать за стоянку (время в пути)","Концовка: «внутренняя каюта — от $X» → «Подробности — пишите сюда»"],c:"КРУИЗ"},
+ {d:"2026-12-09",w:1,k:"video",t:"Что входит в круиз, а за что придётся доплатить",h:"В круизе всё включено? Не совсем. Вот за что доплачивают",pts:["Входит: каюта, еда в ресторанах и буфете, шоу, бассейны","Доплата: сервисный сбор, напитки, экскурсии, интернет","Совет: пакеты напитков и интернета заранее дешевле"],c:"КРУИЗ"},
+ {d:"2026-12-10",w:1,k:"video",t:"Мне 24, и у меня пассивный доход в туризме. Как это работает",h:"Мне 24 года, и деньги мне приходят, даже когда я сплю. Рассказываю честно",pts:["5 лет в туризме, команда 212 человек в разных странах","Как работает: агенты команды бронируют — я получаю процент","Честно: это работа, первые месяцы — обучение, доход не гарантирован","Приглашение на воскресную бизнес-встречу"],c:"КОМАНДА"},
+ {d:"2026-12-11",w:1,k:"review",t:"Отзыв клиента из поездки",h:"Она боялась лететь первый раз одна. Вот что было дальше",pts:["Видео/фото клиента из поездки","Страх до поездки → результат","Подпись: маршрут, сколько дней, цена «от»"],c:"КРУИЗ"},
+ {d:"2026-12-12",w:1,k:"carousel",t:"Что взять в первый круиз: 10 пунктов",h:"Сохрани, чтобы не забыть перед круизом",pts:["Слайд 1: заголовок + фото лайнера","Слайды 2–9: документы, наличные $, адаптер, таблетки от укачивания, наряд на гала-ужин, купальник, маленький рюкзак, бутылка для воды","Слайд 10: «Сохрани и напиши КРУИЗ»"],c:"КРУИЗ"},
+ {d:"2026-12-13",w:1,k:"youtube",t:"Круиз для новичков: всё, что нужно знать за 15 минут",h:"Первый круиз без ошибок — разбираю всё по шагам",pts:["Как выбрать лайнер и каюту","Документы и визы из Бишкека","Перелёт к порту и отель перед отплытием","Что входит и сколько брать денег","Подбор 3 маршрутов за 24 часа"],c:"КРУИЗ"},
+
+ {d:"2026-12-14",w:2,k:"video",t:"Почему круиз на лето бронируют в декабре",h:"Круиз на июль дешевле всего купить сейчас. Объясняю почему",pts:["Цены растут по мере заполнения лайнера","Ранняя бронь фиксирует цену каюты","Лучшие каюты разбирают первыми","Копилка: можно копить частями"],c:"КРУИЗ"},
+ {d:"2026-12-15",w:2,k:"ai",t:"Средиземное море весной: Италия, Испания, Франция",h:"Весна в Европе на лайнере — 3 страны за одну поездку",pts:["Маршрут и даты весны 2027 из системы","Места в каждом порту с временем в пути","Концовка: «внутренняя каюта — от $X»"],c:"КРУИЗ"},
+ {d:"2026-12-16",w:2,k:"video",t:"Сколько стоит круиз из Бишкека под ключ: разбираю чек",h:"Сколько реально стоит круиз из Бишкека? Считаю всё до последнего доллара",pts:["Каюта — от $X","Перелёт Бишкек – порт — $X","Виза + страховка — $X","Итого «от двери до двери»"],c:"КРУИЗ",n:"Все цифры взять из системы в день съёмки."},
+ {d:"2026-12-17",w:2,k:"video",t:"Работаю в туризме с телефона: мой обычный день",h:"Мой офис — это телефон. Показываю один рабочий день",pts:["Утро: заявки в директе","День: подбор и бронь с телефона","Вечер: обучение команды","Хочешь так же — пиши КОМАНДА"],c:"КОМАНДА"},
+ {d:"2026-12-18",w:2,k:"video",t:"Копилка на путешествие: кладёшь 100 $, компания добавляет 50 $",h:"Компания доплачивает тебе 50% к накоплениям на отпуск. Это не шутка",pts:["Кладёшь 100, 200 или 300 $ в месяц","Компания добавляет +50%","Пример: 700 $ → +350 $","На одну бронь — до 1000 $ из накоплений"],c:"КРУИЗ"},
+ {d:"2026-12-19",w:2,k:"carousel",t:"5 ошибок при покупке тура, из-за которых переплачивают",h:"Ошибка №3 стоила мне ночи в другом конце города",pts:["Бронировать в последний момент","Смотреть только цену каюты, а не итог","Отель «у аэропорта», который на другом конце города (моя история)","Не проверить паспорт и визы","Ехать без страховки"],c:"КРУИЗ"},
+ {d:"2026-12-20",w:2,k:"youtube",t:"Как зарабатывать в туризме: маркетинг-план простыми словами",h:"Запись бизнес-встречи: как устроен доход турагента",pts:["Запись воскресной бизнес-встречи","Статусы и проценты простыми словами","Без обещаний дохода","Как попасть на следующую встречу"],c:"КОМАНДА"},
+
+ {d:"2026-12-21",w:3,k:"video",t:"Лучший подарок на Новый год — путешествие. 3 варианта под бюджет",h:"Не знаешь, что подарить маме на Новый год? Подари море",pts:["До $500: короткий тур","$500–1500: круиз по Азии или Персидскому заливу","Больше: Средиземное море","Можно подарить копилку на поездку"],c:"КРУИЗ"},
+ {d:"2026-12-22",w:3,k:"ai",t:"Круиз Шанхай – Пусан – Хаката",h:"Китай, Корея и Япония за одну поездку",pts:["Даты и цена из системы","Что успеть за стоянку в каждом порту","Концовка: «внутренняя каюта — от $X»"],c:"КРУИЗ"},
+ {d:"2026-12-23",w:3,k:"video",t:"Виза в Корею для граждан КР: пошагово",h:"Виза в Корею без отказа — вот что нужно",pts:["Какие документы","Сколько ждать","Частые причины отказа","Помогу собрать пакет"],c:"ВИЗА",n:"Сверить с сайтом посольства перед съёмкой."},
+ {d:"2026-12-24",w:3,k:"video",t:"Моя команда — 212 человек в Дубае, Турции, Корее, Италии",h:"212 человек в разных странах работают в туризме вместе со мной",pts:["Карта: Дубай, Турция, Корея, Италия, Грузия","1–2 истории агентов (с их разрешения)","Как к нам попасть"],c:"КОМАНДА"},
+ {d:"2026-12-25",w:3,k:"video",t:"Круиз: ожидание и реальность",h:"Ожидание: я на палубе как в кино. Реальность:",pts:["Трендовый звук","3–4 смешные сцены «ожидание/реальность»","Финал: «но всё равно лучший отпуск»"],c:"КРУИЗ"},
+ {d:"2026-12-26",w:3,k:"carousel",t:"Календарь круизов 2027: куда и в какой месяц выгоднее",h:"Сохрани календарь круизов на 2027 год",pts:["Слайд на каждый сезон: зима, весна, лето, осень","Куда выгодно ехать в каждый месяц","Последний слайд: «Напиши КРУИЗ и свой месяц»"],c:"КРУИЗ"},
+ {d:"2026-12-27",w:3,k:"youtube",t:"Мой 2026 год в туризме: цифры, ошибки, выводы",h:"Честные итоги года турагента",pts:["Сколько поездок, стран, клиентов","Главные ошибки и что поняла","Цели на 2027","Приглашение в команду"],c:"КОМАНДА"},
+
+ {d:"2026-12-28",w:4,k:"video",t:"5 направлений из Бишкека на 2027 год",h:"Куда полетят кыргызстанцы в 2027? Мой топ-5",pts:["Направление 1–5: почему сейчас и бюджет «от»","Какое из них самое выгодное","Напиши номер направления в комментарии"],c:"КРУИЗ"},
+ {d:"2026-12-29",w:4,k:"ai",t:"Турция и Греция на лайнере",h:"Стамбул и греческие острова в одной поездке",pts:["Маршрут и даты из системы","Места в портах с временем в пути","Концовка: «внутренняя каюта — от $X»"],c:"КРУИЗ"},
+ {d:"2026-12-30",w:4,k:"video",t:"Первые 5 клиентов января — скидка за видеоотзыв",h:"Только для пятерых: скидка на круиз в январе",pts:["Что даю: скидка/бонус (вписать свою цифру)","Что прошу: видеоотзыв из поездки","Сколько мест осталось — обновлять в сторис"],c:"КРУИЗ"},
+ {d:"2026-12-31",w:4,k:"video",t:"Как встречают Новый год на лайнере",h:"Новый год посреди моря — вот как это выглядит",pts:["Гала-ужин, шоу, салют","Снять заранее, выложить утром 31-го","Поздравление в конце"],c:"КРУИЗ"},
+ {d:"2027-01-01",w:4,k:"rest",t:"Отдых",h:"",pts:["Только сторис: поздравление и репосты"],c:""},
+ {d:"2027-01-02",w:4,k:"carousel",t:"Как накопить на поездку за 6 месяцев",h:"Отпуск без кредита: план на 6 месяцев",pts:["200 $ в месяц × 6 = 1200 $","Компания добавляет 50% = +600 $","Итого 1800 $ на поездку","Последний слайд: «Напиши КРУИЗ — подберу под твою сумму»"],c:"КРУИЗ"},
+ {d:"2027-01-03",w:4,k:"youtube",t:"Как начать работать в туризме с нуля в 2027",h:"Работа в туризме без опыта — с чего начать",pts:["Кто подходит","Первые шаги и обучение","Честно о доходе","Анонс первой бизнес-встречи года"],c:"КОМАНДА"}
+];
+const DOW=["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
+const MON=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const TODAY=iso(new Date());
+const stepsOf=p=>p.steps||STEPS[p.k];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- ХРАНИЛИЩЕ ---------- */
+const S={days:{},ideas:[],db:null,sample:null,ready:false};
+let LS=null;try{LS=window.localStorage;LS.getItem("x")}catch(e){LS=null}
+function lsLoad(){try{const v=JSON.parse(LS?.getItem("kd_state")||"null");if(v){S.days=v.days||{};S.ideas=v.ideas||[]}}catch(e){}}
+function lsSave(){try{LS?.setItem("kd_state",JSON.stringify({days:S.days,ideas:S.ideas}))}catch(e){}}
+const chains={};
+function saveDay(d,patch){
+  S.days[d]={...(S.days[d]||{}),...patch,ts:Date.now()};lsSave();
+  if(!S.db)return Promise.resolve();
+  const body={...S.days[d]};
+  chains[d]=(chains[d]||Promise.resolve()).then(()=>S.db.doc("days/"+d).set(body)).catch(e=>console.warn(e));
+  return chains[d];
+}
+async function addIdea(t){
+  const it={t,ts:Date.now()};
+  if(S.db){try{await S.db.collection("ideas").add(it)}catch(e){S.ideas.push({id:"l"+it.ts,...it});lsSave();render()}}
+  else{S.ideas.push({id:"l"+it.ts,...it});lsSave();render()}
+}
+async function delIdea(id){
+  if(S.db&&!id.startsWith("l")){try{await S.db.doc("ideas/"+id).delete()}catch(e){}}
+  else{S.ideas=S.ideas.filter(i=>i.id!==id);lsSave();render()}
+}
+
+/* ---------- СОСТОЯНИЕ UI ---------- */
+let tab="day";
+let cur=(()=>{if(TODAY<P[0].d)return 0;const i=P.findIndex(p=>p.d===TODAY);return i>=0?i:P.length-1})();
+try{const t=LS?.getItem("kd_tab");if(t)tab=t}catch(e){}
+
+function progress(p){const st=stepsOf(p),ch=(S.days[p.d]||{}).checks||{};const n=st.filter((_,i)=>ch[i]).length;return{n,total:st.length}}
+function status(p){const{n,total}=progress(p);if(n===total)return"done";if(p.d<TODAY)return n?"part":"miss";if(n)return"part";return"next"}
+
+function renderHeader(){
+  let done=0;P.forEach(p=>{if(status(p)==="done")done++});
+  const pct=Math.round(done/P.length*100);
+  document.getElementById("barFill").style.width=pct+"%";
+  const left=P.filter(p=>p.d>=TODAY).length;
+  document.getElementById("barLbl").textContent=`Выполнено дней: ${done} из ${P.length} · ${pct}% · осталось дней: ${left}${S.db?"":" · сохраняется только на этом устройстве"}`;
+}
+
+function dayView(){
+  const p=P[cur],dd=pd(p.d),dow=dd.getDay(),data=S.days[p.d]||{},ch=data.checks||{};
+  const st=stepsOf(p),{n,total}=progress(p);
+  const isToday=p.d===TODAY;
+  let h=`<div class="daynav">
+    <button class="navbtn" id="prev" ${cur===0?"disabled":""} aria-label="Предыдущий день">‹</button>
+    <div class="dtitle"><div class="d">${DOW[dow]}, ${dd.getDate()} ${MON[dd.getMonth()]}</div>
+      <div class="w">${isToday?"Сегодня · ":""}${p.w?"Неделя "+p.w+": ":""}${esc(WEEKS[p.w])}</div>
+      ${!isToday&&P.some(x=>x.d===TODAY)?'<button class="todaylink" id="toToday">к сегодняшнему дню</button>':""}</div>
+    <button class="navbtn" id="next" ${cur===P.length-1?"disabled":""} aria-label="Следующий день">›</button></div>`;
+  h+=`<section class="card ticket"><div class="chips"><span class="chip ${p.k==="ai"?"ai":""}">${FMT[p.k]}</span><span class="chip">${PLAT[p.k]}</span>${p.c?`<span class="chip cta">${p.c}</span>`:""}${["video","ai","review"].includes(p.k)?'<span class="chip">19:00–20:00</span>':""}</div>
+    <div class="topic">${esc(p.t)}</div>
+    ${p.h?`<p class="hook">«${esc(p.h)}»</p>`:""}
+    <div class="lbl">${p.k==="prep"?"Зачем":"Что сказать и показать"}</div>
+    <ul class="pts">${p.pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    ${p.c?`<div class="lbl">Призыв в конце</div><div>${esc(CTA[p.c])}</div>`:""}
+    ${p.n?`<div class="note">⚠ ${esc(p.n)}</div>`:""}
+  </section>`;
+  h+=`<section class="card"><div class="cardhead"><h2>Шаги дня</h2><span class="frac">${n} / ${total}</span></div>
+    <div class="steps" style="margin-top:10px">${st.map((s,i)=>`<button class="step ${ch[i]?"on":""}" data-step="${i}" aria-pressed="${!!ch[i]}"><span class="box">${ch[i]?"✓":""}</span><span class="t">${esc(s)}</span></button>`).join("")}</div></section>`;
+  if(p.k!=="prep"){
+    h+=`<section class="card"><div class="cardhead"><h2>Сторис сегодня</h2></div><p style="margin:8px 0 0">${esc(STORIES[dow])}</p><p class="muted" style="margin:6px 0 0">3–5 сторис. Хотя бы одна — с лицом и голосом.</p></section>`;
+    if(p.k!=="rest"){
+      h+=`<section class="card"><div class="cardhead"><h2>Сценарий</h2></div>
+        <div id="scriptBox">${data.script?`<div class="script" id="scriptTxt"></div>`:`<p class="muted" style="margin:8px 0 0">${S.sample?"Claude напишет готовый сценарий по теме дня: крючок, текст, кадры, подпись и хештеги.":"Генерация сценария работает в приложении на claude.ai. Можно вписать свой текст ниже."}</p>`}</div>
+        <div class="row" style="margin-top:10px">${S.sample?`<button class="btn" id="gen">${data.script?"Написать заново":"✨ Написать сценарий"}</button>`:""}
+        ${data.script?'<button class="btn ghost" id="copy">Скопировать</button>':""}<button class="btn ghost" id="editScript">${data.script?"Изменить":"Вписать свой"}</button></div>
+        <div class="saved" id="genMsg"></div></section>`;
+    }
+  }
+  h+=`<section class="card"><div class="cardhead"><h2>Результат</h2><span class="saved" id="resMsg"></span></div>
+    <p class="muted" style="margin:4px 0 10px">Заполни через 1–2 дня после публикации.</p>
+    <div class="grid4">
+      <div class="field"><label for="f_views">Просмотры (все соцсети)</label><input type="number" min="0" id="f_views" value="${esc(data.views??"")}"></div>
+      <div class="field"><label for="f_msgs">Сообщения с кодовым словом</label><input type="number" min="0" id="f_msgs" value="${esc(data.msgs??"")}"></div>
+      <div class="field"><label for="f_subs">Новые подписчики</label><input type="number" min="0" id="f_subs" value="${esc(data.subs??"")}"></div>
+      <div class="field"><label for="f_deals">Брони / новые агенты</label><input type="number" min="0" id="f_deals" value="${esc(data.deals??"")}"></div>
+    </div>
+    <div class="field" style="margin-top:10px"><label for="f_note">Заметка: что сработало, что нет</label><textarea id="f_note">${esc(data.note||"")}</textarea></div></section>`;
+  return h;
+}
+
+function planView(){
+  let h="";
+  for(const w of [0,1,2,3,4]){
+    const days=P.filter(p=>p.w===w);
+    const done=days.filter(p=>status(p)==="done").length;
+    h+=`<section class="week"><div class="weekhead"><h2>${w?"Неделя "+w:"Старт"} · ${esc(WEEKS[w])}</h2><span>${done}/${days.length}</span></div>`;
+    for(const p of days){
+      const dd=pd(p.d),s=status(p),{n,total}=progress(p);
+      const lab={done:"готово",part:`${n}/${total}`,miss:"пропуск",next:p.d===TODAY?"сегодня":"впереди"}[s];
+      h+=`<button class="drow ${p.d===TODAY?"today":""}" data-go="${P.indexOf(p)}"><span class="dt"><b>${dd.getDate()}</b><small>${DOW[dd.getDay()]}</small></span>
+        <span class="tp"><small>${FMT[p.k]}${p.c?" · "+p.c:""}</small>${esc(p.t)}</span><span class="st ${s}">${lab}</span></button>`;
+    }
+    h+="</section>";
+  }
+  return h;
+}
+
+const IDEAS={
+ "Доверие":["Закулисье брони: запись экрана, как подбираешь каюту (данные клиента скрыть)","Клиент в поездке: 15 сек с лайнера «всё как Диана обещала»","Переписка до/после: «боюсь, не знаю английский» → фото с палубы","Моя ошибка: отель с похожим названием в другом конце города — и как теперь проверяю","Как проходит подача на визу: документы, сроки (без данных клиента)","«5 лет в туризме: что я поняла» — закрепить в профиле","Как устроена компания и как приходит подтверждение брони"],
+ "Продажи":["«Сколько стоит на самом деле»: полный чек из Бишкека","«Цена дня» в сторис каждый вторник","Ответы на страхи: укачивание, английский, опоздание на лайнер, отказ в визе","Срочность (только правдивая): «осталось N кают», «ранняя бронь до …»","Копилка +50%: посчитать на экране","Скидка первым 5 клиентам за видеоотзыв"],
+ "Узнаваемость":["Серия «Круиз за 60 секунд» с одинаковой заставкой","Фирменная концовка со стрелкой к @dianchik_cruises","Топы и списки: «3 страны без визы», «5 ошибок туриста»","Юмор: «турагент, когда спрашивают про скидку»","Локально: «из Бишкека», «для кыргызстанцев», цены в сомах","Личное раз в неделю: салон, языки, твой путь","Эфир с агентом команды из Дубая, Турции или Кореи"]
+};
+function ideasView(){
+  let h=`<section class="card"><div class="cardhead"><h2>Мои идеи</h2></div>
+    <div class="row" style="margin-top:10px"><input type="text" id="ideaIn" placeholder="Идея для ролика…" style="flex:1;min-width:0"><button class="btn" id="ideaAdd">Добавить</button></div>
+    <div style="margin-top:8px">${S.ideas.length?S.ideas.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).map(i=>`<div class="idea"><span>${esc(i.t)}</span><button class="x" data-del="${esc(i.id)}" aria-label="Удалить идею">✕</button></div>`).join(""):'<p class="muted">Здесь пока пусто. Увидела классный ролик или клиент задал вопрос — запиши сюда.</p>'}</div></section>`;
+  for(const[k,v] of Object.entries(IDEAS)){
+    h+=`<section class="card"><details ${k==="Доверие"?"open":""}><summary>${k}</summary><ul>${v.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details></section>`;
+  }
+  h+=`<section class="card"><div class="cardhead"><h2>Правила роликов маршрутов</h2></div><ul class="pts" style="margin-top:8px">
+    <li>Только места, куда турист сам доедет из порта и вернётся за стоянку (время в пути)</li>
+    <li>Без повторов сцен между роликами</li><li>Цена «внутренняя каюта — от $X», на экране цифрами</li>
+    <li>Концовка одна: цена → «Подробности — пишите сюда» → стрелка к @dianchik_cruises</li>
+    <li>Хештеги: #круиз #круизы #турыизбишкека #бишкек #путешествия #отдыхзаграницей #работавтуризме</li></ul></section>`;
+  return h;
+}
+
+function statsView(){
+  const sum=(arr,f)=>arr.reduce((a,p)=>a+(Number((S.days[p.d]||{})[f])||0),0);
+  const pub=P.filter(p=>p.k!=="prep"&&p.k!=="rest");
+  const done=pub.filter(p=>status(p)==="done").length;
+  let streak=0;for(let i=P.findIndex(p=>p.d>=TODAY);i>=0;i--){const p=P[i];if(!p)continue;if(p.d===TODAY&&status(p)!=="done")continue;if(p.d>TODAY)continue;if(status(p)==="done")streak++;else break}
+  let h=`<div class="kpis">
+    <div class="kpi"><b>${done}/${pub.length}</b><span>публикаций</span></div>
+    <div class="kpi"><b>${sum(P,"views").toLocaleString("ru-RU")}</b><span>просмотров</span></div>
+    <div class="kpi"><b>${sum(P,"msgs")}</b><span>сообщений · цель 30+</span></div>
+    <div class="kpi"><b>${sum(P,"subs")}</b><span>подписчиков</span></div>
+    <div class="kpi"><b>${sum(P,"deals")}</b><span>броней и агентов · цель 6–10</span></div>
+    <div class="kpi"><b>${streak}</b><span>дней подряд без пропуска</span></div></div>`;
+  h+=`<section class="card"><div class="cardhead"><h2>По неделям</h2></div><div class="tblwrap"><table><thead><tr><th>Неделя</th><th>Готово</th><th>Просм.</th><th>Сообщ.</th><th>Брони</th></tr></thead><tbody>`;
+  for(const w of [1,2,3,4]){const d=P.filter(p=>p.w===w);h+=`<tr><td>${w} · ${esc(WEEKS[w].split(" ").slice(0,2).join(" "))}</td><td>${d.filter(p=>status(p)==="done").length}/${d.length}</td><td>${sum(d,"views")}</td><td>${sum(d,"msgs")}</td><td>${sum(d,"deals")}</td></tr>`}
+  h+=`</tbody></table></div></section>`;
+  const top=pub.filter(p=>Number((S.days[p.d]||{}).views)>0).sort((a,b)=>S.days[b.d].views-S.days[a.d].views).slice(0,3);
+  h+=`<section class="card"><div class="cardhead"><h2>Топ-3 по просмотрам</h2></div>${top.length?`<ul class="pts" style="margin-top:8px">${top.map(p=>`<li><b>${Number(S.days[p.d].views).toLocaleString("ru-RU")}</b> — ${esc(p.t)}</li>`).join("")}</ul><p class="muted">Эти темы сними ещё раз в новой подаче.</p>`:'<p class="muted" style="margin:8px 0 0">Появится, когда впишешь просмотры в разделе «Результат» у дней.</p>'}</section>`;
+  h+=`<section class="card"><div class="cardhead"><h2>Разбор каждое воскресенье · 10 минут</h2></div><ul class="pts" style="margin-top:8px"><li>Какие 3 ролика набрали больше всего — повторить тему</li><li>Сколько пришло КРУИЗ / ВИЗА / КОМАНДА</li><li>Сколько броней и новых агентов</li><li>Что не успела — перенести в «Мои идеи»</li></ul></section>`;
+  return h;
+}
+
+/* ---------- РЕНДЕР ---------- */
+let pendingRender=false;
+function render(){
+  const ae=document.activeElement;
+  if(ae&&["INPUT","TEXTAREA"].includes(ae.tagName)&&document.getElementById("app").contains(ae)){pendingRender=true;return}
+  pendingRender=false;
+  renderHeader();
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",String(b.dataset.tab===tab)));
+  const app=document.getElementById("app");
+  app.innerHTML=tab==="day"?dayView():tab==="plan"?planView():tab==="ideas"?ideasView():statsView();
+  if(tab==="day"){const s=(S.days[P[cur].d]||{}).script;const el=document.getElementById("scriptTxt");if(el&&s)el.textContent=s}
+}
+document.addEventListener("focusout",()=>setTimeout(()=>{if(pendingRender)render()},50));
+
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(!b)return;tab=b.dataset.tab;try{LS?.setItem("kd_tab",tab)}catch(_){}render();window.scrollTo(0,0)});
+
+document.getElementById("app").addEventListener("click",async e=>{
+  const t=e.target;
+  if(t.closest("#prev")){cur=Math.max(0,cur-1);render();return}
+  if(t.closest("#next")){cur=Math.min(P.length-1,cur+1);render();return}
+  if(t.closest("#toToday")){cur=P.findIndex(p=>p.d===TODAY);render();return}
+  const go=t.closest("[data-go]");if(go){cur=Number(go.dataset.go);tab="day";render();window.scrollTo(0,0);return}
+  const stp=t.closest("[data-step]");
+  if(stp){const p=P[cur],i=stp.dataset.step,ch={...((S.days[p.d]||{}).checks||{})};ch[i]=!ch[i];saveDay(p.d,{checks:ch});render();return}
+  if(t.closest("#copy")){const s=(S.days[P[cur].d]||{}).script||"";try{await navigator.clipboard.writeText(s);msg("genMsg","Скопировано")}catch(_){msg("genMsg","Не получилось — выдели текст и скопируй вручную")}return}
+  if(t.closest("#editScript")){const box=document.getElementById("scriptBox");const s=(S.days[P[cur].d]||{}).script||"";
+    box.innerHTML='<textarea id="scriptEdit" style="min-height:220px;margin-top:10px"></textarea><div class="row" style="margin-top:8px"><button class="btn" id="saveScript">Сохранить сценарий</button></div>';
+    const ta=document.getElementById("scriptEdit");ta.value=s;ta.focus();return}
+  if(t.closest("#saveScript")){const v=document.getElementById("scriptEdit").value;pendingRender=false;await saveDay(P[cur].d,{script:v});document.activeElement?.blur();render();return}
+  if(t.closest("#gen")){generate();return}
+  if(t.closest("#ideaAdd")){const i=document.getElementById("ideaIn");const v=i.value.trim();if(!v)return;i.value="";i.blur();addIdea(v);return}
+  const del=t.closest("[data-del]");if(del){delIdea(del.dataset.del);return}
+});
+document.getElementById("app").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="ideaIn"){e.preventDefault();document.getElementById("ideaAdd").click()}});
+document.getElementById("app").addEventListener("change",e=>{
+  const id=e.target.id;const map={f_views:"views",f_msgs:"msgs",f_subs:"subs",f_deals:"deals",f_note:"note"};
+  if(!map[id])return;const v=id==="f_note"?e.target.value:(e.target.value===""?null:Number(e.target.value));
+  saveDay(P[cur].d,{[map[id]]:v});renderHeader();msg("resMsg","Сохранено");
+});
+function msg(id,t){const el=document.getElementById(id);if(el){el.textContent=t;setTimeout(()=>{if(el.textContent===t)el.textContent=""},2500)}}
+
+/* ---------- СЦЕНАРИЙ ЧЕРЕЗ CLAUDE ---------- */
+let genCtl=null;
+async function generate(){
+  if(!S.sample)return;
+  const p=P[cur];const btn=document.getElementById("gen");
+  genCtl?.abort();genCtl=new AbortController();
+  const fmtTask={
+    video:"Сценарий вертикального видео 25–40 секунд, Диана говорит в камеру. Дай: 1) КРЮЧОК (первые 2 секунды, дословно), 2) ТЕКСТ по секундам дословно, простым разговорным языком, 3) КАДРЫ — что показывать на каждом шаге, 4) ТЕКСТ НА ЭКРАНЕ, 5) ПОДПИСЬ к посту (3–5 предложений) с призывом, 6) 7 ХЕШТЕГОВ.",
+    review:"Сценарий ролика-отзыва 15–30 секунд из видео/фото клиента. Дай: КРЮЧОК, порядок кадров, текст на экране по шагам, ПОДПИСЬ к посту с призывом, 7 ХЕШТЕГОВ. Без выдуманных фактов о клиенте — оставь пропуски [ ] там, где нужны реальные данные.",
+    ai:"Сценарий ИИ-ролика маршрута круиза 30–45 секунд без лица Дианы. Правила: только места, куда турист сам доедет из порта и вернётся за стоянку (укажи примерное время в пути); каждая сцена уникальна; лайфхаки только реальные; цена подаётся как «внутренняя каюта — от $X» (оставь [X], реальную цену Диана впишет); концовка: цена → «Подробности — пишите сюда» → стрелка к @dianchik_cruises. Дай: ОЗВУЧКУ дословно (цены словами), СЦЕНЫ по порядку с описанием кадра для генерации, СУБТИТРЫ (цены и даты цифрами), ПОДПИСЬ, 7 ХЕШТЕГОВ.",
+    carousel:"Тексты для карусели Instagram из 8–10 слайдов. Для каждого слайда: заголовок (до 6 слов) и 1–2 строки текста. Потом ПОДПИСЬ к посту с призывом и 7 ХЕШТЕГОВ.",
+    youtube:"План длинного видео для YouTube на 10–20 минут. Дай: 3 варианта НАЗВАНИЯ с ключевым запросом, текст для ОБЛОЖКИ (до 4 слов), ТАЙМКОДЫ с тезисами для каждого блока, вступление первых 30 секунд дословно, концовку с призывом, ОПИСАНИЕ видео с 3 хештегами."
+  }[p.k];
+  const prompt=`Ты помогаешь Диане (24 года, Бишкек, турагент Univers Travel 5 лет, продаёт круизы и туры под ключ, строит команду из 212 человек, аккаунт @dianchik_cruises) писать контент для Instagram, TikTok и YouTube. Аудитория: жители Кыргызстана, многие ни разу не были в круизе.
+
+Тема: ${p.t}
+Крючок-заготовка: ${p.h||"-"}
+Тезисы: ${p.pts.join("; ")}
+Призыв в конце: ${p.c?CTA[p.c]:"-"}
+${p.n?"Важно: "+p.n:""}
+
+Задание: ${fmtTask}
+
+Правила: пиши по-русски, коротко и живо, без канцелярита. Не выдумывай точные цены, визовые правила и проценты — где нужна реальная цифра, ставь [ ] для Дианы. Не обещай доход. Без Markdown-таблиц и без символов # перед заголовками разделов: заголовки разделов пиши ЗАГЛАВНЫМИ буквами на отдельной строке.`;
+  btn.disabled=true;btn.textContent="Пишу…";
+  const box=document.getElementById("scriptBox");box.innerHTML='<div class="script" id="live">Claude думает…</div>';
+  const live=document.getElementById("live");
+  try{
+    const r=await S.sample(prompt,{signal:genCtl.signal,cache:false,onText:({text})=>{live.textContent=text}});
+    const txt=(r.text||live.textContent||"").trim();
+    await saveDay(p.d,{script:txt});render();msg("genMsg","Сценарий сохранён в этом дне");
+  }catch(err){
+    if(err?.code==="not_granted"){S.sample=null}
+    render();msg("genMsg",err?.code==="rate_limited"?"Слишком много запросов — попробуй через минуту":"Не удалось написать сценарий. Попробуй ещё раз.");
+  }
+}
+
+/* ---------- ЗАПУСК ---------- */
+lsLoad();render();
+(async()=>{
+  if(!window.claude?.use){renderHeader();return}
+  const [db,sample]=await Promise.all([window.claude.use("db").catch(()=>null),window.claude.use("sample").catch(()=>null)]);
+  S.sample=sample;
+  if(db){
+    S.db=db;
+    const timer=setTimeout(()=>render(),10000);
+    db.collection("days").onSnapshot(snap=>{clearTimeout(timer);const m={};snap.docs.forEach(d=>{m[d.id]=d.data()});
+      for(const k of Object.keys(S.days)){if(!m[k]&&S.days[k])m[k]=S.days[k]}
+      S.days=m;lsSave();render()},()=>{clearTimeout(timer);render()});
+    db.collection("ideas").onSnapshot(snap=>{S.ideas=snap.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+  }
+  render();
+})();
+</script>
+
+<script>
+/* ---------- 🔥 ФИШКИ ДИАНЫ: свои регулярные форматы + 📤 ОТЛОЖКА на недели вперёд ---------- */
+const KF_FISH=[
+ {id:"som",day:1,n:"«Сколько сомов стоит мечта»",tag:"#ДианаВезёт",why:"Люди считают деньги, а не мечты. Калькулятор на экране: «круиз $1200 = 330 сом в день × 4 месяца» + копилка компании +50%. Такие ролики сохраняют и пересылают — это главный сигнал для охватов.",how:"Экран телефона с калькулятором или крупные цифры → лицо: «а если копить с нами, компания добавит ещё 50%». В конце: «напиши МЕЧТА — посчитаю твою».",hook:"«Этот круиз стоит как 2 кофе в день. Считаю»"},
+ {id:"port",day:2,n:"«Угадай порт за 3 кадра»",tag:"#УгадайПорт",why:"Игра = комментарии. Люди пишут ответы, спорят, отмечают друзей — алгоритм видит обсуждение и разгоняет. Тот, кто угадал первым, получает лайфхак или скидку на консультацию.",how:"3 кадра по 2 секунды (без названий), таймер, вопрос «Где это?». Ответ — в следующем ролике или в закрепе через сутки (люди возвращаются).",hook:"«90% не угадают этот порт с трёх кадров»"},
+ {id:"lang",day:3,n:"«Языковой паспорт турагента»",tag:"#ЯзыковойПаспорт",why:"Такого нет ни у кого: турагент, которая учит 4 языка и каждую неделю показывает одну фразу путешественника на английском, турецком, китайском и корейском. Люди следят за прогрессом, как за сериалом, и сохраняют фразы перед поездкой.",how:"Одна ситуация (такси, отель, «сколько стоит?») → ты говоришь фразу на 4 языках, субтитры, в конце честно: «неделя 12, мой китайский пока такой». Берёшь фразы из своих приложений.",hook:"«Одна фраза, которая спасёт вас в 4 странах»"},
+ {id:"agent",day:4,n:"«Мой агент в …»",tag:"#МойАгентВ",why:"У тебя команда в Дубае, Турции, Корее, Грузии, Италии — это готовые съёмки из разных стран бесплатно. Зритель видит живых людей, которые зарабатывают в туризме, и это одновременно контент про путешествия и про команду.",how:"Агент снимает на телефон 5 коротких клипов своего дня: город, еда, клиенты. Ты делаешь склейку и задаёшь 3 вопроса. Агента отмечаешь — он репостит своим, и ты получаешь новую аудиторию.",hook:"«Как живёт турагент в Дубае, который начал с нуля»"},
+ {id:"brow",day:5,n:"«Брови и билеты»",tag:"#БровиИБилеты",why:"Уникальная связка: ты и мастер салона, и турагент. Пока делаешь брови, клиентка рассказывает о мечте, а ты собираешь ей маршрут. В конце показываешь «до/после» бровей и цену поездки. Такого формата нет ни у кого — его будут узнавать.",how:"Только с согласия клиентки (лицо можно не показывать). 3 кадра процедуры → её мечта → твой экран с подбором → результат + цена «от».",hook:"«Пока делала ей брови, собрала ей отпуск»"},
+ {id:"dream",day:6,n:"«Карта мечты подписчика»",tag:"#КартаМечты",why:"Пользовательский контент: подписчики сами присылают мечту и бюджет, а ты собираешь реальный маршрут. Человек, которого ты разобрала, отмечает тебя и делится — так бесплатно приходят новые подписчики.",how:"В сторис стикер «Напиши мечту и бюджет». Выбираешь одну, делаешь ролик «бюджет 1000$ — вот что реально» с картой и ценой. Автора отмечаешь.",hook:"«Мне написали: 800$ и хочу море. Смотрите, что я нашла»"},
+ {id:"fear",day:0,n:"«Страх на разбор»",tag:"#СтрахНаРазбор",why:"Страхи держат людей дома: укачивание, отказ в визе, «не знаю английский», «опоздаю на лайнер». Честный разбор одного страха в неделю превращает зрителей в клиентов и показывает тебя экспертом.",how:"Читаешь реальный вопрос (без имени) → 3 факта → твоя история или история клиента → «вот как я это решаю». Можно с юмором.",hook:"«Мне отказали в визе. Что делать — по шагам»"},
+ {id:"map",day:null,n:"«Бишкек → мир за 60 секунд»",tag:"#ИзБишкека",why:"Фирменный шаблон с одной заставкой и одним звуком: линия маршрута летит по карте из Бишкека. Повторяющийся узнаваемый стиль — люди начинают узнавать тебя с первой секунды.",how:"Раз в 2 недели, лучше по пятницам вместо «Бровей». Карта → 4 точки маршрута по 10 сек → цена «от» → «пишите сюда». Можно сделать через ИИ-ролики, как маршруты.",hook:"«Из Бишкека до Сингапура и 3 стран на лайнере»"},
+ {id:"twin",day:null,n:"«Диана в 10 странах сразу» (ИИ-двойник)",tag:"#ДианаИИ",why:"Твой ИИ-двойник показывает туры там, где ты ещё не была. Честно помечаешь «создано ИИ» — это само по себе цепляет и вызывает вопросы «как ты это сделала?», а значит комментарии и охваты.",how:"Раз в месяц: двойник в 5–10 локациях, короткие кадры, твой голос. Хорошо зайдёт под Новый год и для раннего бронирования.",hook:"«Я не была в этих странах. Но я уже там»"},
+ {id:"first",day:null,n:"«Первый раз за границей»",tag:"#ПервыйРаз",why:"Эмоциональные истории клиентов (родители, бабушки, молодые пары), которые впервые выехали за границу. Пересылают родственникам — самый тёплый контент.",how:"Клиент снимает 10–15 сек реакции на лайнере или в аэропорту. Ты добавляешь историю: «месяц назад она боялась». С разрешения клиента.",hook:"«Ей 63, и это её первый самолёт»"}
+];
+const KF_WD=["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
+const KF_DAILY=[["📱","Сторис 3–5 шт: утро/работа/вопрос-опрос","каждый день, днём — до 15:00"],["✈️","Маршрут дня в Telegram","каждый день к 18:00"],["📤","Публикация во все соцсети: Instagram, Facebook, YouTube, TikTok","каждый день в 19:00 (лучше через отложку)"],["🎥","Снимать по ходу дня 3–5 коротких клипов в «банк»","каждый день, 10 мин"]];
+const KF_PLAT=[["ig","Instagram"],["fb","Facebook"],["yt","YouTube"],["tt","TikTok"],["tg","Telegram"]];
+const KF_QST=["💡 идея","🎥 снято","✂️ смонтировано","⏰ в отложке","✅ вышло"];
+const KQ={items:[]};try{const x=JSON.parse(localStorage.getItem("kd-queue")||"null");if(x&&Array.isArray(x.items))KQ.items=x.items}catch(_){}
+let qT=0,qBound=false;
+function qSave(){try{localStorage.setItem("kd-queue",JSON.stringify(KQ))}catch(_){}if(S.db){clearTimeout(qT);qT=setTimeout(()=>{try{S.db.doc("queue/main").set({items:KQ.items,ts:Date.now()})}catch(_){}},800)}}
+(function qBind(){if(qBound)return;if(!S.db){setTimeout(qBind,1500);return}qBound=true;
+  try{S.db.doc("queue/main").onSnapshot(s=>{const d=s&&s.exists?s.data():null;if(d&&Array.isArray(d.items)&&(d.ts||0)>=(KQ.ts||0)){KQ.items=d.items;KQ.ts=d.ts;try{localStorage.setItem("kd-queue",JSON.stringify(KQ))}catch(_){}if(tab==="queue")render()}})}catch(_){}})();
+const kfIso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function fishView(){
+  const wd=new Date().getDay(),today=KF_FISH.find(f=>f.day===wd);
+  let h=`<section class="card"><div class="cardhead"><h2>🔥 Мои фирменные рубрики</h2></div><p class="muted" style="margin-top:6px">Это твои регулярные форматы — их нет у других турагентов, поэтому тебя будут узнавать и отмечать. Каждая рубрика в свой день недели, одна и та же заставка, звук и хештег. Через 4–6 недель люди начинают ждать рубрику.</p>
+  ${today?`<div class="banner" style="margin-top:10px;color:var(--ink)"><b>Сегодня (${KF_WD[wd]}):</b> ${esc(today.n)} — ${esc(today.hook)}</div>`:""}</section>
+  <section class="card"><div class="cardhead"><h2>🗓 Неделя рубрик</h2></div><ul class="pts" style="margin-top:8px">${[1,2,3,4,5,6,0].map(d=>{const f=KF_FISH.find(x=>x.day===d);return `<li><b>${KF_WD[d]}</b> — ${f?esc(f.n):""}${d===6?" · <b>ДЕНЬ КОНТЕНТА</b>: снимаешь и монтируешь на 1–2 недели вперёд":""}${d===0?" · встреча команды":""}</li>`}).join("")}
+  <li><b>Раз в 2 недели</b> — «Бишкек → мир за 60 секунд»; <b>раз в месяц</b> — ИИ-двойник и «Первый раз за границей»</li></ul></section>
+  <section class="card"><div class="cardhead"><h2>☀ Каждый день</h2></div><ul class="pts" style="margin-top:8px">${KF_DAILY.map(x=>`<li>${x[0]} <b>${esc(x[1])}</b> — ${esc(x[2])}</li>`).join("")}</ul><p class="muted" style="margin-top:8px">Эти пункты стоят в «Легенде» в плане каждого дня, а напоминания можно поставить в календарь телефона (Легенда → «Сегодня» → 🔔).</p></section>`;
+  KF_FISH.forEach(f=>{h+=`<section class="card"><details${today&&today.id===f.id?" open":""}><summary>${f.day!==null?KF_WD[f.day]+" · ":""}${esc(f.n)} <span class="muted">${esc(f.tag)}</span></summary>
+    <p style="margin:8px 0 4px"><b>Крючок:</b> ${esc(f.hook)}</p><p style="margin:4px 0"><b>Почему залетит:</b> ${esc(f.why)}</p><p style="margin:4px 0"><b>Как снять:</b> ${esc(f.how)}</p>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" data-fq="${f.id}">＋ В отложку</button>${S.sample?`<button class="btn ghost" data-fai="${f.id}">✨ Придумай выпуск</button>`:""}</div><div class="muted" id="fai_${f.id}" style="white-space:pre-wrap;margin-top:6px"></div></details></section>`});
+  h+=`<section class="card"><div class="cardhead"><h2>Как не переживать каждый день</h2></div><ul class="pts" style="margin-top:8px">
+   <li>В субботу снимаешь и монтируешь 5–7 роликов: по одному на каждую рубрику следующей недели.</li>
+   <li><b>Instagram + Facebook</b>: Meta Business Suite → «Запланировать» → выбрать дату и время (до 75 дней вперёд).</li>
+   <li><b>YouTube</b>: YouTube Studio → загрузить → «Запланировать».</li>
+   <li><b>TikTok</b>: tiktok.com в браузере → Загрузить → «Запланировать» (до 10 дней вперёд).</li>
+   <li><b>Telegram</b>: напиши пост → удерживай кнопку отправки → «Отправить позже».</li>
+   <li>Каждую поставленную публикацию отмечай во вкладке «📤 Отложка» — видно, на сколько дней вперёд ты закрыта.</li></ul></section>`;
+  return h;}
+function queueView(){
+  const its=KQ.items.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  const fut=its.filter(x=>x.date>=TODAY&&x.st>=3),last=fut.length?fut[fut.length-1].date:null;
+  const daysAhead=last?Math.round((new Date(last)-new Date(TODAY))/864e5):0;
+  let h=`<section class="card"><div class="cardhead"><h2>📤 Отложка</h2></div><p class="muted" style="margin-top:6px">Публикации наперёд. Цель — всегда быть закрытой минимум на 7 дней вперёд.</p>
+   <div class="banner" style="margin-top:10px;color:var(--ink)">${last?`В отложке до <b>${esc(last)}</b> — ты закрыта на <b>${daysAhead} дн.</b> вперёд`:"Пока ничего не стоит в отложке. Суббота — день контента: поставь ролики на неделю."}</div>
+   <div style="display:grid;gap:8px;margin-top:10px"><input type="text" id="qT" placeholder="Что публикуем (например: Угадай порт — Санторини)"><div class="row"><input type="date" id="qD" value="${TODAY}" style="flex:1"><select id="qR" style="flex:1">${KF_FISH.map(f=>`<option value="${f.id}">${esc(f.n)}</option>`).join("")}<option value="">другое</option></select></div>
+   <div class="row">${KF_PLAT.map(([k,n])=>`<label style="display:flex;gap:4px;align-items:center;font-size:13px"><input type="checkbox" class="qP" value="${k}" ${k!=="tg"?"checked":""}>${n}</label>`).join("")}</div>
+   <button class="btn" id="qAdd">＋ Добавить публикацию</button>
+   <button class="btn ghost" id="qWeek">Заполнить следующую неделю рубриками</button></div></section>`;
+  let wk="";its.filter(x=>x.date>=kfIso(new Date(Date.now()-7*864e5))).forEach(x=>{const d=new Date(x.date+"T12:00");const w=KF_WD[d.getDay()]+" "+x.date.slice(8,10)+"."+x.date.slice(5,7);
+    h+=`<section class="card" style="padding:12px"><div class="row" style="justify-content:space-between"><b>${esc(w)}</b><button class="btn ghost" data-qs="${x.id}" style="padding:7px 10px">${KF_QST[x.st||0]}</button></div>
+     <div style="margin:6px 0">${esc(x.t)}</div><div class="muted">${(x.pl||[]).map(k=>(KF_PLAT.find(p=>p[0]===k)||[k,k])[1]).join(" · ")}</div>
+     <div class="row" style="margin-top:6px"><button class="x" data-qx="${x.id}" aria-label="Удалить">✕ удалить</button></div></section>`});
+  return h;}
+const _rv=render;
+render=function(){if(tab==="fish"||tab==="queue"){const ae=document.activeElement;if(ae&&["INPUT","TEXTAREA","SELECT"].includes(ae.tagName)&&document.getElementById("app").contains(ae)){pendingRender=true;return}pendingRender=false;renderHeader();document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",String(b.dataset.tab===tab)));document.getElementById("app").innerHTML=tab==="fish"?fishView():queueView();return}_rv()};
+document.getElementById("app").addEventListener("click",async e=>{const t=e.target;
+  const fq=t.closest("[data-fq]");if(fq){const f=KF_FISH.find(x=>x.id===fq.dataset.fq);let d=new Date();for(let i=0;i<8;i++){if(f.day===null||d.getDay()===f.day)break;d=new Date(d.getTime()+864e5)}KQ.items.push({id:"q"+Date.now(),date:kfIso(d),t:f.n,r:f.id,pl:["ig","fb","yt","tt"],st:0});qSave();fq.textContent="Добавлено ✓ ("+kfIso(d)+")";return}
+  const fa=t.closest("[data-fai]");if(fa&&S.sample){const f=KF_FISH.find(x=>x.id===fa.dataset.fai),out=document.getElementById("fai_"+f.id);out.textContent="✨ придумываю…";
+    try{const r=await S.sample.json(`Ты креативный продюсер. Диана — турагент из Бишкека (круизы, туры, визы), команда агентов в Дубае, Турции, Корее, Грузии, Италии; ещё мастер бровей; учит английский, турецкий, китайский, корейский. Её фирменная рубрика: ${f.n}. Суть: ${f.why} Как снимать: ${f.how}
+Придумай 1 конкретный выпуск на ближайшую неделю (декабрь–январь: Новый год, зимние поездки, раннее бронирование на весну). Без выдуманных цен — пиши «цена от $X — подставь из системы». Ответ строго JSON: {"title":"название выпуска","hook":"крючок первые 2 секунды","shots":["кадр 1","кадр 2","кадр 3","кадр 4"],"text":"подпись к посту, 2–3 предложения + призыв","cta":"призыв в конце","stories":["сторис 1","сторис 2","сторис 3"]}`);
+      out.textContent=`🎬 ${r.title}\nКрючок: ${r.hook}\nКадры:\n${(r.shots||[]).map((x,i)=>(i+1)+". "+x).join("\n")}\nПодпись: ${r.text}\nПризыв: ${r.cta}\nСторис: ${(r.stories||[]).join(" · ")}`;}catch(_){out.textContent="Не получилось — попробуй ещё раз через минуту."}return}
+  if(t.closest("#qAdd")){const tt=document.getElementById("qT").value.trim(),d=document.getElementById("qD").value,r=document.getElementById("qR").value;const pl=[...document.querySelectorAll(".qP:checked")].map(x=>x.value);
+    const title=tt||(KF_FISH.find(f=>f.id===r)||{}).n||"";if(!title||!d)return;KQ.items.push({id:"q"+Date.now(),date:d,t:title,r,pl,st:0});qSave();document.activeElement?.blur();render();return}
+  if(t.closest("#qWeek")){let d=new Date();d=new Date(d.getTime()+((8-d.getDay())%7||7)*864e5);for(let i=0;i<7;i++){const x=new Date(d.getTime()+i*864e5),f=KF_FISH.find(y=>y.day===x.getDay());if(f&&!KQ.items.some(q=>q.date===kfIso(x)&&q.r===f.id))KQ.items.push({id:"q"+Date.now()+i,date:kfIso(x),t:f.n,r:f.id,pl:["ig","fb","yt","tt"],st:0})}qSave();render();return}
+  const qs=t.closest("[data-qs]");if(qs){const x=KQ.items.find(y=>y.id===qs.dataset.qs);if(x){x.st=((x.st||0)+1)%KF_QST.length;qSave();render()}return}
+  const qx=t.closest("[data-qx]");if(qx){if(!qx.dataset.s){qx.dataset.s=1;qx.textContent="точно удалить?";return}KQ.items=KQ.items.filter(y=>y.id!==qx.dataset.qx);qSave();render();return}
+});
+</script>
+</body></html>

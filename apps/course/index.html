@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<script src="../../shim.js" data-app="course"></script><title>Загрузка</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px system-ui;color:#5b6477;padding:24px;text-align:center}</style></head>
+<body><p id="m">Загрузка…</p><script>
+{const m=document.getElementById('m');
+FBX.ready.then(x=>{if(!x){m.textContent='Нет связи с облаком. Подключись к интернету один раз — дальше раздел будет открываться и без него.';return}
+ return FBX.user().then(u=>{if(!u){m.textContent='Этот раздел личный: войди в аккаунт в настройках (⚙).';return}
+  const r=x.F.doc(x.db,'users',u.uid,'vault','course');
+  return x.F.getDoc(r).catch(()=>x.F.getDocFromCache(r)).then(s=>{const d=s.exists()?s.data():null;if(!d||!d.h){m.textContent='Раздел ещё не загружен в облако.';return}
+   document.open();document.write(d.h);document.close();});
+ });
+}).catch(e=>{m.textContent='Не открылось: '+e.message});}
+</script></body></html>
