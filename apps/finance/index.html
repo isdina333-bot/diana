@@ -112,6 +112,7 @@ h2:first-child{margin-top:4px}
 .tdr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tdr button{border:0;border-radius:14px;padding:10px;text-align:left;display:grid;gap:2px;font:inherit}
 .tdr small{font-size:12.5px;opacity:.85}.tdr b{font-size:20px}
+.tdp{display:flex;justify-content:space-between;align-items:center;margin-top:8px;background:#eef3ff;color:#1d3a8a;border-radius:14px;padding:9px 12px;font-size:14px}.tdp b{font-size:19px}.tdp.neg{background:#fde4de;color:#8a2a17}
 .tdi{background:#dcf5e6;color:#1d5a2c}.tdo{background:#fde4de;color:#8a2a17}
 .mrep{font-size:12.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;opacity:.8;margin:2px 2px 6px}
 .row .acts{display:flex;gap:4px;margin-left:2px;flex:none}
@@ -243,13 +244,14 @@ function head(){
   const bk=Object.keys(bal);
   const balTxt=bk.length?bk.map(c=>(bal[c]<0?'−':'')+fmt(Math.abs(bal[c]),c)).join(' · '):'0 '+ls.get('fd-cur','сом');
   const td=selDay&&selDay.startsWith(ym())?selDay:today(),isT=td===today(),tin={},tout={};Object.values(S.ops).filter(o=>o.date===td&&!o.init&&o.cat!=='Копилка'&&o.cat!=='Долг').forEach(o=>{if(o.type==='in')add(tin,o.cur,o.sum);else add(tout,o.cur,o.sum)});
-  const [ty,tm,tdd]=td.split('-');
-  $('#head').innerHTML=`<div class="tday"><div class="tdh">${isT?'Сегодня, ':''}${+tdd} ${esc(MG[+tm-1])}${isT?'':' <button type="button" class="tdx" data-cal="">к сегодня ✕</button>'}</div><div class="tdr"><button type="button" class="tdi" data-add="in" data-date="${td}"><small>Заработала ${isT?'сегодня':+tdd+'-го'}</small><b>${Object.keys(tin).length?'+'+esc(multi(tin)):'0'}</b></button><button type="button" class="tdo" data-add="out" data-date="${td}"><small>Потратила ${isT?'сегодня':+tdd+'-го'}</small><b>${Object.keys(tout).length?'−'+esc(multi(tout)):'0'}</b></button></div></div>
+  const [ty,tm,tdd]=td.split('-');const dDay={};Object.values(S.ops).forEach(o=>{if(o.date===td&&o.cat==='Долг'&&o.type==='in')add(dDay,o.cur,o.sum)});
+  const tpl=Math.round((inCur(tin,'сом')-inCur(tout,'сом'))*100)/100,dW=isT?'сегодня':+tdd+'-го';
+  $('#head').innerHTML=`<div class="tday"><div class="tdh">${isT?'Сегодня, ':''}${+tdd} ${esc(MG[+tm-1])}${isT?'':' <button type="button" class="tdx" data-cal="">к сегодня ✕</button>'}</div><div class="tdr"><button type="button" class="tdi" data-add="in" data-date="${td}"><small>Заработала ${isT?'сегодня':+tdd+'-го'}</small><b>${Object.keys(tin).length?'+'+esc(multi(tin)):'0'}</b></button><button type="button" class="tdo" data-add="out" data-date="${td}"><small>Потратила ${isT?'сегодня':+tdd+'-го'}</small><b>${Object.keys(tout).length?'−'+esc(multi(tout)):'0'}</b></button></div><div class="tdp ${tpl<0?'neg':''}"><span>${tpl<0?'В минусе':'В плюсе'} ${dW}</span><b>${tpl<0?'−':tpl>0?'+':''}${esc(fmt(Math.abs(tpl),'сом'))}</b></div></div>
   <div class="mrep">Отчёт за ${esc(MN[M].toLowerCase())}</div>
   <div class="big"><small>Итого у меня сейчас</small><div class="num">${allS<0?'−':''}${esc(fmt(Math.abs(allS),'сом'))}</div><small>свободные ${handS<0?'−':''}${esc(fmt(Math.abs(handS),'сом'))} · в копилках ${esc(fmt(boxS,'сом'))}</small></div>
   <div class="trio"><button type="button" data-add="in" aria-label="Добавить доход"><i>＋</i><small>Заработала</small><b>${esc(multi(inc))}</b></button><button type="button" data-add="out" aria-label="Добавить расход"><i>＋</i><small>Потратила</small><b>${esc(multi(out))}</b></button></div>
   <div class="plus ${plS<0?'neg':''}"><span>${plS<0?'В минусе':'В плюсе'} за ${esc(MN[M].toLowerCase())}</span><b>${plS<0?'−':'+'}${esc(fmt(Math.abs(plS),'сом'))}</b></div>
-  <div class="trio dbt"><button type="button" data-dbin="1"><i>＋</i><small>Мне вернули долг</small><b>${Object.keys(dIn).length?'+'+esc(multi(dIn)):'0'}</b></button><button type="button" data-dbl="1"><i>›</i><small>Я должна</small><b>${esc(debtTotTxt())}</b></button></div>${Object.keys(sav).some(c=>sav[c])?`<div class="savl" data-t2="save">Отложила в копилки: <b>${esc(multi(sav))}</b> ›</div>`:''}`;
+  <div class="trio dbt"><button type="button" data-dbin="1" data-date="${td}"><i>＋</i><small>Вернули долг ${dW}</small><b>${Object.keys(dDay).length?'+'+esc(multi(dDay)):'0'}</b></button><button type="button" data-dbl="1"><i>›</i><small>Я должна</small><b>${esc(debtTotTxt())}</b></button></div>${Object.keys(sav).some(c=>sav[c])?`<div class="savl" data-t2="save">Отложила в копилки: <b>${esc(multi(sav))}</b> ›</div>`:''}`;
 }
 
 /* ---------- вкладка Деньги ---------- */
@@ -628,10 +630,10 @@ const dbList=()=>Object.values(S.plans).filter(p=>p.kind==='debt');
 function dbPaid(id){const r={};Object.values(S.ops).forEach(o=>{if(o.cat==='Долг'&&o.debt===id&&o.type!=='in')add(r,o.cur,o.sum)});return r}
 function dbLeft(p){return Math.max(0,Math.round(((p.sum||0)-inCur(dbPaid(p.id),p.cur))*100)/100)}
 function debtTotTxt(){const t={};dbList().forEach(p=>{const l=dbLeft(p);if(l)add(t,p.cur,l)});return Object.keys(t).length?multi(t):'0'}
-function dbIn(o){const ed=!!o;o=o||{};card.innerHTML=`<h2>🤝 ${ed?'Изменить':'Мне вернули долг'}</h2>
+function dbIn(o,dt){const ed=!!o;o=o||{};card.innerHTML=`<h2>🤝 ${ed?'Изменить':'Мне вернули долг'}</h2>
   <label class="f" for="fsum">Сумма</label><div class="pair"><input class="in amt" id="fsum" inputmode="decimal" placeholder="0" value="${ed?esc(String(o.sum)):''}">${curSel(o.cur||ls.get('fd-cur','сом'))}</div>
   <label class="f" for="fwho">Кто вернул</label><input class="in" id="fwho" maxlength="60" placeholder="Например: Айгуль" value="${esc(o.who||'')}">
-  <label class="f" for="fdt">Дата</label><input class="in" id="fdt" type="date" value="${esc(o.date||today())}">
+  <label class="f" for="fdt">Дата</label><input class="in" id="fdt" type="date" value="${esc(o.date||dt||today())}">
   <p class="note">Это не доход: в «Заработала» не попадёт, но прибавится к свободным деньгам.</p>
   <div class="btns"><button class="b1" id="ok">Сохранить</button><button class="b2" id="cn">Отмена</button>${ed?'<button class="b3" id="dl">Удалить</button>':''}</div><p class="note" id="err"></p>`;sheet.classList.add('on');setTimeout(()=>card.querySelector('#fsum').focus(),80);
   card.querySelector('#cn').onclick=close;
@@ -674,7 +676,7 @@ function dbPay(p,o){const ed=!!o;o=o||{};const l=dbLeft(p);card.innerHTML=`<h2>�
   card.querySelector('#ok').onclick=()=>{const v=num(card.querySelector('#fsum').value);if(!(v>0)){card.querySelector('#err').textContent='Напиши сумму';return}
     save('ops',{...o,type:'out',cat:'Долг',debt:p.id,who:p.name,sum:v,cur:card.querySelector('#fcur').value,note:'Отдала долг: '+p.name,date:card.querySelector('#fdt').value||today(),ts:o.ts||Date.now()});
     if(S.plans[p.id])dbOpen();else close();}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dbin],[data-dbl]');if(!b)return;if(!store){status('Ещё подключаюсь…');return}b.dataset.dbin?dbIn():dbOpen()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dbin],[data-dbl]');if(!b)return;if(!store){status('Ещё подключаюсь…');return}b.dataset.dbin?dbIn(null,b.dataset.date):dbOpen()});
 function svOpen(p){const sv=pigSaved(p.id),ops=pigOps(p.id);
   card.innerHTML=`<h2>${pigEmo(p.name)} ${esc(p.name)}</h2><p class="note">Накоплено ${esc(multi(sv)||'0')}${p.sum?' из '+esc(fmt(p.sum,p.cur)):''}${p.due?' · срок '+esc(dTxt(p.due)):''}</p>
   <div class="btns"><button class="b1" id="sin">＋ Пополнить</button><button class="b2" id="sout">− Сняла</button></div>
