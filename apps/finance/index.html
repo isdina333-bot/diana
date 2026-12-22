@@ -237,13 +237,13 @@ function monthOps(){return Object.values(S.ops).filter(o=>!o.init&&o.date&&o.dat
 function head(){
   $('#mname').textContent=MN[M]+' '+Y;
   const ops=monthOps(),inc={},out={},bal={};
-  const sav={};const dIn={};ops.forEach(o=>{if(o.cat==='Долг'){if(o.type==='in')add(dIn,o.cur,o.sum);add(bal,o.cur,o.type==='in'?o.sum:-o.sum)}else if(o.cat==='Копилка'){add(sav,o.cur,o.type==='in'?-o.sum:o.sum);add(bal,o.cur,o.type==='in'?o.sum:-o.sum)}else if(o.type==='in'){add(inc,o.cur,o.sum);add(bal,o.cur,o.sum)}else{add(out,o.cur,o.sum);add(bal,o.cur,-o.sum)}});
+  const sav={};const dIn={};ops.forEach(o=>{if(o.cat==='Долг'){if(o.type==='in'){add(dIn,o.cur,o.sum);add(inc,o.cur,o.sum)}add(bal,o.cur,o.type==='in'?o.sum:-o.sum)}else if(o.cat==='Копилка'){add(sav,o.cur,o.type==='in'?-o.sum:o.sum);add(bal,o.cur,o.type==='in'?o.sum:-o.sum)}else if(o.type==='in'){add(inc,o.cur,o.sum);add(bal,o.cur,o.sum)}else{add(out,o.cur,o.sum);add(bal,o.cur,-o.sum)}});
   const pl={};Object.keys(inc).forEach(c=>add(pl,c,inc[c]));Object.keys(out).forEach(c=>add(pl,c,-out[c]));
   const plS=Math.round(inCur(pl,'сом')),hand={},box={};Object.values(S.ops).forEach(o=>{if(o.cat==='Копилка'){add(box,o.cur,o.type==='in'?-o.sum:o.sum);if(!o.init)add(hand,o.cur,o.type==='in'?o.sum:-o.sum)}else add(hand,o.cur,o.type==='in'?o.sum:-o.sum)});
   const handS=Math.round(inCur(hand,'сом')),boxS=Math.round(inCur(box,'сом')),allS=handS+boxS;
   const bk=Object.keys(bal);
   const balTxt=bk.length?bk.map(c=>(bal[c]<0?'−':'')+fmt(Math.abs(bal[c]),c)).join(' · '):'0 '+ls.get('fd-cur','сом');
-  const td=selDay&&selDay.startsWith(ym())?selDay:today(),isT=td===today(),tin={},tout={};Object.values(S.ops).filter(o=>o.date===td&&!o.init&&o.cat!=='Копилка'&&o.cat!=='Долг').forEach(o=>{if(o.type==='in')add(tin,o.cur,o.sum);else add(tout,o.cur,o.sum)});
+  const td=selDay&&selDay.startsWith(ym())?selDay:today(),isT=td===today(),tin={},tout={};Object.values(S.ops).filter(o=>o.date===td&&!o.init&&o.cat!=='Копилка'&&!(o.cat==='Долг'&&o.type!=='in')).forEach(o=>{if(o.type==='in')add(tin,o.cur,o.sum);else add(tout,o.cur,o.sum)});
   const [ty,tm,tdd]=td.split('-');const dDay={};Object.values(S.ops).forEach(o=>{if(o.date===td&&o.cat==='Долг'&&o.type==='in')add(dDay,o.cur,o.sum)});
   const tpl=Math.round((inCur(tin,'сом')-inCur(tout,'сом'))*100)/100,dW=isT?'сегодня':+tdd+'-го';
   $('#head').innerHTML=`<div class="tday"><div class="tdh">${isT?'Сегодня, ':''}${+tdd} ${esc(MG[+tm-1])}${isT?'':' <button type="button" class="tdx" data-cal="">к сегодня ✕</button>'}</div><div class="tdr"><button type="button" class="tdi" data-add="in" data-date="${td}"><small>Заработала ${isT?'сегодня':+tdd+'-го'}</small><b>${Object.keys(tin).length?'+'+esc(multi(tin)):'0'}</b></button><button type="button" class="tdo" data-add="out" data-date="${td}"><small>Потратила ${isT?'сегодня':+tdd+'-го'}</small><b>${Object.keys(tout).length?'−'+esc(multi(tout)):'0'}</b></button></div><div class="tdp ${tpl<0?'neg':''}"><span>${tpl<0?'В минусе':'В плюсе'} ${dW}</span><b>${tpl<0?'−':tpl>0?'+':''}${esc(fmt(Math.abs(tpl),'сом'))}</b></div></div>
@@ -330,7 +330,7 @@ function plans(){
 
 /* ---------- вкладка Отчёт ---------- */
 function rep(){
-  const ops=Object.values(S.ops).filter(o=>o.date&&o.date.startsWith(Y+'-')&&!o.init&&o.cat!=='Копилка'&&o.cat!=='Долг');
+  const ops=Object.values(S.ops).filter(o=>o.date&&o.date.startsWith(Y+'-')&&!o.init&&o.cat!=='Копилка'&&!(o.cat==='Долг'&&o.type!=='in'));
   const used=[...new Set(Object.values(S.ops).map(o=>o.cur))];
   if(!rc||!used.includes(rc))rc=used.includes(ls.get('fd-cur','сом'))?ls.get('fd-cur','сом'):(used[0]||'сом');
   const mi=Array(12).fill(0),mo=Array(12).fill(0),cats={};
@@ -557,7 +557,7 @@ function svStat(p){const sv=gHave(p),have=inCur(sv,p.cur),left=Math.max(0,(p.sum
 function savings(){const G=Object.values(S.plans).filter(p=>p.kind==='goal').sort((a,b)=>(a.done?1:0)-(b.done?1:0)||cv(a.sum||0,a.cur,'сом')-cv(b.sum||0,b.cur,'сом')||(a.ts||0)-(b.ts||0));
   const rate=svRate(),tot={};G.forEach(p=>{const sv=pigSaved(p.id);Object.keys(sv).forEach(c=>add(tot,c,sv[c]))});
   const totS=inCur(tot,'сом');
-  const inc={};Object.values(S.ops).filter(o=>o.type==='in'&&o.cat!=='Копилка'&&o.cat!=='Долг'&&!o.init&&o.date&&o.date.startsWith(curM())).forEach(o=>add(inc,o.cur,o.sum));
+  const inc={};Object.values(S.ops).filter(o=>o.type==='in'&&o.cat!=='Копилка'&&!o.init&&o.date&&o.date.startsWith(curM())).forEach(o=>add(inc,o.cur,o.sum));
   let needS=0;const need={};G.filter(p=>!p.done&&p.sum).forEach(p=>{const st=svStat(p);if(st.perM){add(need,p.cur,Math.ceil(st.perM));needS+=cv(st.perM,p.cur,'сом')}});
   const ni=inCur(inc,'сом');
   let h=`<div class="svtot"><span class="svgem">💎</span><small>Все мои копилки</small><div class="num">${esc(fmt(Math.round(totS),'сом'))}</div><small>${Object.keys(tot).length>1||tot['$']?esc(multi(tot))+' · ':''}${G.length} ${G.length===1?'копилка':G.length<5?'копилки':'копилок'}</small></div>${G.length>1?'<button type="button" class="svadd" data-svsplit="1" style="margin:0 0 12px;width:100%">⇄ Разложить одну сумму по копилкам</button>':''}`;
@@ -634,7 +634,7 @@ function dbIn(o,dt){const ed=!!o;o=o||{};card.innerHTML=`<h2>🤝 ${ed?'Изме
   <label class="f" for="fsum">Сумма</label><div class="pair"><input class="in amt" id="fsum" inputmode="decimal" placeholder="0" value="${ed?esc(String(o.sum)):''}">${curSel(o.cur||ls.get('fd-cur','сом'))}</div>
   <label class="f" for="fwho">Кто вернул</label><input class="in" id="fwho" maxlength="60" placeholder="Например: Айгуль" value="${esc(o.who||'')}">
   <label class="f" for="fdt">Дата</label><input class="in" id="fdt" type="date" value="${esc(o.date||dt||today())}">
-  <p class="note">Это не доход: в «Заработала» не попадёт, но прибавится к свободным деньгам.</p>
+  <p class="note">Пойдёт в доход этого дня: в «Заработала» и «В плюсе».</p>
   <div class="btns"><button class="b1" id="ok">Сохранить</button><button class="b2" id="cn">Отмена</button>${ed?'<button class="b3" id="dl">Удалить</button>':''}</div><p class="note" id="err"></p>`;sheet.classList.add('on');setTimeout(()=>card.querySelector('#fsum').focus(),80);
   card.querySelector('#cn').onclick=close;
   if(ed)card.querySelector('#dl').onclick=()=>{const b=card.querySelector('#dl');if(b.dataset.c){remove('ops',o.id);close()}else{b.dataset.c=1;b.textContent='Точно удалить?'}};
