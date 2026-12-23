@@ -146,5 +146,11 @@ window.claude={use:function(name){
   return dbP;
 },
 /* данные другого приложения (только чтение/запись своего аккаунта) */
-dbFor:function(app){return FBX.ready.then(function(x){if(!x)return null;return FBX.user().then(function(u){return u?mkdb(x,u.uid,app):null})})}};
+dbFor:function(app){return FBX.ready.then(function(x){if(!x)return null;return FBX.user().then(function(u){return u?mkdb(x,u.uid,app):null})})},
+/* «Мои финансы»: users/{uid}/ops и plans — живое чтение и запись операций */
+fin:(function(){var ctx=function(){return FBX.ready.then(function(x){if(!x)return null;return FBX.user().then(function(u){return u?{x:x,u:u}:null})})};
+ var col=function(c,x,u){return x.F.collection(x.db,"users",u.uid,c)};
+ return{watch:function(cb){return ctx().then(function(c){if(!c)return false;["ops","plans"].forEach(function(n){c.x.F.onSnapshot(col(n,c.x,c.u),function(sn){var m={};sn.docs.forEach(function(d){var o=JSON.parse(JSON.stringify(d.data()));o.id=d.id;m[d.id]=o});cb(n,m)},function(){})});return true})},
+  put:function(o){return ctx().then(function(c){if(!c)throw new Error("нет входа");var P=c.x.P||function(v){return v};return c.x.F.setDoc(c.x.F.doc(col("ops",c.x,c.u),o.id),P(o))})},
+  del:function(id){return ctx().then(function(c){if(!c)throw new Error("нет входа");return c.x.F.deleteDoc(c.x.F.doc(col("ops",c.x,c.u),id))})}}})()};
 })();
