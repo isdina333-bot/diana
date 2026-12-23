@@ -82,6 +82,8 @@ h2:first-child{margin-top:4px}
 .svb i{transition:width .8s ease}
 .trio.dbt{margin-top:8px}.trio.dbt button{background:rgba(255,255,255,.1);border:1.5px dashed rgba(255,255,255,.35)}
 .dbc{border:1.5px solid var(--line);border-radius:16px;padding:12px;margin:8px 0;display:grid;gap:6px}.dbc.ok{opacity:.6}.dbh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.dbh b{font-size:16px}.dbh span{font-family:"Space Grotesk";font-weight:700;color:#c0392b;white-space:nowrap}.dbc .svb{margin:2px 0}
+.cbr{all:unset;box-sizing:border-box;width:100%;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.1);border:1.5px dashed rgba(255,255,255,.35);border-radius:12px;padding:9px 12px;font-size:14px;cursor:pointer}.cbr b{font-family:"Space Grotesk";font-size:18px}.cbr i{font-style:normal;margin-left:6px}
+.cbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cbs button{border:1.5px solid var(--line);background:var(--zone);border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px}
 .plus{margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.22);border-radius:12px;padding:9px 12px;font-size:14px}.plus b{font-family:"Space Grotesk";font-size:20px}.plus.neg{background:rgba(190,30,45,.35)}
 .spl{display:grid;gap:6px;margin-top:6px}.spr{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px}.spr.on{border-color:#3aa76d;background:#effaf3}.spr label{flex:1;display:flex;gap:8px;align-items:center;font-size:14.5px}.spr input[type=text]{width:96px;text-align:right;padding:7px 8px;font-size:15px}
 .spsum{font-size:13.5px;margin-top:8px}.spsum.bad{color:#c0392b}
@@ -207,7 +209,7 @@ const MG=['января','февраля','марта','апреля','мая','
 const MS=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
 const CURS=['сом','$','€','₽','₸'];
 const COUT=['Еда','Кафе','Транспорт','Дом','Связь и интернет','Красота','Здоровье','Одежда','Обучение','Бизнес','Подарки','Отдых','Счета','Кредиты','Копилка','Другое'];
-const CIN=['Работа','Туры','Салон','Команда','Подарок','Другое'];
+const CIN=['Работа','Туры','Салон','Команда','Кешбэк','Подарок','Другое'];
 const PAL=['#1240e0','#e5484d','#12a150','#f59e0b','#8b5cf6','#0ea5e9','#ec4899','#14b8a6','#f97316','#6366f1','#84cc16','#a855f7','#06b6d4','#ef4444','#64748b'];
 const KINDS={buy:'Купить',month:'Ежемесячно',year:'Ежегодно',goal:'В планах'};
 const col=c=>PAL[Math.abs([...c].reduce((a,ch)=>a*31+ch.charCodeAt(0),7))%PAL.length];
@@ -245,13 +247,15 @@ function head(){
   const balTxt=bk.length?bk.map(c=>(bal[c]<0?'−':'')+fmt(Math.abs(bal[c]),c)).join(' · '):'0 '+ls.get('fd-cur','сом');
   const td=selDay&&selDay.startsWith(ym())?selDay:today(),isT=td===today(),tin={},tout={};Object.values(S.ops).filter(o=>o.date===td&&!o.init&&o.cat!=='Копилка'&&!(o.cat==='Долг'&&o.type!=='in')).forEach(o=>{if(o.type==='in')add(tin,o.cur,o.sum);else add(tout,o.cur,o.sum)});
   const [ty,tm,tdd]=td.split('-');const dDay={};Object.values(S.ops).forEach(o=>{if(o.date===td&&o.cat==='Долг'&&o.type==='in')add(dDay,o.cur,o.sum)});
+  const cbDay={};Object.values(S.ops).forEach(o=>{if(o.date===td&&o.cat==='Кешбэк'&&o.type==='in')add(cbDay,o.cur,o.sum)});
   const tpl=Math.round((inCur(tin,'сом')-inCur(tout,'сом'))*100)/100,dW=isT?'сегодня':+tdd+'-го';
   $('#head').innerHTML=`<div class="tday"><div class="tdh">${isT?'Сегодня, ':''}${+tdd} ${esc(MG[+tm-1])}${isT?'':' <button type="button" class="tdx" data-cal="">к сегодня ✕</button>'}</div><div class="tdr"><button type="button" class="tdi" data-add="in" data-date="${td}"><small>Заработала ${isT?'сегодня':+tdd+'-го'}</small><b>${Object.keys(tin).length?'+'+esc(multi(tin)):'0'}</b></button><button type="button" class="tdo" data-add="out" data-date="${td}"><small>Потратила ${isT?'сегодня':+tdd+'-го'}</small><b>${Object.keys(tout).length?'−'+esc(multi(tout)):'0'}</b></button></div><div class="tdp ${tpl<0?'neg':''}"><span>${tpl<0?'В минусе':'В плюсе'} ${dW}</span><b>${tpl<0?'−':tpl>0?'+':''}${esc(fmt(Math.abs(tpl),'сом'))}</b></div></div>
   <div class="mrep">Отчёт за ${esc(MN[M].toLowerCase())}</div>
   <div class="big"><small>Итого у меня сейчас</small><div class="num">${allS<0?'−':''}${esc(fmt(Math.abs(allS),'сом'))}</div><small>свободные ${handS<0?'−':''}${esc(fmt(Math.abs(handS),'сом'))} · в копилках ${esc(fmt(boxS,'сом'))}</small></div>
   <div class="trio"><button type="button" data-add="in" aria-label="Добавить доход"><i>＋</i><small>Заработала</small><b>${esc(multi(inc))}</b></button><button type="button" data-add="out" aria-label="Добавить расход"><i>＋</i><small>Потратила</small><b>${esc(multi(out))}</b></button></div>
   <div class="plus ${plS<0?'neg':''}"><span>${plS<0?'В минусе':'В плюсе'} за ${esc(MN[M].toLowerCase())}</span><b>${plS<0?'−':'+'}${esc(fmt(Math.abs(plS),'сом'))}</b></div>
-  <div class="trio dbt"><button type="button" data-dbin="1" data-date="${td}"><i>＋</i><small>Вернули долг ${dW}</small><b>${Object.keys(dDay).length?'+'+esc(multi(dDay)):'0'}</b></button><button type="button" data-dbl="1"><i>›</i><small>Я должна</small><b>${esc(debtTotTxt())}</b></button></div>${Object.keys(sav).some(c=>sav[c])?`<div class="savl" data-t2="save">Отложила в копилки: <b>${esc(multi(sav))}</b> ›</div>`:''}`;
+  <div class="trio dbt"><button type="button" data-dbin="1" data-date="${td}"><i>＋</i><small>Вернули долг ${dW}</small><b>${Object.keys(dDay).length?'+'+esc(multi(dDay)):'0'}</b></button><button type="button" data-dbl="1"><i>›</i><small>Я должна</small><b>${esc(debtTotTxt())}</b></button></div>
+  <button type="button" class="cbr" data-cb="1" data-date="${td}"><span>💳 Кешбэк ${dW}</span><b>${Object.keys(cbDay).length?'+'+esc(multi(cbDay)):'0'} <i>＋</i></b></button>${Object.keys(sav).some(c=>sav[c])?`<div class="savl" data-t2="save">Отложила в копилки: <b>${esc(multi(sav))}</b> ›</div>`:''}`;
 }
 
 /* ---------- вкладка Деньги ---------- */
@@ -505,7 +509,7 @@ $('#prev').onclick=()=>{M--;if(M<0){M=11;Y--}render()};
 $('#next').onclick=()=>{M++;if(M>11){M=0;Y++}render()};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;ls.set('fd-tab',tab);q='';render();scrollTo(0,0)});
 /* ---------- иконки, копилка, календарь ---------- */
-function ico(c,t){const I={'Еда':'🍎','Кафе':'☕','Транспорт':'🚕','Дом':'🏠','Связь и интернет':'📶','Красота':'💅','Здоровье':'💊','Одежда':'👗','Обучение':'📚','Бизнес':'💼','Подарки':'🎁','Отдых':'🏖','Счета':'🧾','Кредиты':'🏦','Копилка':'💎','Долг':'🤝','Работа':'💼','Туры':'🛳','Салон':'💇‍♀️','Команда':'👥','Подарок':'🎁'};return I[c]||(t==='in'?'💰':'📦');}
+function ico(c,t){const I={'Еда':'🍎','Кафе':'☕','Транспорт':'🚕','Дом':'🏠','Связь и интернет':'📶','Красота':'💅','Здоровье':'💊','Одежда':'👗','Обучение':'📚','Бизнес':'💼','Подарки':'🎁','Отдых':'🏖','Счета':'🧾','Кредиты':'🏦','Копилка':'💎','Долг':'🤝','Кешбэк':'💳','Работа':'💼','Туры':'🛳','Салон':'💇‍♀️','Команда':'👥','Подарок':'🎁'};return I[c]||(t==='in'?'💰':'📦');}
 var selDay='';
 function pigSaved(id){const r={};Object.values(S.ops).forEach(o=>{if(o.cat==='Копилка'&&o.goal===id)add(r,o.cur,o.type==='in'?-o.sum:o.sum)});return r;}
 function piggy(){const G=Object.values(S.plans).filter(p=>p.kind==='goal'&&!p.done);
@@ -625,11 +629,26 @@ function svSplit(){const G=Object.values(S.plans).filter(p=>p.kind==='goal'&&!p.
     let t=document.getElementById('svt');if(t)t.remove();t=document.createElement('div');t.id='svt';t.className='svt';
     t.innerHTML=`<b>${dir>0?'Разложила':'Сняла'} ${esc(fmt(L.reduce((a,x)=>a+x.v,0),cur))}</b>`+L.map(x=>{const st=svStat(x.p);return `<br>${pigEmo(x.p.name)} ${esc(x.p.name)}: ${dir>0?'+':'−'}${esc(fmt(x.v,cur))} → ${esc(multi(st.sv))}${x.p.sum?' · '+st.pct+'%':''}`}).join('');
     document.body.appendChild(t);setTimeout(()=>t.remove(),7000);t.onclick=()=>t.remove();};}
-function opEdit(o){if(!o)return;if(o.cat==='Долг')return o.type==='in'?dbIn(o):dbPay(S.plans[o.debt]||{id:o.debt,name:o.who||'долг',sum:0,cur:o.cur},o);opForm(o)}
+function opEdit(o){if(!o)return;if(o.cat==='Кешбэк')return cbForm(o);if(o.cat==='Долг')return o.type==='in'?dbIn(o):dbPay(S.plans[o.debt]||{id:o.debt,name:o.who||'долг',sum:0,cur:o.cur},o);opForm(o)}
 const dbList=()=>Object.values(S.plans).filter(p=>p.kind==='debt');
 function dbPaid(id){const r={};Object.values(S.ops).forEach(o=>{if(o.cat==='Долг'&&o.debt===id&&o.type!=='in')add(r,o.cur,o.sum)});return r}
 function dbLeft(p){return Math.max(0,Math.round(((p.sum||0)-inCur(dbPaid(p.id),p.cur))*100)/100)}
 function debtTotTxt(){const t={};dbList().forEach(p=>{const l=dbLeft(p);if(l)add(t,p.cur,l)});return Object.keys(t).length?multi(t):'0'}
+function cbForm(o,dt){const ed=!!o;o=o||{};const src=[...new Set(Object.values(S.ops).filter(x=>x.cat==='Кешбэк'&&x.from).sort((a,b)=>(b.ts||0)-(a.ts||0)).map(x=>x.from))].slice(0,8);
+  card.innerHTML=`<h2>💳 ${ed?'Изменить кешбэк':'Кешбэк'}</h2>
+  <label class="f" for="fsum">Сумма</label><div class="pair"><input class="in amt" id="fsum" inputmode="decimal" placeholder="0" value="${ed?esc(String(o.sum)):''}">${curSel(o.cur||ls.get('fd-cur','сом'))}</div>
+  <label class="f" for="ffrom">Откуда кешбэк</label><input class="in" id="ffrom" maxlength="60" placeholder="Например: Мбанк, Optima, Globus" value="${esc(o.from||'')}">
+  ${src.length?`<div class="cbs">${src.map(x=>`<button type="button" data-src="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
+  <label class="f" for="fdt">Дата</label><input class="in" id="fdt" type="date" value="${esc(o.date||dt||today())}">
+  <p class="note">Пойдёт в доход этого дня: в «Заработала» и «В плюсе».</p>
+  <div class="btns"><button class="b1" id="ok">Сохранить</button><button class="b2" id="cn">Отмена</button>${ed?'<button class="b3" id="dl">Удалить</button>':''}</div><p class="note" id="err"></p>`;sheet.classList.add('on');if(!ed)setTimeout(()=>card.querySelector('#fsum').focus(),80);
+  card.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{card.querySelector('#ffrom').value=b.dataset.src});
+  card.querySelector('#cn').onclick=close;
+  if(ed)card.querySelector('#dl').onclick=()=>{const b=card.querySelector('#dl');if(b.dataset.c){remove('ops',o.id);close()}else{b.dataset.c=1;b.textContent='Точно удалить?'}};
+  card.querySelector('#ok').onclick=()=>{const v=num(card.querySelector('#fsum').value);if(!(v>0)){card.querySelector('#err').textContent='Напиши сумму';return}const from=card.querySelector('#ffrom').value.trim();
+    const cur=card.querySelector('#fcur').value;ls.set('fd-cur',cur);
+    save('ops',{...o,type:'in',cat:'Кешбэк',sum:v,cur,from,note:'Кешбэк'+(from?': '+from:''),date:card.querySelector('#fdt').value||today(),ts:o.ts||Date.now()});close();}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(!b)return;if(!store){status('Ещё подключаюсь…');return}cbForm(null,b.dataset.date)});
 function dbIn(o,dt){const ed=!!o;o=o||{};card.innerHTML=`<h2>🤝 ${ed?'Изменить':'Мне вернули долг'}</h2>
   <label class="f" for="fsum">Сумма</label><div class="pair"><input class="in amt" id="fsum" inputmode="decimal" placeholder="0" value="${ed?esc(String(o.sum)):''}">${curSel(o.cur||ls.get('fd-cur','сом'))}</div>
   <label class="f" for="fwho">Кто вернул</label><input class="in" id="fwho" maxlength="60" placeholder="Например: Айгуль" value="${esc(o.who||'')}">
