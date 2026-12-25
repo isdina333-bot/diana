@@ -86,6 +86,18 @@ nav{grid-row:1;display:flex;align-items:stretch;border-bottom:1px solid var(--li
  .dother{border-top-color:#e6e9f2}.dother a{background:#f1f3f9;color:#1c2433}
  #items .it{min-height:58px}
 }
+/* «Здоровье» на большом экране: список приложений спрятан под кнопку «Меню» */
+@media(min-width:820px){
+ body.solo #app{grid-template-columns:minmax(0,1fr)}
+ body.solo #stage{grid-column:1}
+ body.solo nav{position:fixed;left:0;top:0;z-index:13}
+ body.solo:not(.menu) nav{border:0;background:none;padding:14px 10px}
+ body.solo:not(.menu) nav>:not(#mbtn){display:none}
+ body.solo:not(.menu) #mbtn{display:flex;align-items:center;gap:8px;border:0;background:var(--c);color:#fff;border-radius:12px;height:40px;padding:0 14px;font-weight:800;font-size:15px}
+ body.solo:not(.menu) #mbtn i{font-style:normal;font-size:18px;line-height:1}
+ body.solo.menu nav{bottom:0;width:250px;overflow-y:auto}
+ body.solo.menu #scrim{display:block;position:fixed;inset:0;z-index:11;background:rgba(5,8,20,.45)}
+}
 #gate{position:fixed;inset:0;z-index:20;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px}
 #gate[hidden]{display:none}
 #gate form{width:100%;max-width:380px}
@@ -161,7 +173,7 @@ const menu=on=>document.body.classList.toggle('menu',on);
 $('#mbtn').onclick=()=>menu(true);$('#scrim').onclick=()=>menu(false);$('#mclose').onclick=()=>menu(false);
 function open(k){
   if(!ITEMS.some(i=>i.k===k))k=ITEMS[0].k;
-  cur=k;try{localStorage.setItem(KEY,k)}catch(e){}
+  cur=k;document.body.classList.toggle('solo',k==='health');try{localStorage.setItem(KEY,k)}catch(e){}
   if(!frames[k]){const f=document.createElement('iframe');f.title=ITEMS.find(i=>i.k===k).n;f.src='../apps/'+k+'/index.html';f.setAttribute('allow','autoplay; microphone; clipboard-write');$('#stage').appendChild(f);frames[k]=f}
   for(const x in frames)frames[x].classList.toggle('on',x===k);
   document.querySelectorAll('#items .it').forEach(b=>b.dataset.k===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
