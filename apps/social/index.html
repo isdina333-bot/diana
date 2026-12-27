@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<script src="../../shim.js" data-app="social"></script><script src="../../mic.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Соцсети</title>
+<style>
+/* «Соцсети»: Instagram, TikTok, YouTube, Facebook. На каждый день — что делать (съёмка, монтаж, публикация) и на какую тему. */
+:root{--bg:#fdf3f7;--card:#fff;--ink:#22131b;--muted:#77606c;--line:#f0dbe5;--acc:#d6246e;--acc2:#8a1747;--acc-s:#fde4ee;--ok:#1f9d55}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+main{max-width:720px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px 70px;display:grid;gap:12px}
+.cover{background:linear-gradient(140deg,var(--acc),var(--acc2));color:#fff;border-radius:22px;padding:18px;display:grid;gap:4px;position:relative;overflow:hidden;transition:background .3s}
+.cover h1{margin:0;font-size:24px}.cover .sm{font-size:14px;opacity:.93}
+.cover .big{position:absolute;right:-2px;bottom:-16px;font-size:92px;opacity:.2}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.stats div{background:rgba(255,255,255,.18);border-radius:14px;padding:8px;text-align:center}.stats b{display:block;font-size:22px}.stats small{font-size:12px}
+.area{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px;position:sticky;top:0;z-index:5}
+.area button{border:0;background:none;border-radius:12px;padding:9px 2px;font-weight:800;font-size:13.5px;color:var(--muted);display:grid;justify-items:center;gap:1px}
+.area button span{font-size:19px}
+.area button.on{background:var(--acc);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px}
+h2{margin:0;font-size:18px}.muted{color:var(--muted)}.sm{font-size:13.5px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nav button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-weight:800}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-size:12px;color:var(--muted);font-weight:800}
+.cal button{aspect-ratio:1;border:1px solid var(--line);border-radius:11px;font-weight:700;font-size:13px;padding:2px 0 0;background:#fff;display:grid;align-content:center;justify-items:center;gap:0;line-height:1.1}
+.cal button i{font-style:normal;font-size:15px}
+.cal button.td{outline:2px solid var(--acc);outline-offset:-2px}
+.cal button.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+.cal button.dn{background:color-mix(in srgb,var(--ok) 16%,#fff)}
+.cal button.dn.sel{background:var(--acc)}
+.cal button.part{background:color-mix(in srgb,#f59e0b 14%,#fff)}
+.type{display:inline-flex;align-items:center;gap:6px;background:var(--acc-s);color:var(--acc2);border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;justify-self:start}
+.topic{font-size:21px;font-weight:800;line-height:1.25;margin:0}
+.rub{font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.blk{border-left:4px solid var(--acc);background:#fff8fb;border-radius:0 12px 12px 0;padding:8px 12px;display:grid;gap:3px}
+.blk b{font-size:12.5px;color:var(--acc2);text-transform:uppercase;letter-spacing:.04em}
+.blk ol{margin:2px 0 0;padding-left:20px}.blk li{margin:2px 0}
+.steps{display:grid;gap:6px}
+.st{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:center;border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 10px;text-align:left;font-weight:700;font-size:14.5px}
+.st .c{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:#fff}
+.st.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,#fff)}.st.on .c{background:var(--ok);border-color:var(--ok)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:13px;padding:10px 14px;font-weight:800;background:var(--acc);color:#fff}
+.btn.g{background:#fff;color:var(--ink);border:2px solid var(--line)}
+textarea,.inp{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+textarea{min-height:64px;resize:vertical}
+.daily{background:var(--acc-s);border-radius:14px;padding:10px 12px;font-size:14px}
+.saved{color:var(--ok);font-weight:800;font-size:13px;min-height:18px}
+.week{display:grid;gap:6px}
+.wk{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;text-align:left}
+.wk b{font-size:13px;color:var(--muted)}.wk.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.wk .t{font-size:14px;font-weight:700}.wk small{display:block;color:var(--muted);font-weight:600;font-size:12px}
+.wk.dn .t{text-decoration:line-through;color:var(--muted)}
+.bk{position:fixed;inset:0;background:rgba(30,10,20,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:720px;border-radius:22px 22px 0 0;padding:16px 14px max(18px,env(safe-area-inset-bottom));display:grid;gap:10px;max-height:92vh;overflow:auto}
+.ai{border:2px dashed var(--acc);border-radius:14px;padding:10px 12px;display:grid;gap:6px;font-size:14.5px}
+.ai b{color:var(--acc2)}
+</style></head><body><main>
+<div class="cover"><span class="big" id="cIco">📱</span><h1 id="cT">Соцсети</h1><div class="sm" id="cS"></div>
+ <div class="stats"><div><b id="sA">0</b><small>дней сделано за месяц</small></div><div><b id="sB">0</b><small>дней подряд</small></div><div><b id="sC">0</b><small>просмотров за месяц</small></div></div></div>
+<div class="area" id="area"></div>
+<div class="card" id="day"></div>
+<div class="card"><div class="nav"><button type="button" id="mp">‹</button><h2 id="mTitle"></h2><button type="button" id="mn">›</button></div><div class="cal" id="cal"></div>
+ <div class="sm muted">Значок в дне — что делать: 🎥 съёмка, ✂️ монтаж, 📤 публикация, ✍️ пост, 📝 сценарий. Зелёный день — всё сделано. Нажми на любой день — откроется тема.</div></div>
+<div class="card"><h2>Неделя</h2><div class="week" id="week"></div></div>
+</main>
+<script>
+/* ===== Темы по рубрикам: [тема, крючок (первая фраза), кадры через |, призыв] ===== */
+const BANK={
+cruise:{n:"Круизы",it:[
+["Что входит в цену круиза","Круиз — это отель, ресторан и несколько стран за одну цену. Показываю, что уже входит.","Каюта и вид с балкона|Ресторан и шведский стол|Бассейн и шоу на палубе|Ты в кадре: «и всё это уже в цене»","Напиши КРУИЗ — пришлю цену «от» на ближайшие даты"],
+["Первый круиз: 5 страхов","Боишься укачивания, скуки и цен? Разбираю 5 страхов про первый круиз.","Ты в кадре, 5 страхов текстом на экране|Кадры моря и лайнера к каждому пункту|Финал: ты улыбаешься на палубе","Напиши КРУИЗ — подберу первый круиз"],
+["Один день на лайнере","Как проходит один день в круизе — от завтрака до ночного шоу.","Утро: завтрак у окна|День: выход в порт|Вечер: ужин и шоу|Ночь: палуба и огни","Напиши КРУИЗ"],
+["Круиз или обычный тур","Неделя отдыха: тур или круиз — что выгоднее? Считаю честно.","Экран на 2 колонки: тур / круиз|Отель против каюты|Итог: кому что подходит","Напиши КРУИЗ — посчитаю твой вариант"],
+["Круиз для родителей","Лучший подарок родителям — круиз. Объясняю почему.","Спокойный ритм, всё на одном корабле|Еда, врач и лифты на борту|Кадры пар на палубе","Напиши КРУИЗ — подберу для родителей"],
+["Что взять в круиз: 7 вещей","7 вещей, без которых я больше не еду в круиз.","Вещи разложены на кровати|Каждая вещь крупно + подпись|Чемодан закрывается","Сохрани, чтобы не забыть"],
+["Порт за 1 день: что успеть","Лайнер стоит в порту 8 часов. Что успеть — только места рядом с портом.","Карта: порт и 3 места рядом|Кадры каждого места|Сколько времени на дорогу","Напиши КРУИЗ"],
+["Какую каюту выбрать","Без окна, с окном или с балконом — где переплата оправдана?","3 типа кают по очереди|Плюсы и минусы текстом|Мой выбор и почему","Напиши КРУИЗ — подскажу каюту"],
+["Сколько стоит круиз из Бишкека","Круиз из Бишкека — это дорого? Считаю всё: перелёт, круиз, чаевые.","Сумма по пунктам на экране|Цена «от» крупно (возьми актуальную)|Как сэкономить","Напиши КРУИЗ"],
+["Стеклянный пол над морем","Я стояла над морем на стеклянном полу лайнера — вот как это выглядит.","Кадр со стеклянным полом|Твоя реакция|Где это на лайнере","Напиши КРУИЗ — расскажу, на каком лайнере"]]},
+tour:{n:"Туры",it:[
+["Шанхай + Диснейленд за 7 дней","7 дней, Диснейленд и небоскрёбы — мой авторский тур в Шанхай.","Набережная Бунд вечером|Диснейленд|Ты: «еду с группой, есть места»","Напиши ТУР — пришлю программу"],
+["Диснейленд Шанхай: 5 лайфхаков","5 лайфхаков, чтобы в Диснейленде не стоять в очередях весь день.","Вход в парк|Приложение и очереди|Главный замок вечером","Сохрани и напиши ТУР"],
+["Шанхай за 1 день: маршрут","Только 1 день в Шанхае? Вот маршрут, который я бы повторила.","Утро: старый город|День: небоскрёбы|Вечер: Бунд","Напиши ТУР"],
+["Ханьфу в городке на воде","Примерила китайский костюм ханьфу в старом городке на воде.","Ты переодеваешься|Прогулка у каналов|Фото на мостике","Напиши ТУР — это есть в программе"],
+["Что попробовать в Шанхае","5 блюд в Шанхае, ради которых стоит лететь.","Каждое блюдо крупно|Твоя реакция|Цена блюда в юанях","Напиши ТУР"],
+["Как платить в Китае","В Китае не работают привычные карты и Google. Как платить и сидеть в интернете.","Alipay на телефоне|eSIM и интернет|Оплата в магазине","Сохрани — пригодится"],
+["Шоу ERA в Шанхае","Цирк, от которого замирает зал. Шоу ERA в Шанхае.","Вход и зал|Кадры шоу (если можно снимать)|Твоё впечатление","Напиши ТУР"],
+["Шопинг в Шанхае","Где в Шанхае покупать одежду и сувениры и не переплатить.","Торговая улица|Покупки на кровати|Цены","Напиши ТУР"],
+["Сучжоу: сады и каналы","Город садов в 30 минутах от Шанхая на скоростном поезде.","Скоростной поезд|Сады|Каналы и лодки","Напиши ТУР"],
+["Самой или в группе","В Китай самой или в группе? Считаю время, деньги и нервы.","Экран: «сама» / «группа»|Что берёт на себя гид|Итог","Напиши ТУР — расскажу условия"]]},
+tips:{n:"Лайфхаки",it:[
+["Как найти дешёвые билеты","Я плачу за билеты меньше на 20–30%. Вот 3 правила.","Экран телефона с поиском|3 правила текстом|Итоговая цена","Сохрани и отправь подруге"],
+["Ручная кладь на неделю","Неделя отдыха в ручной клади 10 кг — показываю, как.","Пустой чемодан|Как складываю вещи|Взвешиваю","Сохрани"],
+["Страховка: когда спасает","Страховка — не формальность. Случай, когда она спасла отпуск.","Ты в кадре, история|Что покрывает страховка|Сколько стоит","Напиши ВИЗА — оформлю со страховкой"],
+["Задержали рейс: что делать","Рейс задержали на 5 часов. Что тебе положено и как это получить.","Табло в аэропорту|Пункты на экране|Итог","Сохрани"],
+["Обмен валюты без потерь","Где менять деньги в поездке и где теряешь больше всего.","Обменник|Карта или наличные|Мой способ","Сохрани"],
+["5 приложений для поездок","5 приложений, без которых я не езжу.","Экран телефона|Каждое приложение крупно|Зачем оно","Сохрани"],
+["Как выбрать отель по отзывам","Как читать отзывы об отеле, чтобы не ошибиться.","Сайт с отзывами|На что смотреть|Красные флаги","Напиши ТУР — подберу отель"],
+["Пересадка: как не опоздать","Короткая пересадка — как не опоздать на второй рейс.","Аэропорт|Указатели transfer|Чек-лист","Сохрани"],
+["Чек-лист перед вылетом","Проверь эти 7 пунктов перед вылетом.","Паспорт, билеты, страховка|Розетки и зарядки|Деньги","Сохрани"],
+["Как сэкономить в поездке","7 способов потратить в поездке меньше и не отказывать себе.","Каждый способ на экране|Твой пример|Итог","Сохрани"]]},
+visa:{n:"Визы",it:[
+["Шенген: с чего начать","Хочешь в Европу? С чего начать оформление шенгенской визы.","Ты в кадре|Шаги текстом на экране|Паспорт с визой","Напиши ВИЗА — проверю документы"],
+["5 причин отказа в визе","5 ошибок, из-за которых отказывают в визе.","Ты в кадре, 5 пунктов|Пример плохой выписки (без данных)|Как правильно","Напиши ВИЗА"],
+["Куда без визы","Куда можно полететь без визы с паспортом КР? Проверь список.","Карта со странами (проверь актуальный список)|3 лучших направления|Цена «от»","Напиши ТУР"],
+["Виза в Китай: документы","Виза в Китай: какие документы нужны и сколько ждать.","Список документов|Сроки|Ты с паспортом","Напиши ВИЗА"],
+["Виза в США: собеседование","Как подготовиться к собеседованию на визу США.","Ты в кадре|Частые вопросы на экране|Как отвечать","Напиши ВИЗА"],
+["Выписка и справка с работы","Справка с работы и выписка: как их сделать правильно.","Пример документа (без данных)|Что важно|Ошибки","Напиши ВИЗА"],
+["Сколько ждать визу","Сколько реально ждать визу в разные страны.","Таблица стран и сроков|Когда подавать|Совет","Напиши ВИЗА"],
+["Виза в Корею","Виза в Корею: что важно знать до подачи.","Ты в кадре|Документы|Корея кадры","Напиши ВИЗА"]]},
+team:{n:"Заработок в туризме",it:[
+["Как я зарабатываю в туризме","Я продаю круизы и туры и путешествую сама. Как это устроено.","Ты за ноутбуком|Кадры поездок|Скрин брони (без имени)","Напиши КОМАНДА — расскажу подробно"],
+["Турагент из дома: старт","Как стать турагентом без офиса и опыта.","Ты дома с ноутбуком|3 шага на экране|Первая бронь","Напиши КОМАНДА"],
+["Мой день турагента","Мой рабочий день: клиенты, брони, контент.","Утро: заявки|День: бронирование|Вечер: съёмка","Напиши КОМАНДА"],
+["Сколько платят за круиз","Сколько получает агент с одного круиза — показываю расчёт.","Расчёт на экране|Когда приходят деньги|Итог","Напиши КОМАНДА"],
+["Команда в 5 странах","Моя команда работает из Дубая, Грузии, Италии, Турции и Кореи.","Карта со странами|Скрины созвона (с разрешения)|Ты: «присоединяйся»","Напиши КОМАНДА"],
+["Путешествую по агентским ценам","Как агенты путешествуют дешевле, чем туристы.","Кадры поездки|Сравнение цен|Итог","Напиши КОМАНДА"],
+["Ошибки новичка-турагента","5 ошибок, которые я сделала в начале.","Ты в кадре, 5 пунктов|Как правильно|Финал","Напиши КОМАНДА"],
+["ИИ помогает продавать туры","Как ИИ пишет мне тексты и сценарии за 5 минут.","Экран с ИИ|До и после текста|Ты: «научу команду»","Напиши ИИ — расскажу про курс"],
+["Честно о доходе","Когда приходят деньги в туризме и почему не сразу.","Ты в кадре|Схема на экране|Совет новичку","Напиши КОМАНДА"],
+["Бизнес-встреча по воскресеньям","Что происходит на наших воскресных встречах.","Кадры с Zoom (с разрешения)|Что разбираем|Как попасть","Напиши КОМАНДА — пришлю ссылку"]]},
+review:{n:"Отзывы и кейсы",it:[
+["Отзыв клиента после круиза","Клиент вернулся из круиза — вот что он сказал.","Фото или видео клиента (с разрешения)|Его слова текстом|Где был","Напиши КРУИЗ"],
+["Кейс: спасли отпуск","Как мы спасли отпуск, когда всё пошло не так.","Ты рассказываешь историю|Что сделали|Итог","Напиши ТУР"],
+["Вопрос недели","Мне чаще всего задают этот вопрос — отвечаю.","Скрин вопроса (без имени)|Ответ|Финал","Задай свой вопрос в комментариях"],
+["Как прошла поездка группы","Наша группа вернулась — показываю, как это было.","Лучшие кадры|Эмоции людей|Следующая дата","Напиши ТУР"],
+["Первый круиз клиента","Клиент впервые в круизе — его эмоции.","Видео клиента|Его фраза|Ты: «следующий — ты?»","Напиши КРУИЗ"],
+["Как я подбираю тур","Показываю, как подбираю тур под бюджет клиента.","Скрин переписки (без имени)|Варианты|Итог","Напиши ТУР"],
+["Итоги недели","Итоги недели: сколько броней и куда летят люди.","Цифры на экране|Направления|План на неделю","Напиши ТУР"],
+["Отвечаю на комментарии","Отвечаю на ваши комментарии и вопросы.","Скрины комментариев|Ответы|Финал","Пиши вопросы — отвечу"]]},
+life:{n:"Моя жизнь",it:[
+["Закулисье: как я снимаю","Как снимается один мой ролик — без фильтров.","Штатив и свет|Дубли|Готовый ролик","Сохрани, если снимаешь сама"],
+["Мой день: туризм и салон","Утром салон, вечером туризм — мой день.","Салон|Ноутбук и заявки|Вечер","Напиши КОМАНДА"],
+["Цель: машина к сентябрю","Я коплю на машину к сентябрю 2027 — показываю прогресс.","Копилка в приложении|Сколько уже есть|План","Подпишись — покажу, как дойду"],
+["Учу 3 языка","Учу английский, турецкий и китайский одновременно. Как успеваю.","Приложение с уроками|Утро 5:00|Фраза на каждом языке","Напиши, какой язык учишь ты"],
+["3 правила моих поездок","3 правила, без которых я не путешествую.","Ты в кадре|3 пункта|Кадры поездок","Сохрани"],
+["Что в моём рюкзаке","Что у меня в рюкзаке в каждой поездке.","Рюкзак|Вещи по одной|Всё сложено","Сохрани"],
+["Как я пришла в туризм","Как я пришла в туризм и что изменилось.","Ты в кадре|Фото до и сейчас|Финал","Напиши КОМАНДА"],
+["Утро в 5:00","Встаю в 5:00 — что я делаю до 7 утра.","Будильник|Языки и вода|Рассвет","Напиши, во сколько встаёшь ты"]]},
+price:{n:"Цены «от»",it:[
+["Дубай на 5 дней: цена «от»","Дубай на 5 дней — сколько стоит из Бишкека.","Кадры Дубая|Цена «от» крупно (актуальная)|Что входит","Напиши ТУР"],
+["Шанхай с Диснейлендом: цена","Шанхай + Диснейленд — сколько стоит тур.","Кадры Шанхая|Цена «от»|Что входит","Напиши ТУР"],
+["Круиз по Азии: цена «от»","Круиз по Азии — сколько это стоит на самом деле.","Лайнер|Цена «от»|Порты маршрута","Напиши КРУИЗ"],
+["Грузия на выходные","Грузия на выходные — бюджет поездки.","Тбилиси|Цена «от»|Что посмотреть","Напиши ТУР"],
+["Турция на неделю","Турция на 7 дней всё включено — цена «от».","Отель и море|Цена «от»|Что входит","Напиши ТУР"],
+["Корея на неделю","Неделя в Корее — сколько нужно денег.","Сеул|Цена «от»|Расходы на месте","Напиши ТУР"],
+["Египет зимой","Тёплое море зимой — Египет, цена «от».","Море|Цена «от»|Что входит","Напиши ТУР"],
+["Стамбул на 4 дня","Стамбул на 4 дня — бюджет поездки.","Босфор|Цена «от»|Маршрут","Напиши ТУР"]]},
+korea:{n:"Корея",it:[
+["Сеул за 3 дня","Сеул за 3 дня — маршрут без лишнего.","День 1|День 2|День 3","Напиши ТУР"],
+["Что купить в Корее","Корейская косметика: что брать и где дешевле.","Магазин|Покупки|Цены","Сохрани"],
+["5 корейских блюд","5 корейских блюд, которые надо попробовать.","Каждое блюдо|Реакция|Где поесть","Сохрани"],
+["Корея весной","Корея весной — цветение, ради которого летят со всего мира.","Цветущие деревья|Парки|Когда лететь","Напиши ТУР"],
+["Метро Сеула","Как не потеряться в метро Сеула.","Карта метро|Приложение|Карта T-money","Сохрани"],
+["10 корейских слов туристу","10 корейских слов, которые пригодятся в поездке.","Слово на экране + произношение|Ситуация|Повтор","Сохрани и повторяй"],
+["Остров Чеджу","Чеджу — корейские Гавайи. Что там делать.","Море и скалы|Мандарины|Маршрут","Напиши ТУР"],
+["Сколько стоит неделя в Корее","Неделя в Корее — реальный бюджет.","Перелёт|Отель|Еда и транспорт","Напиши ТУР"]]},
+long:{n:"Большое видео",it:[
+["Обзор лайнера: каюта, еда, шоу","Полный обзор лайнера за 15 минут: где спать, что есть, куда идти вечером.","Каюта|Рестораны|Палубы и бассейны|Шоу|Итог","Ссылка на подбор круиза в описании"],
+["Шанхай + Диснейленд: весь тур","Весь тур за 7 дней в одном видео.","Каждый день — 1–2 минуты|Лучшие моменты|Цена и даты","Напиши ТУР в комментариях"],
+["Как стать турагентом с нуля","Пошагово: как стать турагентом без опыта.","Шаги с экрана|Первая бронь|Доход","Ссылка на встречу в описании"],
+["Круиз Шанхай – Пусан – Хаката","Влог круиза по Китаю, Корее и Японии.","Посадка|Каждый порт|Итог","Напиши КРУИЗ"],
+["Шенген: от анкеты до паспорта","Как оформить шенгенскую визу — весь путь.","Документы|Запись|Подача|Получение","Напиши ВИЗА"],
+["Как я планирую путешествие","От бюджета до чемодана: как я планирую поездку.","Бюджет|Билеты и отель|Сборы","Сохрани"],
+["ИИ для турагента: 5 инструментов","5 инструментов ИИ, которые экономят мне часы.","Каждый инструмент на экране|Пример|Итог","Ссылка на курс в описании"],
+["20 вопросов о круизах","Отвечаю на 20 частых вопросов о круизах.","Вопрос на экране — ответ|Кадры лайнера|Итог","Пиши свои вопросы"]]}};
+
+/* ===== Что делать по типу дня ===== */
+const TYPES={
+shoot:{e:"🎥",n:"Съёмка",s:["Место и свет готовы","Крючок снят (2–3 дубля)","Все кадры по списку сняты"]},
+edit:{e:"✂️",n:"Монтаж и публикация",s:["Смонтировала, добавила субтитры","Обложка, подпись, хэштеги","Выложила"]},
+editL:{e:"✂️",n:"Монтаж",s:["Смонтировала","Субтитры и музыка","Обложка готова"]},
+quick:{e:"🎬",n:"Снять и выложить",s:["Сняла","Смонтировала, текст на экране","Выложила"]},
+post:{e:"✍️",n:"Пост / карусель",s:["Текст написан","Картинки или фото готовы","Выложила"]},
+story:{e:"📸",n:"Сторис-день",s:["5–7 сторис по теме","Опрос или вопрос в сторис","Ответила всем в директе"]},
+script:{e:"📝",n:"Сценарий",s:["План: начало — середина — конец","Список кадров","Название и обложка придуманы"]},
+pub:{e:"📤",n:"Публикация",s:["Обложка готова","Название, описание, теги","Выложила + нарезала Shorts"]},
+repost:{e:"🔁",n:"Репост видео",s:["Взяла готовое видео","Подпись для аудитории Facebook","Выложила"]},
+groups:{e:"👥",n:"Пост в группы",s:["Нашла 5 групп о путешествиях","Разместила пост","Ответила на комментарии"]}};
+
+/* ===== Площадки: неделя Пн..Вс → [тип, рубрика] ; prev:N — та же тема, что N дней назад ===== */
+const PL={
+ig:{n:"Instagram",e:"📷",acc:"#d6246e",acc2:"#7d1b8f",accS:"#fde4ee",off:0,s:"Рилс 20–40 сек, сторис каждый день. Кодовые слова: КРУИЗ, ТУР, ВИЗА, КОМАНДА.",
+ daily:"Каждый день: 3–5 сторис (утро, работа, вечер) и ответы в директ.",fmt:"Рилс 9:16, 20–40 секунд, субтитры, крючок в первые 2 секунды",
+ w:[["shoot","cruise"],["edit",null,1],["post","tips"],["shoot","tour"],["edit",null,1],["shoot","life"],["story","review"]]},
+tt:{n:"TikTok",e:"🎵",acc:"#0f172a",acc2:"#0e7490",accS:"#dff7f8",off:3,s:"Короткое видео каждый день: быстро, живо, по трендам.",
+ daily:"Каждый день: 1 видео, ответы на комментарии видео-ответом, 10 минут — посмотреть тренды.",fmt:"9:16, 10–25 секунд, трендовый звук, текст на экране",
+ w:[["quick","tips"],["quick","cruise"],["quick","korea"],["quick","price"],["quick","life"],["quick","team"],["quick","visa"]]},
+yt:{n:"YouTube",e:"▶️",acc:"#dc2626",acc2:"#7f1d1d",accS:"#fee2e2",off:5,s:"1 большое видео в неделю + Shorts.",
+ daily:"Shorts: выкладывай сюда же готовые рилс из Instagram (без водяного знака).",fmt:"Большое видео 16:9, 8–15 минут; Shorts 9:16 до 60 секунд",
+ w:[["script","long"],["quick","tips"],["shoot",null,2],["quick","cruise"],["editL",null,4],["pub",null,5],["quick","price"]]},
+fb:{n:"Facebook",e:"📘",acc:"#1877f2",acc2:"#1e3a8a",accS:"#e3edfd",off:7,s:"Посты с фото, репосты видео, группы о путешествиях.",
+ daily:"Каждый день: ответить на комментарии и сообщения на странице.",fmt:"Пост: фото + текст 5–8 строк; видео — из Instagram",
+ w:[["post","tips"],["repost","cruise"],["post","review"],["repost","tour"],["post","team"],["groups","price"],["post","life"]]}};
+
+
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>iso(new Date());
+const addD=(s,n)=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()+n);return iso(d)};
+const MON=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const MONN=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const WD=["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"],WDS=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+const nice=s=>{const d=new Date(s+"T12:00");return d.getDate()+" "+MON[d.getMonth()]+", "+WD[d.getDay()]};
+const mod=(a,b)=>((a%b)+b)%b;
+const wdi=s=>(new Date(s+"T12:00").getDay()+6)%7;                 /* 0 = Пн */
+const EPOCH="2026-12-28";                                         /* понедельник — начало счёта недель */
+const weekNo=s=>Math.floor(Math.round((new Date(addD(s,-wdi(s))+"T12:00")-new Date(EPOCH+"T12:00"))/864e5)/7);
+
+let ST={days:{}};try{ST=Object.assign(ST,JSON.parse(localStorage.getItem("social-cache")||"{}"))}catch(e){}
+let P=localStorage.getItem("social-pl")||"ig",SEL=today(),CM=today().slice(0,7),DB=null;
+const key=(p,d)=>p+"_"+d;
+const D=(p,d)=>ST.days[key(p,d)]||{};
+function cache(){try{localStorage.setItem("social-cache",JSON.stringify(ST))}catch(e){}}
+function save(p,d){const k=key(p,d),v=ST.days[k]=ST.days[k]||{};v.ts=Date.now();cache();if(DB)try{DB.doc("days/"+k).set(v)}catch(e){}}
+(async()=>{try{if(window.claude)DB=await claude.use("db");if(!DB)return;
+  const s=await DB.collection("days").get();const srv={};s.docs.forEach(x=>{const v=x.data();if(v)srv[x.id]=v});
+  Object.keys(ST.days).forEach(k=>{const l=ST.days[k];if(!srv[k]||(srv[k].ts||0)<(l.ts||0)){srv[k]=l;try{DB.doc("days/"+k).set(l)}catch(e){}}});
+  ST.days=srv;cache();draw();}catch(e){}})();
+
+/* слот дня и тема */
+function slot(p,d){const w=PL[p].w[wdi(d)];return {t:w[0],r:w[1],prev:w[2]||0};}
+function topic(p,d){const v=D(p,d),sl=slot(p,d);
+  if(v.own)return Object.assign({r:sl.r||"own",own:1},v.own);
+  if(sl.prev)return topic(p,addD(d,-sl.prev));
+  const pw=PL[p].w,cnt=pw.filter(x=>x[1]===sl.r).length,occ=pw.slice(0,wdi(d)).filter(x=>x[1]===sl.r).length;
+  const B=BANK[sl.r].it,i=mod(weekNo(d)*cnt+occ+PL[p].off+(v.sh||0),B.length),x=B[i];
+  return {r:sl.r,t:x[0],h:x[1],s:x[2].split("|"),c:x[3]};}
+const steps=(p,d)=>TYPES[slot(p,d).t].s;
+const doneN=(p,d)=>{const v=D(p,d).done||{};return steps(p,d).filter((_,i)=>v[i]).length};
+const isDone=(p,d)=>doneN(p,d)===steps(p,d).length;
+
+function setPl(p){P=p;localStorage.setItem("social-pl",p);const C=PL[p],r=document.documentElement.style;r.setProperty("--acc",C.acc);r.setProperty("--acc2",C.acc2);r.setProperty("--acc-s",C.accS);draw();}
+function draw(){const C=PL[P],t=today();
+ $("#area").innerHTML=Object.entries(PL).map(([k,v])=>`<button type="button" class="${k===P?"on":""}" data-p="${k}"><span>${v.e}</span>${v.n}</button>`).join("");
+ $("#area").querySelectorAll("button").forEach(b=>b.onclick=()=>setPl(b.dataset.p));
+ $("#cT").textContent=C.n;$("#cS").textContent=C.s;$("#cIco").textContent=C.e;
+ /* статистика за текущий месяц */
+ let dn=0,vw=0;const m0=t.slice(0,7);Object.keys(ST.days).forEach(k=>{if(!k.startsWith(P+"_"))return;const d=k.slice(P.length+1);if(d.slice(0,7)!==m0)return;if(isDone(P,d))dn++;vw+=+(ST.days[k].views||0)});
+ let st=0,d0=isDone(P,t)?t:addD(t,-1);while(isDone(P,d0)&&st<400){st++;d0=addD(d0,-1)}
+ $("#sA").textContent=dn;$("#sB").textContent=st;$("#sC").textContent=vw.toLocaleString("ru-RU");
+ drawDay();drawCal();drawWeek();}
+
+function drawDay(){const d=SEL,t=today(),sl=slot(P,d),T=TYPES[sl.t],tp=topic(P,d),v=D(P,d),dn=v.done||{};
+ const rel=d===t?"Сегодня, ":d===addD(t,1)?"Завтра, ":d===addD(t,-1)?"Вчера, ":"";
+ const prevNote=sl.prev?`<div class="sm muted">Тема та же, что ${sl.prev===1?"вчера":nice(addD(d,-sl.prev))} — доделываешь её.</div>`:"";
+ $("#day").innerHTML=`<div class="nav"><button type="button" id="dp">‹</button><b>${rel}${nice(d)}</b><button type="button" id="dn">›</button></div>
+  <span class="type">${T.e} ${T.n}</span>
+  <div class="rub">${esc(tp.own?"Своя тема":BANK[tp.r]?BANK[tp.r].n:"")}</div>
+  <p class="topic">${esc(tp.t)}</p>${prevNote}
+  ${tp.h?`<div class="blk"><b>Крючок — первая фраза</b><div>«${esc(tp.h)}»</div></div>`:""}
+  ${tp.s&&tp.s.length?`<div class="blk"><b>${sl.t==="post"||sl.t==="groups"?"Что показать":"Что снять"}</b><ol>${tp.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}
+  ${tp.c?`<div class="blk"><b>Призыв в конце</b><div>${esc(tp.c)}</div></div>`:""}
+  <div class="blk"><b>Формат</b><div>${esc(C_fmt(sl.t))}</div></div>
+  <div class="h" style="font-weight:800">Отметь, что сделала</div>
+  <div class="steps">${T.s.map((x,i)=>`<button type="button" class="st ${dn[i]?"on":""}" data-s="${i}"><span class="c">${dn[i]?"✓":""}</span>${esc(x)}</button>`).join("")}</div>
+  ${v.ai?aiBox(v.ai):""}
+  <div class="row"><button class="btn" type="button" id="bAi">✨ Сценарий от ИИ</button><button class="btn g" type="button" id="bSh">🔄 Другая тема</button><button class="btn g" type="button" id="bOwn">✏️ Своя тема</button></div>
+  <div class="row" style="align-items:center"><input class="inp" id="vw" inputmode="numeric" placeholder="Просмотры" style="max-width:150px" value="${esc(v.views||"")}"><input class="inp" id="lk" placeholder="Ссылка на публикацию" style="flex:1;min-width:150px" value="${esc(v.link||"")}"></div>
+  <textarea id="nt" placeholder="Заметка: что получилось, идеи, сколько сообщений пришло">${esc(v.note||"")}</textarea>
+  <div class="saved" id="saved"></div>
+  <div class="daily">💡 ${esc(PL[P].daily)}</div>`;
+ const q=(s,f)=>{const e=$(s);if(e)e.onclick=f};
+ q("#dp",()=>{SEL=addD(SEL,-1);CM=SEL.slice(0,7);draw()});q("#dn",()=>{SEL=addD(SEL,1);CM=SEL.slice(0,7);draw()});
+ $("#day").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const k=key(P,d),x=ST.days[k]=ST.days[k]||{};x.done=x.done||{};const i=b.dataset.s;if(x.done[i])delete x.done[i];else x.done[i]=1;save(P,d);draw();flash(isDone(P,d)?"День сделан ✓":"Отмечено")});
+ q("#bSh",()=>{const k=key(P,d),x=ST.days[k]=ST.days[k]||{};if(x.own){delete x.own}else if(sl.prev){alert("Это продолжение темы прошлого дня. Поменяй тему в тот день — она поменяется и здесь.");return}else x.sh=(x.sh||0)+1;delete x.ai;save(P,d);draw();});
+ q("#bOwn",()=>ownSheet(d));q("#bAi",()=>genAI(d));
+ let tm;const inp=(id,f)=>{$(id).oninput=e=>{const k=key(P,d),x=ST.days[k]=ST.days[k]||{};x[f]=e.target.value;cache();clearTimeout(tm);tm=setTimeout(()=>{save(P,d);flash("Сохранено ✓")},700)}};
+ inp("#vw","views");inp("#lk","link");inp("#nt","note");}
+const C_fmt=t=>({post:P==="fb"?"Пост: 1–5 фото + текст 5–8 строк, вопрос в конце":"Карусель 4:5, 5–8 слайдов: обложка-крючок → советы → призыв",story:"Сторис 9:16, 5–7 штук: лицо в кадре, опрос, ссылка или кодовое слово",groups:"Пост с фото и ценой «от», 5 групп о путешествиях, без спама — по правилам группы",script:"Большое видео 16:9, 8–15 минут: план, кадры, название"}[t])||PL[P].fmt;
+function aiBox(a){return `<div class="ai"><b>✨ Сценарий</b>${a.hook?`<div><b>Начало:</b> ${esc(a.hook)}</div>`:""}${(a.scenes||[]).length?`<ol style="margin:0;padding-left:20px">${a.scenes.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:""}${a.caption?`<div><b>Подпись:</b> ${esc(a.caption)}</div>`:""}${a.tags?`<div class="muted sm">${esc(a.tags)}</div>`:""}</div>`;}
+async function genAI(d){const b=$("#bAi");const tp=topic(P,d),T=TYPES[slot(P,d).t];
+ let ai=null;try{ai=window.claude?await claude.use("sample"):null}catch(e){}if(!ai)ai=window.__AI||null;
+ if(!ai){alert("Чтобы ИИ писал сценарии, добавь ключ ИИ в ⚙ Настройках «Жизни».");return}
+ b.disabled=true;b.textContent="✨ Пишу сценарий…";
+ const pr=`Ты — сценарист коротких видео для турагента Дианы из Бишкека (круизы, туры, визы, команда турагентов). Площадка: ${PL[P].n}. Формат: ${PL[P].fmt}. Задача дня: ${T.n}. Тема: «${tp.t}». Крючок: «${tp.h||""}». Кадры: ${(tp.s||[]).join("; ")}. Призыв: ${tp.c||""}.
+Напиши по-русски сценарий: hook — первая фраза (до 12 слов), scenes — 4–7 кадров по порядку (что в кадре + что говорить), caption — подпись к публикации 2–4 предложения с призывом, tags — 6–10 хэштегов одной строкой. Цены не придумывай — пиши «цена от …». JSON: {"hook":"","scenes":[""],"caption":"","tags":""}`;
+ try{const r=await ai.json(pr);const k=key(P,d),x=ST.days[k]=ST.days[k]||{};x.ai={hook:r.hook||"",scenes:Array.isArray(r.scenes)?r.scenes.map(String):[],caption:r.caption||"",tags:r.tags||""};save(P,d);draw();}
+ catch(e){b.disabled=false;b.textContent="✨ Сценарий от ИИ";alert(e&&e.code==="nokey"?"Добавь ключ ИИ в ⚙ Настройках «Жизни».":"ИИ сейчас не ответил. Попробуй ещё раз через минуту.");}}
+function ownSheet(d){const v=D(P,d),o=v.own||topic(P,d);const bk=document.createElement("div");bk.className="bk";
+ bk.innerHTML=`<div class="sheet"><h2>Своя тема · ${nice(d)}</h2>
+  <input class="inp" id="oT" placeholder="Тема" value="${esc(o.t||"")}">
+  <textarea id="oH" placeholder="Крючок — первая фраза">${esc(o.h||"")}</textarea>
+  <textarea id="oS" placeholder="Что снять — каждый кадр с новой строки">${esc((o.s||[]).join("\n"))}</textarea>
+  <input class="inp" id="oC" placeholder="Призыв в конце" value="${esc(o.c||"")}">
+  <div class="row"><button class="btn" type="button" id="oOk" style="flex:1">Сохранить</button>${v.own?`<button class="btn g" type="button" id="oDel">Вернуть тему из плана</button>`:""}<button class="btn g" type="button" id="oX">Отмена</button></div></div>`;
+ document.body.appendChild(bk);const close=()=>bk.remove();bk.onclick=e=>{if(e.target===bk)close()};bk.querySelector("#oX").onclick=close;
+ bk.querySelector("#oOk").onclick=()=>{const t=bk.querySelector("#oT").value.trim();if(!t)return;const k=key(P,d),x=ST.days[k]=ST.days[k]||{};
+  x.own={t,h:bk.querySelector("#oH").value.trim(),s:bk.querySelector("#oS").value.split("\n").map(s=>s.trim()).filter(Boolean),c:bk.querySelector("#oC").value.trim()};delete x.ai;save(P,d);close();draw();flash("Своя тема сохранена ✓");};
+ const del=bk.querySelector("#oDel");if(del)del.onclick=()=>{const x=ST.days[key(P,d)];delete x.own;delete x.ai;save(P,d);close();draw();};}
+function drawCal(){const t=today(),[y,m]=CM.split("-").map(Number),first=new Date(y,m-1,1),nd=new Date(y,m,0).getDate(),off=(first.getDay()+6)%7;
+ $("#mTitle").textContent=MONN[m-1]+" "+y;
+ let g=WDS.map(x=>`<div class="h">${x}</div>`).join("")+"<div></div>".repeat(off);
+ for(let i=1;i<=nd;i++){const k=y+"-"+pad(m)+"-"+pad(i),T=TYPES[slot(P,k).t],n=doneN(P,k),all=isDone(P,k);
+  g+=`<button type="button" data-d="${k}" class="${k===t?"td":""} ${k===SEL?"sel":""} ${all?"dn":n?"part":""}" title="${esc(topic(P,k).t)}"><i>${all?"✅":T.e}</i>${i}</button>`}
+ $("#cal").innerHTML=g;$("#cal").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{SEL=b.dataset.d;draw();scrollTo({top:0,behavior:"smooth"})});}
+function drawWeek(){const mon=addD(SEL,-wdi(SEL));
+ $("#week").innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=addD(mon,i),T=TYPES[slot(P,d).t];return `<button type="button" class="wk ${d===SEL?"on":""} ${isDone(P,d)?"dn":""}" data-d="${d}"><b>${WDS[i]} ${new Date(d+"T12:00").getDate()}</b><div class="t">${T.e} ${esc(topic(P,d).t)}<small>${T.n}</small></div></button>`}).join("");
+ $("#week").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{SEL=b.dataset.d;CM=SEL.slice(0,7);draw();scrollTo({top:0,behavior:"smooth"})});}
+function flash(t){const e=$("#saved");if(!e)return;e.textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>{const x=$("#saved");if(x)x.textContent=""},1600)}
+$("#mp").onclick=()=>{const d=new Date(CM+"-01T12:00");d.setMonth(d.getMonth()-1);CM=iso(d).slice(0,7);drawCal()};
+$("#mn").onclick=()=>{const d=new Date(CM+"-01T12:00");d.setMonth(d.getMonth()+1);CM=iso(d).slice(0,7);drawCal()};
+setPl(P);
+</script></body></html>
